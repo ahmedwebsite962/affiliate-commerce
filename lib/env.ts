@@ -10,7 +10,7 @@ const serverEnvSchema = z.object({
   EASYORDERS_API_KEY: z.string().min(1),
   EASYORDERS_API_BASE: z.url().default("https://api.easy-orders.net/api/v1/external-apps"),
   EASYORDERS_WEBHOOK_SECRET: z.string().default(""),
-  DATABASE_URL: z.string().min(1),
+  DATABASE_URL: z.string().default(""),
   SUPABASE_SERVICE_ROLE_KEY: z.string().default(""),
   CRON_SECRET: z.string().default(""),
 });

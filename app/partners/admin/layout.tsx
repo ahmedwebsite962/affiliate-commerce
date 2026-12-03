@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { AdminNav } from "@/components/admin/AdminNav";
 import { StaffGate } from "@/components/partners/Gates";
 import { PanelSkeleton } from "@/components/partners/PartnersShell";
 
@@ -11,7 +12,10 @@ export const metadata: Metadata = {
 export default function AdminLayout({ children }: LayoutProps<"/partners/admin">) {
   return (
     <Suspense fallback={<PanelSkeleton />}>
-      <StaffGate>{children}</StaffGate>
+      <StaffGate>
+        <AdminNav />
+        {children}
+      </StaffGate>
     </Suspense>
   );
 }

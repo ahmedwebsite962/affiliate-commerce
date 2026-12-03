@@ -1,19 +1,37 @@
 import type { Metadata } from "next";
 import HeroSection from "@/components/store/HeroSection";
 import ProductsSection from "@/components/store/ProductsSection";
+import { JsonLd } from "@/components/store/JsonLd";
+import { getStoreCategories, getStoreProducts } from "@/lib/catalog/queries";
+import { BRAND_NAME, STORE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "Magic Partners | متجر التسوق الفاخر" },
+  title: { absolute: `${BRAND_NAME} | متجر التسوق الفاخر` },
   description:
-    "اكتشف تشكيلة حصرية من أفضل المنتجات المختارة بعناية في متجر Magic Partners: شحن سريع لجميع المحافظات، دفع عند الاستلام، وضمان حقيقي على كل طلب.",
+    "اكتشف تشكيلة مختارة من منتجات البيت والمطبخ والحياة اليومية في متجر Magic Partners: شحن سريع لجميع المحافظات، دفع عند الاستلام، وأسعار واضحة.",
   alternates: { canonical: "/" },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [products, categories] = await Promise.all([getStoreProducts(), getStoreCategories()]);
   return (
     <main className="min-h-screen bg-ink text-slate-100">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: BRAND_NAME,
+          url: STORE_URL,
+          inLanguage: "ar-EG",
+          potentialAction: {
+            "@type": "SearchAction",
+            target: `${STORE_URL}/search?q={search_term_string}`,
+            "query-input": "required name=search_term_string",
+          },
+        }}
+      />
       <HeroSection />
-      <ProductsSection />
+      <ProductsSection products={products} categories={categories} />
     </main>
   );
 }

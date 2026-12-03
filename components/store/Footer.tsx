@@ -12,9 +12,6 @@ import {
   ArrowUp,
   ArrowLeft,
   Sparkles,
-  Droplets,
-  Flower2,
-  Gift,
   Crown,
   Truck,
   ShieldCheck,
@@ -26,19 +23,12 @@ import {
   CheckCircle2,
   Send,
   PackageSearch,
+  Package,
 } from "lucide-react";
 
-const CATEGORY_LINKS = [
-  { name: "العناية بالوجه والبشرة", href: "/categories/face-care", icon: Sparkles },
-  { name: "العناية بالجسم والترطيب", href: "/categories/body-care", icon: Droplets },
-  { name: "السكراب والزيوت الطبيعية", href: "/categories/scrubs-oils", icon: Flower2 },
-  { name: "مجموعات العناية والهدايا", href: "/categories/care-sets", icon: Gift },
-];
-
 const QUICK_LINKS = [
-  { name: "جميع المنتجات", href: "/products" },
-  { name: "تتبع طلبك الآن", href: "/track-order" },
-  { name: "حسابي وطلباتي", href: "/account" },
+  { name: "جميع المنتجات", href: "/search" },
+  { name: "تتبع طلبك الآن", href: "/track" },
   { name: "سلة التسوق", href: "/cart" },
 ];
 
@@ -52,12 +42,12 @@ const TRUST_PILLARS = [
   {
     icon: Truck,
     title: "شحن سريع ومؤمّن",
-    desc: "توصيل مبرد ومحكم لجميع المحافظات",
+    desc: "تغليف محكم وتوصيل لجميع المحافظات",
   },
   {
     icon: ShieldCheck,
-    title: "أصالة مضمونة 100%",
-    desc: "تركيبات مختبرة وآمنة لكل أنواع البشرة",
+    title: "جودة مضمونة",
+    desc: "منتجات مختارة بعناية ومراجعة قبل الشحن",
   },
   {
     icon: CreditCard,
@@ -73,7 +63,7 @@ const TRUST_PILLARS = [
 
 const PAYMENT_BADGES = ["الدفع عند الاستلام", "VISA", "Mastercard", "InstaPay"];
 
-export default function Footer() {
+export default function Footer({ categories }: { categories: { slug: string; name: string }[] }) {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   // Current year on the client; stable fallback during prerender (no hydration mismatch).
@@ -127,24 +117,21 @@ export default function Footer() {
 
             <div className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3.5 py-1 text-[11px] font-bold text-gold">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>نادي الإشراقة الحصري • VIP GLOW CLUB</span>
+              <span>نادي العملاء الحصري • VIP CLUB</span>
             </div>
 
             <h2 className="mt-3 text-xl font-extrabold text-white sm:text-2xl">
-              احصل على <span className="gold-text">خصم 15% فوري</span> على أول
-              روتين عناية لك
+              احصل على <span className="gold-text">أحدث العروض</span> قبل الجميع
             </h2>
             <p className="mt-2 max-w-xl text-xs leading-relaxed text-slate-400 sm:text-sm">
-              اشترك لتصلك الإصدارات الجديدة، ونصائح خبراء البشرة، والعروض
-              الموسمية الحصرية قبل الجميع.
+              اشترك لتصلك المنتجات الجديدة والعروض الموسمية الحصرية أول بأول.
             </p>
 
             {subscribed ? (
               <div className="mt-5 flex items-center gap-3 rounded-xl border border-emerald-400/35 bg-emerald-500/10 px-4 py-3.5 text-sm font-semibold text-emerald-300">
                 <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
                 <span>
-                  أهلاً بك في عائلة Magic Partners! تم تسجيل بريدك بنجاح وكود
-                  الخصم في طريقه إليك.
+                  أهلاً بك في عائلة Magic Partners! تم تسجيل بريدك بنجاح.
                 </span>
               </div>
             ) : (
@@ -192,7 +179,7 @@ export default function Footer() {
                 هل لديك جمهور أو شغف بالتسويق؟
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-slate-300/90 sm:text-sm">
-                شارك منتجات العناية الأكثر طلباً واربح عمولات مجزية على كل طلب
+                شارك منتجاتنا الأكثر طلباً واربح عمولات مجزية على كل طلب
                 مؤكد مع لوحة إحصائيات ومحفظة سحب لحظية.
               </p>
             </div>
@@ -247,7 +234,7 @@ export default function Footer() {
               <div className="relative h-16 w-40 overflow-hidden rounded-xl border border-gold/40 bg-surface-2 shadow-[0_0_25px_rgba(245,189,2,0.14)] transition-[border-color,box-shadow] duration-300 group-hover:border-gold group-hover:shadow-[0_0_32px_rgba(245,189,2,0.3)]">
                 <Image
                   src="/logo.jpeg"
-                  alt="Magic Partners Logo"
+                  alt="شعار Magic Partners"
                   fill
                   sizes="160px"
                   className="object-cover object-center scale-[1.22] mix-blend-lighten"
@@ -260,15 +247,13 @@ export default function Footer() {
             </Link>
 
             <p className="max-w-sm text-sm leading-relaxed text-slate-400">
-              وجهتك الفاخرة لمنتجات العناية بالجسم والبشرة؛ نجمع بين نقاء
-              المكونات وفعالية التركيبات لنمنحك تجربة عناية يومية فائقة الجودة
-              تصل إليك بأمان أينما كنت.
+              وجهتك لمنتجات البيت والمطبخ والحياة اليومية المختارة بعناية، بأسعار واضحة وتجربة تسوق سهلة تصل إليك بأمان أينما كنت.
             </p>
 
             {/* حالة خدمة العملاء */}
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-              <span>فريق استشارات البشرة متاح الآن لخدمتك</span>
+              <span>خدمة العملاء متاحة الآن لخدمتك</span>
             </div>
 
             {/* أيقونات السوشيال ميديا */}
@@ -325,15 +310,16 @@ export default function Footer() {
           <div className="lg:col-span-3">
             <h3 className="flex items-center gap-2 text-sm font-extrabold tracking-wide text-gold">
               <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-              <span>أقسام العناية</span>
+              <span>أقسام المتجر</span>
             </h3>
             <ul className="mt-5 space-y-3">
-              {CATEGORY_LINKS.map((item) => {
-                const Icon = item.icon;
+              {categories.slice(0, 6).map((item) => {
+                const Icon = Package;
                 return (
-                  <li key={item.href}>
+                  <li key={item.slug}>
                     <Link
-                      href={item.href}
+                      href={`/category/${item.slug}`}
+                      title={`تسوّق ${item.name}`}
                       className="group inline-flex items-center gap-2.5 text-sm text-slate-300 transition-colors duration-200 hover:text-azure"
                     >
                       <Icon className="h-4 w-4 text-gold/80 transition-transform duration-200 group-hover:scale-110 group-hover:text-azure" />
@@ -344,7 +330,7 @@ export default function Footer() {
               })}
               <li className="pt-1">
                 <Link
-                  href="/categories"
+                  href="/search"
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-gold transition-colors hover:text-azure"
                 >
                   <span>تصفح كل الأقسام</span>
@@ -479,7 +465,7 @@ export default function Footer() {
 
           <div className="flex items-center gap-3">
             <Link
-              href="/track-order"
+              href="/track"
               className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs text-slate-300 transition-colors hover:border-azure hover:bg-navy hover:text-azure"
             >
               <PackageSearch className="h-3.5 w-3.5 text-gold" />

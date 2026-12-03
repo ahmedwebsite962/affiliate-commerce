@@ -182,27 +182,33 @@ model PayoutMethod {
 // ─────────────────────────────────────────── Catalog (synced cache of EasyOrders + our own fields)
 
 model Product {
-  id           String    @id @default(uuid()) @db.Uuid
-  eoProductId  String    @unique @map("eo_product_id")
-  slug         String    @unique
-  name         String
-  description  String? // HTML from EasyOrders (sanitize before rendering)
-  sku          String?
+  id              String    @id @default(uuid()) @db.Uuid
+  eoProductId     String    @unique @map("eo_product_id")
+  slug            String    @unique
+  name            String
+  description     String? // HTML from EasyOrders (sanitize before rendering)
+  sku             String?
   /// Regular price (piasters).
-  price        Int
+  price           Int
   /// Sale price (piasters) if any. The store unit price = salePrice ?? price.
-  salePrice    Int?      @map("sale_price")
-  thumb        String?
-  images       String[]
-  /// [{ id, name }] as received from EasyOrders.
-  categories   Json      @default("[]")
-  quantity     Int       @default(0)
-  trackStock   Boolean   @default(false) @map("track_stock")
+  salePrice       Int?      @map("sale_price")
+  /// SEO meta description from EasyOrders (plain text).
+  metaDescription String?   @map("meta_description")
+  thumb           String?
+  images          String[]
+  /// EasyOrders storefront order (lower first).
+  position        Int       @default(0)
+  quantity        Int       @default(0)
+  trackStock      Boolean   @default(false) @map("track_stock")
   /// false when hidden in EasyOrders or missing from the last sync (never deleted).
-  isActive     Boolean   @default(true) @map("is_active")
-  lastSyncedAt DateTime? @map("last_synced_at") @db.Timestamptz(3)
-  /// Raw payload of the last sync, for debugging mappers.
-  raw          Json?
+  isActive        Boolean   @default(true) @map("is_active")
+  lastSyncedAt    DateTime? @map("last_synced_at") @db.Timestamptz(3)
+  /// `updated_at` from EasyOrders; details are re-fetched only when it changes.
+  eoUpdatedAt     DateTime? @map("eo_updated_at") @db.Timestamptz(3)
+  /// When categories/variants were last fetched (get-by-id). NULL = never.
+  detailsSyncedAt DateTime? @map("details_synced_at") @db.Timestamptz(3)
+  /// Raw payload of the last detail sync (cost price `expense` stripped), for debugging mappers.
+  raw             Json?
 
   // ── Our own fields: a sync must NEVER overwrite these.
   /// Commission rate in basis points (1000 = 10%). NULL = not set → hidden from affiliate catalog.
@@ -213,6 +219,7 @@ model Product {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   variants         ProductVariant[]
+  categories       ProductCategory[]
   rateHistory      CommissionRateHistory[]
   affiliateLinks   AffiliateProduct[]
   clicks           Click[]
@@ -220,7 +227,72 @@ model Product {
   whatsappRequests WhatsappRequest[]
 
   @@index([isActive, affiliateEnabled])
+  @@index([isActive, position])
   @@map("products")
+}
+
+/// Synced from EasyOrders GET /categories (flat list with parent_id).
+model Category {
+  id           String    @id @default(uuid()) @db.Uuid
+  eoCategoryId String    @unique @map("eo_category_id")
+  /// Lowercased EasyOrders slug, used in /category/<slug>.
+  slug         String    @unique
+  name         String
+  thumb        String?
+  parentId     String?   @map("parent_id") @db.Uuid
+  position     Int       @default(0)
+  /// false when missing from the last sync (never deleted).
+  isActive     Boolean   @default(true) @map("is_active")
+  lastSyncedAt DateTime? @map("last_synced_at") @db.Timestamptz(3)
+
+  // ── Our own field: a sync must NEVER overwrite it.
+  /// Shown in the store navigation/home. Admin-controlled.
+  showInStore Boolean @default(true) @map("show_in_store")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  parent   Category?         @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children Category[]        @relation("CategoryTree")
+  products ProductCategory[]
+
+  @@index([parentId])
+  @@map("categories")
+}
+
+model ProductCategory {
+  productId  String @map("product_id") @db.Uuid
+  categoryId String @map("category_id") @db.Uuid
+
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([productId, categoryId])
+  @@index([categoryId])
+  @@map("product_categories")
+}
+
+enum SyncRunStatus {
+  running
+  succeeded
+  failed
+}
+
+/// One row per catalog sync (cron or admin button).
+model SyncRun {
+  id         String        @id @default(uuid()) @db.Uuid
+  kind       String // "products"
+  trigger    String // "cron" | "admin" | "cli"
+  status     SyncRunStatus @default(running)
+  /// { categories, productsUpserted, productsDeactivated, detailsFetched, detailsPending, ... }
+  stats      Json?
+  error      String?
+  actorId    String?       @map("actor_id") @db.Uuid
+  startedAt  DateTime      @default(now()) @map("started_at") @db.Timestamptz(3)
+  finishedAt DateTime?     @map("finished_at") @db.Timestamptz(3)
+
+  @@index([kind, startedAt])
+  @@map("sync_runs")
 }
 
 model ProductVariant {

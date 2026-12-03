@@ -120,7 +120,8 @@ export default function HeroSection() {
               {/* أزرار المتجر */}
               <div className="flex flex-col gap-3.5 pt-2 sm:flex-row sm:items-center">
                 <Link
-                  href="/products"
+                  href="/search"
+                  title="تسوّق كل المنتجات"
                   className="gold-btn inline-flex items-center justify-center gap-2.5 rounded-xl px-8 py-4 text-sm font-bold text-ink transition-all duration-300 hover:-translate-y-0.5 sm:text-base"
                 >
                   <ShoppingBag className="h-5 w-5" />
@@ -129,7 +130,8 @@ export default function HeroSection() {
                 </Link>
 
                 <Link
-                  href="/categories"
+                  href="/#section-all"
+                  title="تصفّح أقسام المتجر"
                   className="inline-flex items-center justify-center gap-2.5 rounded-xl border border-azure/45 bg-ink/60 px-8 py-4 text-sm font-semibold text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-azure hover:bg-[#0B2244]/90 hover:text-azure hover:shadow-[0_0_25px_rgba(0,162,255,0.25)] sm:text-base"
                 >
                   <LayoutGrid className="h-4 w-4" />

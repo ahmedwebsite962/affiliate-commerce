@@ -14,61 +14,25 @@ import {
   ChevronDown,
   Sparkles,
   PackageSearch,
-  Droplets,
-  Flower2,
-  Gift,
   ArrowLeft,
   ShieldCheck,
   Truck,
   Crown,
+  Package,
 } from "lucide-react";
-
-const MEGA_CATEGORIES = [
-  {
-    name: "العناية بالوجه والبشرة",
-    slug: "face-care",
-    desc: "سيروم، غسول، كريمات ترطيب وحماية يومية",
-    count: "42 منتج",
-    icon: Sparkles,
-  },
-  {
-    name: "العناية بالجسم والترطيب",
-    slug: "body-care",
-    desc: "لوشن، زبدة جسم، وكريمات تنعيم عميقة",
-    count: "36 منتج",
-    icon: Droplets,
-  },
-  {
-    name: "السكراب والزيوت الطبيعية",
-    slug: "scrubs-oils",
-    desc: "مقشرات ناعمة وزيوت طبيعية لتجديد البشرة",
-    count: "28 منتج",
-    icon: Flower2,
-  },
-  {
-    name: "مجموعات العناية والهدايا",
-    slug: "care-sets",
-    desc: "باكدجات روتين متكامل بأسعار موفرة",
-    count: "18 مجموعة",
-    icon: Gift,
-  },
-];
-
-const QUICK_SEARCH_TAGS = [
-  "سيروم للبشرة",
-  "غسول وجه",
-  "مقشر جسم",
-  "زبدة ترطيب",
-  "مجموعات الروتين",
-];
+import { formatNumber } from "@/lib/money";
 
 const NAV_LINKS = [
   { label: "الرئيسية", href: "/" },
-  { label: "المتجر", href: "/products" },
-  { label: "تتبع طلبك", href: "/track-order" },
+  { label: "المتجر", href: "/search" },
+  { label: "تتبع طلبك", href: "/track" },
 ];
 
-export default function Navbar() {
+export type NavCategory = { slug: string; name: string; thumb: string | null; productCount: number };
+
+export default function Navbar({ categories }: { categories: NavCategory[] }) {
+  const megaCategories = categories.slice(0, 8);
+  const quickSearchTags = categories.slice(0, 5).map((c) => c.name);
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMegaOpen, setIsMegaOpen] = useState(false);
@@ -135,7 +99,7 @@ export default function Navbar() {
 
           <div className="flex items-center gap-4">
             <Link
-              href="/track-order"
+              href="/track"
               className="inline-flex items-center gap-1.5 text-slate-300 transition-colors hover:text-azure"
             >
               <PackageSearch className="h-3.5 w-3.5 text-gold" />
@@ -176,7 +140,7 @@ export default function Navbar() {
                 <div className="relative h-12 w-28 overflow-hidden rounded-xl border border-gold/35 bg-surface-2 shadow-[0_0_18px_rgba(245,189,2,0.12)] transition-[border-color,box-shadow] duration-300 group-hover:border-gold group-hover:shadow-[0_0_26px_rgba(245,189,2,0.3)] sm:h-13 sm:w-32">
                   <Image
                     src="/logo.jpeg"
-                    alt="Magic Partners Logo"
+                    alt="شعار Magic Partners"
                     fill
                     priority
                     sizes="130px"
@@ -224,7 +188,7 @@ export default function Navbar() {
                     type="button"
                     onClick={() => setIsMegaOpen((prev) => !prev)}
                     className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold transition-colors duration-200 ${
-                      isMegaOpen || pathname.startsWith("/categories")
+                      isMegaOpen || pathname.startsWith("/category")
                         ? "bg-navy text-azure"
                         : "text-slate-300 hover:bg-navy/80 hover:text-azure"
                     }`}
@@ -253,10 +217,10 @@ export default function Navbar() {
 
                       <div className="mb-3 flex items-center justify-between px-1">
                         <span className="text-xs font-bold tracking-wider text-gold">
-                          أقسام العناية بالجسم والبشرة
+                          تسوّق حسب القسم
                         </span>
                         <Link
-                          href="/categories"
+                          href="/search"
                           onClick={() => setIsMegaOpen(false)}
                           className="inline-flex items-center gap-1 text-xs font-medium text-azure transition-colors hover:text-gold"
                         >
@@ -266,17 +230,21 @@ export default function Navbar() {
                       </div>
 
                       <div className="grid grid-cols-2 gap-3">
-                        {MEGA_CATEGORIES.map((cat) => {
-                          const Icon = cat.icon;
+                        {megaCategories.map((cat) => {
                           return (
                             <Link
                               key={cat.slug}
-                              href={`/categories/${cat.slug}`}
+                              href={`/category/${cat.slug}`}
+                              title={`تسوّق ${cat.name}`}
                               onClick={() => setIsMegaOpen(false)}
                               className="group flex items-start gap-3.5 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 transition-colors duration-200 hover:border-azure/50 hover:bg-navy/70"
                             >
                               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gold/25 bg-gold/10 text-gold transition-colors duration-200 group-hover:border-azure/50 group-hover:bg-azure/15 group-hover:text-azure">
-                                <Icon className="h-5 w-5" />
+                                {cat.thumb ? (
+                                  <Image src={cat.thumb} alt={`قسم ${cat.name}`} width={44} height={44} className="h-full w-full rounded-xl object-cover" />
+                                ) : (
+                                  <Package className="h-5 w-5" />
+                                )}
                               </div>
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center justify-between gap-2">
@@ -284,11 +252,11 @@ export default function Navbar() {
                                     {cat.name}
                                   </p>
                                   <span className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[10px] text-slate-400">
-                                    {cat.count}
+                                    {formatNumber(cat.productCount)} منتج
                                   </span>
                                 </div>
                                 <p className="mt-1 line-clamp-1 text-xs text-slate-400">
-                                  {cat.desc}
+                                  تسوّق {cat.name}
                                 </p>
                               </div>
                             </Link>
@@ -386,7 +354,7 @@ export default function Navbar() {
             />
 
             <form
-              action="/products"
+              action="/search"
               method="GET"
               className="flex items-center gap-3 border-b border-white/10 px-5 py-4"
             >
@@ -415,10 +383,10 @@ export default function Navbar() {
                 <span>عمليات بحث شائعة الآن</span>
               </p>
               <div className="flex flex-wrap gap-2">
-                {QUICK_SEARCH_TAGS.map((tag) => (
+                {quickSearchTags.map((tag) => (
                   <Link
                     key={tag}
-                    href={`/products?q=${encodeURIComponent(tag)}`}
+                    href={`/search?q=${encodeURIComponent(tag)}`}
                     onClick={() => setIsSearchOpen(false)}
                     className="rounded-full border border-gold/20 bg-white/[0.03] px-4 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-azure hover:bg-navy hover:text-azure"
                   >
@@ -451,7 +419,7 @@ export default function Navbar() {
             <div className="relative h-11 w-28 overflow-hidden rounded-xl border border-gold/35 bg-surface-2">
               <Image
                 src="/logo.jpeg"
-                alt="Magic Partners"
+                alt="شعار Magic Partners"
                 fill
                 sizes="112px"
                 className="object-cover scale-[1.22] mix-blend-lighten"
@@ -489,19 +457,19 @@ export default function Navbar() {
 
             <div className="pt-4">
               <p className="mb-2 px-2 text-xs font-bold text-gold">
-                أقسام العناية بالجسم والبشرة
+                تسوّق حسب القسم
               </p>
               <div className="grid grid-cols-1 gap-2">
-                {MEGA_CATEGORIES.map((cat) => {
-                  const Icon = cat.icon;
+                {megaCategories.map((cat) => {
                   return (
                     <Link
                       key={cat.slug}
-                      href={`/categories/${cat.slug}`}
+                      href={`/category/${cat.slug}`}
+                              title={`تسوّق ${cat.name}`}
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-sm text-slate-200 hover:border-azure/50 hover:bg-navy"
                     >
-                      <Icon className="h-4 w-4 text-gold" />
+                      <Package className="h-4 w-4 text-gold" />
                       <span>{cat.name}</span>
                     </Link>
                   );

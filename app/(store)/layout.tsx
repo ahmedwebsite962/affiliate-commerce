@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/store/Navbar";
 import Footer from "@/components/store/Footer";
+import { getStoreCategories } from "@/lib/catalog/queries";
 import { BRAND_NAME, STORE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -9,9 +10,10 @@ export const metadata: Metadata = {
     "Magic Partners",
     "متجر أونلاين",
     "تسوق أونلاين مصر",
+    "أدوات مطبخ",
+    "منتجات منزلية",
     "الدفع عند الاستلام",
     "شحن لجميع المحافظات",
-    "منتجات أصلية",
     "عروض وخصومات",
   ],
   openGraph: {
@@ -25,12 +27,13 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function StoreLayout({ children }: LayoutProps<"/">) {
+export default async function StoreLayout({ children }: LayoutProps<"/">) {
+  const categories = await getStoreCategories();
   return (
     <>
-      <Navbar />
+      <Navbar categories={categories} />
       <div className="flex flex-1 flex-col">{children}</div>
-      <Footer />
+      <Footer categories={categories} />
     </>
   );
 }

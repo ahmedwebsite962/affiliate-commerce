@@ -14,7 +14,8 @@
     "db:seed": "prisma db seed",
     "db:seed:demo": "cross-env SEED_DEMO=1 prisma db seed",
     "db:studio": "prisma studio",
-    "user:set-role": "tsx scripts/set-role.ts"
+    "user:set-role": "tsx scripts/set-role.ts",
+    "sync:products": "tsx --conditions=react-server scripts/sync-products.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
@@ -28,6 +29,7 @@
     "pg": "^8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "sanitize-html": "^2.18.2",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
@@ -38,6 +40,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.2",
     "cross-env": "^10.1.0",
     "dotenv": "^18.0.10",
     "eslint": "^9",

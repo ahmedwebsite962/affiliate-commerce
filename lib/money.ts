@@ -60,3 +60,16 @@ export function formatNumber(n: number): string {
 export function formatRateBp(rateBp: number): string {
   return percentFormatter.format(rateBp / BP_DENOMINATOR);
 }
+
+const plainEgpFormatter = new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 2 });
+
+/** Amount only (no currency), Arabic digits: 59900 → "٥٩٩". Pair with a "ج.م" label in UI. */
+export function formatEGPAmount(p: Piasters): string {
+  return plainEgpFormatter.format(piastersToEgp(p));
+}
+
+/** Whole-number discount percentage, or null when there is no discount. */
+export function discountPercent(price: Piasters, compareAt: Piasters | null): number | null {
+  if (!compareAt || compareAt <= price) return null;
+  return Math.round(((compareAt - price) / compareAt) * 100);
+}

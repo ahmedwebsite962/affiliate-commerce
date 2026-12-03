@@ -13,7 +13,9 @@ function createClient(): PrismaClient {
   if (!connectionString) {
     throw new Error("DATABASE_URL is not set. Add it to .env.local (see .env.example).");
   }
-  const adapter = new PrismaPg({ connectionString });
+  // Small pools suit serverless + Supabase pooler; override with DATABASE_POOL_MAX.
+  const max = Number(process.env.DATABASE_POOL_MAX ?? 5);
+  const adapter = new PrismaPg({ connectionString, max: Number.isFinite(max) && max > 0 ? max : 5 });
   return new PrismaClient({ adapter });
 }
 

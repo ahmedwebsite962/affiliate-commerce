@@ -89,6 +89,9 @@ export default async function ProductPage({ params }: PageProps<"/p/[slug]">) {
           ) : null}
           <h1 className="text-2xl leading-snug font-extrabold text-white sm:text-3xl">{product.name}</h1>
           <ProductPurchase
+            productId={product.id}
+            slug={product.slug}
+            image={product.images[0] ?? null}
             name={product.name}
             price={product.price}
             compareAtPrice={product.compareAtPrice}

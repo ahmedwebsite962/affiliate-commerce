@@ -13,6 +13,7 @@ import { config as loadEnv } from "dotenv";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../lib/generated/prisma/client";
 import type { OrderStage } from "../lib/generated/prisma/enums";
+import { DEFAULT_SHIPPING_EGP } from "../lib/domain/shipping-defaults";
 
 loadEnv({ path: ".env.local" });
 loadEnv();
@@ -48,7 +49,11 @@ async function seedBase(): Promise<void> {
     // Never overwrite an admin's edits.
     await prisma.statusMapping.upsert({ where: { eoStatus: m.eoStatus }, update: {}, create: m });
   }
-  console.log(`✓ settings + ${STATUS_MAPPINGS.length} status mappings`);
+  const rates = Object.entries(DEFAULT_SHIPPING_EGP);
+  for (const [governorate, egp] of rates) {
+    await prisma.shippingRate.upsert({ where: { governorate }, update: {}, create: { governorate, price: egp * 100 } });
+  }
+  console.log(`✓ settings + ${STATUS_MAPPINGS.length} status mappings + ${rates.length} shipping rates`);
 }
 
 // ─────────────────────────────── demo data

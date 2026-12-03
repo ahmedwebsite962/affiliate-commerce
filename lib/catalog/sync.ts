@@ -8,7 +8,7 @@ import { PlatformError } from "@/lib/integrations/platform";
  * Catalog sync: platform → our `categories` / `products` / `product_variants` cache.
  *
  * Guarantees
- * - Upserts by external id; never deletes (missing rows → isActive=false).
+ * - Upserts by external id; never deletes (missing rows → isActive=false; storefront-hidden → eoHidden=true).
  * - NEVER touches our own fields: products.commission_rate_bp, products.affiliate_enabled,
  *   categories.show_in_store.
  * - One sync at a time (atomic insert into sync_runs; stale runs older than 15 min are ignored).
@@ -120,7 +120,7 @@ async function syncProductSummaries(db: PrismaClient, platform: CommercePlatform
   const existing = await db.product.findMany({
     select: {
       eoProductId: true, slug: true, name: true, description: true, price: true, salePrice: true, thumb: true,
-      images: true, position: true, quantity: true, trackStock: true, isActive: true, eoUpdatedAt: true,
+      images: true, position: true, quantity: true, trackStock: true, isActive: true, eoHidden: true, eoUpdatedAt: true,
     },
   });
   const byExternal = new Map(existing.map((p) => [p.eoProductId, p]));
@@ -143,7 +143,8 @@ async function syncProductSummaries(db: PrismaClient, platform: CommercePlatform
       position: p.position,
       quantity: p.quantity,
       trackStock: p.trackStock,
-      isActive: !p.hidden,
+      isActive: true,
+      eoHidden: p.hidden,
       eoUpdatedAt: p.updatedAt,
     } satisfies Prisma.ProductUpdateInput;
 

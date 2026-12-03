@@ -6,6 +6,7 @@ import Image from "next/image";
 import { ShoppingBag, Eye, Heart, Check, Sparkles } from "lucide-react";
 import type { StoreProductCard } from "@/lib/catalog/types";
 import { discountPercent, formatEGPAmount, formatNumber } from "@/lib/money";
+import { useCart } from "@/lib/cart/store";
 
 interface ProductCardProps {
   product: StoreProductCard;
@@ -19,11 +20,22 @@ export default function ProductCard({ product, onAddToCart, onQuickView, priorit
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const { add } = useCart();
 
   const discount = discountPercent(product.price, product.compareAtPrice);
   const href = `/p/${product.slug}`;
 
   const handleAdd = () => {
+    add({
+      productId: product.id,
+      variantId: null,
+      qty: 1,
+      slug: product.slug,
+      name: product.name,
+      image: product.image,
+      unitPrice: product.price,
+      variantLabel: null,
+    });
     onAddToCart?.(product);
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1800);
@@ -146,6 +158,16 @@ export default function ProductCard({ product, onAddToCart, onQuickView, priorit
             ) : null}
           </div>
 
+          {product.hasVariants ? (
+            <Link
+              href={href}
+              title={`اختر النوع: ${product.name}`}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-gold/45 bg-gold/10 py-3 text-xs font-bold text-gold transition-all duration-200 hover:border-azure hover:bg-navy hover:text-azure sm:text-sm"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              <span>اختر النوع</span>
+            </Link>
+          ) : (
           <button
             type="button"
             onClick={handleAdd}
@@ -168,6 +190,7 @@ export default function ProductCard({ product, onAddToCart, onQuickView, priorit
               </>
             )}
           </button>
+          )}
         </div>
       </div>
     </article>

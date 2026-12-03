@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   ArrowLeft,
@@ -19,6 +20,7 @@ import {
 import type { StoreCategory, StoreProductCard } from "@/lib/catalog/types";
 import { formatEGPAmount, formatNumber } from "@/lib/money";
 import ProductCard from "@/components/store/ProductCard";
+import { useCart } from "@/lib/cart/store";
 
 const INITIAL_VISIBLE = 8;
 const MAX_TABS = 6;
@@ -31,11 +33,13 @@ type Props = {
 };
 
 export default function ProductsSection({ products, categories }: Props) {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<string>("all");
   const [showAllProducts, setShowAllProducts] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<StoreProductCard | null>(null);
   const [modalQty, setModalQty] = useState(1);
   const [toastProduct, setToastProduct] = useState<string | null>(null);
+  const { add } = useCart();
 
   const tabs = categories.slice(0, MAX_TABS);
 
@@ -59,7 +63,7 @@ export default function ProductsSection({ products, categories }: Props) {
     [categories, products],
   );
 
-  // Cart wiring arrives in Phase 3; for now this only confirms the action.
+  // Cards add to the cart themselves; this shows the confirmation toast.
   const handleAddToCart = (product: StoreProductCard, qty = 1) => {
     setToastProduct(
       qty > 1
@@ -387,6 +391,20 @@ export default function ProductsSection({ products, categories }: Props) {
                     type="button"
                     disabled={!quickViewProduct.inStock}
                     onClick={() => {
+                      if (quickViewProduct.hasVariants) {
+                        router.push(`/p/${quickViewProduct.slug}`);
+                        return;
+                      }
+                      add({
+                        productId: quickViewProduct.id,
+                        variantId: null,
+                        qty: modalQty,
+                        slug: quickViewProduct.slug,
+                        name: quickViewProduct.name,
+                        image: quickViewProduct.image,
+                        unitPrice: quickViewProduct.price,
+                        variantLabel: null,
+                      });
                       handleAddToCart(quickViewProduct, modalQty);
                       setQuickViewProduct(null);
                     }}

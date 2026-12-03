@@ -48,11 +48,55 @@ export type PlatformProductDetail = PlatformProductSummary & {
   raw: Record<string, unknown>;
 };
 
+export type PlatformOrderInput = {
+  customer: {
+    fullName: string;
+    phone: string;
+    phoneAlt: string | null;
+    governorate: string;
+    address: string;
+  };
+  paymentMethod: "cod";
+  /** Piasters, charged to the customer. */
+  shippingCost: number;
+  items: {
+    productExternalId: string;
+    variantExternalId: string | null;
+    quantity: number;
+    /** Unit price in piasters the customer pays (store price, or affiliate price for WhatsApp orders). */
+    unitPrice: number;
+  }[];
+  note: string | null;
+  /** Our own reference (checkout intent id) stored on the platform order. */
+  reference: string;
+};
+
+export type PlatformOrderCreated = {
+  externalId: string;
+  number: string | null;
+  status: string;
+  productsTotal: number;
+  shippingCost: number;
+  total: number;
+};
+
+export type PlatformOrder = {
+  externalId: string;
+  status: string;
+  updatedAt: Date | null;
+  productsTotal: number;
+  shippingCost: number;
+  total: number;
+};
+
 export interface CommercePlatform {
   readonly name: string;
   listCategories(): Promise<PlatformCategory[]>;
   listProducts(): Promise<PlatformProductSummary[]>;
   getProduct(externalId: string): Promise<PlatformProductDetail>;
+  /** NOT retried on timeouts/5xx: a retry could create a duplicate order. */
+  createOrder(input: PlatformOrderInput): Promise<PlatformOrderCreated>;
+  getOrder(externalId: string): Promise<PlatformOrder>;
 }
 
 export class PlatformError extends Error {

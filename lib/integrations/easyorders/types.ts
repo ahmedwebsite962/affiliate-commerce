@@ -119,3 +119,21 @@ export const PRODUCT_LIST_FIELDS = [
   "quantity",
   "track_stock",
 ] as const;
+
+export const eoOrderCreatedSchema = z.object({
+  id: z.string(),
+  order_number: z.union([z.string(), z.number()]).nullish(),
+  status: z.string(),
+  product_cost: money.nullish(),
+  shipping_cost: money.nullish(),
+  total_cost: money.nullish(),
+});
+
+export const eoOrderSchema = z.object({
+  id: z.string(),
+  status: z.string(),
+  updated_at: z.string().nullish(),
+  cost: money.nullish(),
+  shipping_cost: money.nullish(),
+  total_cost: money.nullish(),
+});

@@ -5,8 +5,13 @@ import { CheckCircle2, Minus, Plus, ShieldCheck, ShoppingBag, Truck } from "luci
 import type { StoreVariant } from "@/lib/catalog/types";
 import { discountPercent, formatEGPAmount, formatNumber } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { useCart } from "@/lib/cart/store";
+import Link from "next/link";
 
 type Props = {
+  productId: string;
+  slug: string;
+  image: string | null;
   name: string;
   price: number;
   compareAtPrice: number | null;
@@ -15,7 +20,8 @@ type Props = {
 };
 
 /** Price, variant picker, quantity and add-to-cart. Cart persistence arrives in Phase 3. */
-export function ProductPurchase({ name, price, compareAtPrice, inStock, variants }: Props) {
+export function ProductPurchase({ productId, slug, image, name, price, compareAtPrice, inStock, variants }: Props) {
+  const { add } = useCart();
   const [variantId, setVariantId] = useState<string | null>(variants[0]?.id ?? null);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
@@ -96,6 +102,16 @@ export function ProductPurchase({ name, price, compareAtPrice, inStock, variants
           type="button"
           disabled={!available}
           onClick={() => {
+            add({
+              productId,
+              variantId: variant?.id ?? null,
+              qty,
+              slug,
+              name,
+              image,
+              unitPrice: unit,
+              variantLabel: variant?.label ?? null,
+            });
             setAdded(true);
             setTimeout(() => setAdded(false), 2200);
           }}
@@ -107,6 +123,11 @@ export function ProductPurchase({ name, price, compareAtPrice, inStock, variants
           </span>
         </button>
       </div>
+      {added ? (
+        <Link href="/cart" title="عرض سلة التسوق" className="inline-flex text-sm font-bold text-azure hover:text-gold">
+          عرض السلة وإتمام الطلب ←
+        </Link>
+      ) : null}
       <p className="sr-only" aria-live="polite">{added ? `تمت إضافة ${name} إلى السلة` : ""}</p>
 
       <ul className="grid grid-cols-1 gap-2 text-xs text-slate-300 sm:grid-cols-2">

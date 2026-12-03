@@ -28,11 +28,13 @@ Each phase ends with `npm run build` + `npm run lint` green, a **local** commit 
 - [ ] **Blocked on owner:** DATABASE_URL / DIRECT_URL → `npm run db:migrate && npm run db:seed && npm run sync:products`
 
 ## Phase 3 — Store
-- [ ] Home, category, product, search, cart, checkout (COD), success, tracking by phone
-- [ ] Shipping price by governorate (EasyOrders has no GET for shipping areas → admin-managed table)
-- [ ] Create order in EasyOrders + local order in one server action; idempotency guard
-- [ ] Search page (`/search`), sitemap.xml, robots.txt
-- [ ] Blog (source TBD — EasyOrders has no blog/pages API)
+- [x] Cart (localStorage, server re-pricing), checkout (COD), success page, tracking by phone + order number
+- [x] Shipping price by governorate (`shipping_rates`, seeded defaults; admin editor in Phase 5)
+- [x] `placeOrder`: idempotency intent → re-price from DB → EasyOrders `POST /orders` → local order + items in one tx
+- [x] Search page (`/search`, Arabic-normalized), sitemap.xml, robots.txt
+- [x] Hidden EasyOrders products shown (setting `show_hidden_products`), "كل المنتجات" category hidden
+- [ ] Blog — blocked: EasyOrders exposes no blog API yet (waiting on a test article + key permissions)
+- [ ] Live order creation — needs an API key with `orders:create` (current key → 403)
 
 ## Phase 4 — Partners core
 - [ ] Landing, registration approval flow, affiliate dashboard (profile page), catalog, my products
@@ -50,11 +52,15 @@ Each phase ends with `npm run build` + `npm run lint` green, a **local** commit 
 ## Phase 7 — Hardening
 - [ ] Unit tests `lib/domain`, Playwright e2e, security review, Vercel deploy guide (2 domains + crons)
 
+## Decisions (owner, 2026-12-04)
+- Statuses: قيد المراجعة، تم التأكيد، جاري الشحن، تم التسليم، ملغي، مرتجع.
+- Commission becomes withdrawable as soon as the order is **delivered** (`return_window_days = 0`);
+  cancelled on ملغي / مرتجع.
+- Shipping: default prices per governorate, owner edits them from the dashboard.
+- Hidden EasyOrders products are shown for now; "كل المنتجات" category hidden.
+- Current EasyOrders catalog is a test account; the real store is skincare (key swap later → full re-sync).
+
 ## Open questions for the owner
-1. Supabase connection strings + keys.
-2. Real EasyOrders status list / meaning (esp. `returning_from_delivery`, `request_refund`).
+1. New EasyOrders API key with `orders:create` + `orders:read` (+ blog permission if offered).
+2. Blog: a published test article + the store URL, to find how articles can be read.
 3. SVG logo for the 3D logo.
-4. Shipping prices per governorate (no read API in EasyOrders).
-5. 180/233 products are hidden in EasyOrders → treated as not for sale. Confirm.
-6. Blog source (EasyOrders has no articles API).
-7. Category "كل المنتجات" shows as a normal category — hide it from the store?

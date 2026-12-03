@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db/prisma";
+import { matchesQuery, normalizeArabic } from "@/lib/domain/search";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { plainExcerpt, sanitizeDescription } from "./html";
 import { CATALOG_CACHE_TAG } from "./sync";
@@ -23,6 +24,7 @@ const cardSelect = {
   trackStock: true,
   description: true,
   metaDescription: true,
+  _count: { select: { variants: { where: { isActive: true } } } },
   categories: {
     select: {
       category: {
@@ -60,17 +62,26 @@ function toCard(p: CardRow): StoreProductCard {
     category: label ? { slug: label.slug, name: label.name } : null,
     topCategorySlugs: [...top],
     inStock: !p.trackStock || p.quantity > 0,
+    hasVariants: p._count.variants > 0,
     excerpt: p.metaDescription?.trim() || plainExcerpt(p.description),
   };
 }
 
-const activeProduct = { isActive: true } satisfies Prisma.ProductWhereInput;
+/**
+ * Which products the store shows. Products hidden in the EasyOrders storefront are shown only
+ * while settings.show_hidden_products is on. Settings changes must revalidate CATALOG_CACHE_TAG.
+ */
+export async function visibleProductWhere(): Promise<Prisma.ProductWhereInput> {
+  const settings = await db().settings.findUnique({ where: { id: 1 }, select: { showHiddenProducts: true } });
+  return settings?.showHiddenProducts ? { isActive: true } : { isActive: true, eoHidden: false };
+}
 
 /** Top-level store categories that currently have products, ordered by position then size. */
 export async function getStoreCategories(): Promise<StoreCategory[]> {
   "use cache";
   cacheTag(CATALOG_CACHE_TAG);
   cacheLife("hours");
+  const activeProduct = await visibleProductWhere();
 
   const cats = await db().category.findMany({
     where: { isActive: true, showInStore: true, parentId: null },
@@ -106,6 +117,7 @@ export async function getStoreProducts(): Promise<StoreProductCard[]> {
   "use cache";
   cacheTag(CATALOG_CACHE_TAG);
   cacheLife("hours");
+  const activeProduct = await visibleProductWhere();
 
   const rows = await db().product.findMany({
     where: activeProduct,
@@ -125,6 +137,7 @@ export async function getCategoryPage(slug: string): Promise<CategoryPageData | 
   "use cache";
   cacheTag(CATALOG_CACHE_TAG);
   cacheLife("hours");
+  const activeProduct = await visibleProductWhere();
 
   const category = await db().category.findFirst({
     where: { slug, isActive: true, showInStore: true },
@@ -169,6 +182,7 @@ export async function getProductDetail(slug: string): Promise<StoreProductDetail
   "use cache";
   cacheTag(CATALOG_CACHE_TAG, `product:${slug}`);
   cacheLife("hours");
+  const activeProduct = await visibleProductWhere();
 
   const p = await db().product.findFirst({
     where: { slug, ...activeProduct },
@@ -221,6 +235,7 @@ export async function getRelatedProducts(slug: string, limit = 4): Promise<Store
 
 /** Slugs to prerender at build time (most prominent products). Never empty. */
 export async function getPrerenderProductSlugs(limit = 24): Promise<string[]> {
+  const activeProduct = await visibleProductWhere();
   const rows = await db().product.findMany({
     where: activeProduct,
     orderBy: [{ position: "asc" }, { createdAt: "desc" }],
@@ -232,4 +247,31 @@ export async function getPrerenderProductSlugs(limit = 24): Promise<string[]> {
 
 export async function getPrerenderCategorySlugs(): Promise<string[]> {
   return (await getStoreCategories()).map((c) => c.slug);
+}
+
+/** In-memory search over the cached catalog (a few hundred products). */
+export async function searchProducts(query: string, limit = 60): Promise<StoreProductCard[]> {
+  const q = query.trim().slice(0, 80);
+  if (!q) return [];
+  const products = await getStoreProducts();
+  return products.filter((p) => matchesQuery(normalizeArabic(p.name), q)).slice(0, limit);
+}
+
+/** Slugs + last-modified dates for sitemap.xml. */
+export async function getSitemapData(): Promise<{
+  products: { slug: string; updatedAt: Date }[];
+  categories: { slug: string }[];
+}> {
+  "use cache";
+  cacheTag(CATALOG_CACHE_TAG);
+  cacheLife("hours");
+  const [products, categories] = await Promise.all([
+    db().product.findMany({
+      where: await visibleProductWhere(),
+      select: { slug: true, updatedAt: true },
+      orderBy: { position: "asc" },
+    }),
+    getStoreCategories(),
+  ]);
+  return { products, categories: categories.map((c) => ({ slug: c.slug })) };
 }

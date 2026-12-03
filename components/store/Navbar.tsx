@@ -21,6 +21,7 @@ import {
   Package,
 } from "lucide-react";
 import { formatNumber } from "@/lib/money";
+import { useCart } from "@/lib/cart/store";
 
 const NAV_LINKS = [
   { label: "الرئيسية", href: "/" },
@@ -41,7 +42,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const cartCount = 2;
+  const { count: cartCount } = useCart();
 
   // متابعة السكرول لتحويل الهيدر لجزيرة زجاجية عائمة بدون Re-render زائد
   useEffect(() => {
@@ -293,7 +294,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                   <ShoppingBag className="h-4 w-4" />
                   {cartCount > 0 && (
                     <span className="absolute -top-1.5 -left-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-extrabold text-ink shadow-[0_0_10px_rgba(245,189,2,0.7)]">
-                      {cartCount}
+                      {formatNumber(cartCount)}
                     </span>
                   )}
                 </Link>

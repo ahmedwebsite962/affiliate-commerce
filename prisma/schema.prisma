@@ -200,8 +200,10 @@ model Product {
   position        Int       @default(0)
   quantity        Int       @default(0)
   trackStock      Boolean   @default(false) @map("track_stock")
-  /// false when hidden in EasyOrders or missing from the last sync (never deleted).
+  /// false when missing from the last sync (never deleted).
   isActive        Boolean   @default(true) @map("is_active")
+  /// Hidden in the EasyOrders storefront. Shown in our store only if settings.show_hidden_products.
+  eoHidden        Boolean   @default(false) @map("eo_hidden")
   lastSyncedAt    DateTime? @map("last_synced_at") @db.Timestamptz(3)
   /// `updated_at` from EasyOrders; details are re-fetched only when it changes.
   eoUpdatedAt     DateTime? @map("eo_updated_at") @db.Timestamptz(3)
@@ -416,6 +418,7 @@ model Order {
   createdBy       User?            @relation("OrderCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   items           OrderItem[]
   commission      Commission?
+  checkoutIntent  CheckoutIntent?
 
   @@index([affiliateId, createdAt])
   @@index([stage])
@@ -599,7 +602,10 @@ model Settings {
   id                    Int      @id @default(1)
   affiliateLinksEnabled Boolean  @default(true) @map("affiliate_links_enabled")
   refCookieDays         Int      @default(30) @map("ref_cookie_days")
-  returnWindowDays      Int      @default(14) @map("return_window_days")
+  /// Days after delivery before a commission becomes withdrawable. 0 = immediately on delivery (owner decision 2026-12-04).
+  returnWindowDays      Int      @default(0) @map("return_window_days")
+  /// Show products that are hidden in the EasyOrders storefront (temporary while the real catalog is prepared).
+  showHiddenProducts    Boolean  @default(true) @map("show_hidden_products")
   /// Piasters (1000 EGP = 100000).
   minPayout             Int      @default(100000) @map("min_payout")
   /// Optional cap on WhatsApp markup, in bp of the store price (NULL = no cap).
@@ -647,4 +653,40 @@ model AuditLog {
   @@index([actorId, createdAt])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+/// Shipping price per governorate (EasyOrders has no read API for shipping areas). Admin-editable.
+model ShippingRate {
+  governorate String   @id
+  /// Piasters.
+  price       Int
+  isActive    Boolean  @default(true) @map("is_active")
+  updatedById String?  @map("updated_by_id") @db.Uuid
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("shipping_rates")
+}
+
+enum CheckoutIntentStatus {
+  pending
+  succeeded
+  failed
+}
+
+/// Idempotency guard for checkout: one row per submit key, so a double click can never create two orders.
+model CheckoutIntent {
+  id             String               @id @default(uuid()) @db.Uuid
+  idempotencyKey String               @unique @map("idempotency_key")
+  status         CheckoutIntentStatus @default(pending)
+  /// Set as soon as EasyOrders accepts the order (even if saving locally fails → reconcile imports it).
+  eoOrderId      String?              @map("eo_order_id")
+  orderId        String?              @unique @map("order_id") @db.Uuid
+  error          String?
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  order Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@map("checkout_intents")
 }

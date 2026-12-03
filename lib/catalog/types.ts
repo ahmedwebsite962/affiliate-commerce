@@ -22,6 +22,8 @@ export type StoreProductCard = {
   /** Top-level store categories this product belongs to (for filtering). */
   topCategorySlugs: string[];
   inStock: boolean;
+  /** Has variants → must be added to cart from the product page. */
+  hasVariants: boolean;
   /** Plain-text summary (≤ 160 chars). */
   excerpt: string;
 };

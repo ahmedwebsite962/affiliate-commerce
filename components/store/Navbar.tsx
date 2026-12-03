@@ -26,6 +26,7 @@ import { useCart } from "@/lib/cart/store";
 const NAV_LINKS = [
   { label: "الرئيسية", href: "/" },
   { label: "المتجر", href: "/search" },
+  { label: "المدونة", href: "/blog" },
   { label: "تتبع طلبك", href: "/track" },
 ];
 
@@ -160,7 +161,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                 className="hidden items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.025] p-1.5 lg:flex"
               >
                 {NAV_LINKS.map((link) => {
-                  const isActive = pathname === link.href;
+                  const isActive = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
                   return (
                     <Link
                       key={link.href}
@@ -438,7 +439,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
 
           <div className="mt-5 flex-1 space-y-1.5 overflow-y-auto">
             {NAV_LINKS.map((link) => {
-              const isActive = pathname === link.href;
+              const isActive = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
               return (
                 <Link
                   key={link.href}

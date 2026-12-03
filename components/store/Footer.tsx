@@ -28,6 +28,7 @@ import {
 
 const QUICK_LINKS = [
   { name: "جميع المنتجات", href: "/search" },
+  { name: "المدونة", href: "/blog" },
   { name: "تتبع طلبك الآن", href: "/track" },
   { name: "سلة التسوق", href: "/cart" },
 ];

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import HeroSection from "@/components/store/HeroSection";
 import ProductsSection from "@/components/store/ProductsSection";
 import { JsonLd } from "@/components/store/JsonLd";
+import { LatestArticles } from "@/components/store/LatestArticles";
 import { getStoreCategories, getStoreProducts } from "@/lib/catalog/queries";
 import { BRAND_NAME, STORE_URL } from "@/lib/site";
 
@@ -32,6 +33,7 @@ export default async function HomePage() {
       />
       <HeroSection />
       <ProductsSection products={products} categories={categories} />
+      <LatestArticles />
     </main>
   );
 }

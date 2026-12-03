@@ -33,7 +33,7 @@ Each phase ends with `npm run build` + `npm run lint` green, a **local** commit 
 - [x] `placeOrder`: idempotency intent → re-price from DB → EasyOrders `POST /orders` → local order + items in one tx
 - [x] Search page (`/search`, Arabic-normalized), sitemap.xml, robots.txt
 - [x] Hidden EasyOrders products shown (setting `show_hidden_products`), "كل المنتجات" category hidden
-- [ ] Blog — blocked: EasyOrders exposes no blog API yet (waiting on a test article + key permissions)
+- [x] Blog from EasyOrders "إدارة المدونات" via the public storefront `GET /articles` (Origin header = `EASYORDERS_STOREFRONT_ORIGIN`): `/blog`, `/blog/[slug]`, latest 5 on home
 - [ ] Live order creation — needs an API key with `orders:create` (current key → 403)
 
 ## Phase 4 — Partners core
@@ -62,5 +62,5 @@ Each phase ends with `npm run build` + `npm run lint` green, a **local** commit 
 
 ## Open questions for the owner
 1. New EasyOrders API key with `orders:create` + `orders:read` (+ blog permission if offered).
-2. Blog: a published test article + the store URL, to find how articles can be read.
+2. When switching to the client account: set `EASYORDERS_STOREFRONT_ORIGIN` to their store URL.
 3. SVG logo for the 3D logo.

@@ -1,5 +1,6 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
+import { BLOG_CACHE_TAG } from "@/lib/blog/queries";
 import { CATALOG_CACHE_TAG, syncCatalog } from "@/lib/catalog/sync";
 import { isAuthorizedCron } from "@/lib/cron";
 import { db } from "@/lib/db/prisma";
@@ -19,5 +20,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     detailBudgetMs: 180_000,
   });
   if (result.status === "succeeded") revalidateTag(CATALOG_CACHE_TAG, "max");
+  // Blog articles have no webhook: refresh them with every catalog cron run.
+  revalidateTag(BLOG_CACHE_TAG, "max");
   return NextResponse.json(result, { status: result.status === "failed" ? 500 : 200 });
 }

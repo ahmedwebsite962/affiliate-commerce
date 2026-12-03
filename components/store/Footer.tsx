@@ -42,12 +42,12 @@ const TRUST_PILLARS = [
   {
     icon: Truck,
     title: "شحن سريع ومؤمّن",
-    desc: "تغليف محكم وتوصيل لجميع المحافظات",
+    desc: "توصيل مبرد ومحكم لجميع المحافظات",
   },
   {
     icon: ShieldCheck,
-    title: "جودة مضمونة",
-    desc: "منتجات مختارة بعناية ومراجعة قبل الشحن",
+    title: "أصالة مضمونة 100%",
+    desc: "تركيبات مختبرة وآمنة لكل أنواع البشرة",
   },
   {
     icon: CreditCard,
@@ -117,21 +117,24 @@ export default function Footer({ categories }: { categories: { slug: string; nam
 
             <div className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3.5 py-1 text-[11px] font-bold text-gold">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>نادي العملاء الحصري • VIP CLUB</span>
+              <span>نادي الإشراقة الحصري • VIP GLOW CLUB</span>
             </div>
 
             <h2 className="mt-3 text-xl font-extrabold text-white sm:text-2xl">
-              احصل على <span className="gold-text">أحدث العروض</span> قبل الجميع
+              احصل على <span className="gold-text">خصم 15% فوري</span> على أول
+              روتين عناية لك
             </h2>
             <p className="mt-2 max-w-xl text-xs leading-relaxed text-slate-400 sm:text-sm">
-              اشترك لتصلك المنتجات الجديدة والعروض الموسمية الحصرية أول بأول.
+              اشترك لتصلك الإصدارات الجديدة، ونصائح خبراء البشرة، والعروض
+              الموسمية الحصرية قبل الجميع.
             </p>
 
             {subscribed ? (
               <div className="mt-5 flex items-center gap-3 rounded-xl border border-emerald-400/35 bg-emerald-500/10 px-4 py-3.5 text-sm font-semibold text-emerald-300">
                 <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
                 <span>
-                  أهلاً بك في عائلة Magic Partners! تم تسجيل بريدك بنجاح.
+                  أهلاً بك في عائلة Magic Partners! تم تسجيل بريدك بنجاح وكود
+                  الخصم في طريقه إليك.
                 </span>
               </div>
             ) : (
@@ -179,7 +182,7 @@ export default function Footer({ categories }: { categories: { slug: string; nam
                 هل لديك جمهور أو شغف بالتسويق؟
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-slate-300/90 sm:text-sm">
-                شارك منتجاتنا الأكثر طلباً واربح عمولات مجزية على كل طلب
+                شارك منتجات العناية الأكثر طلباً واربح عمولات مجزية على كل طلب
                 مؤكد مع لوحة إحصائيات ومحفظة سحب لحظية.
               </p>
             </div>
@@ -247,13 +250,15 @@ export default function Footer({ categories }: { categories: { slug: string; nam
             </Link>
 
             <p className="max-w-sm text-sm leading-relaxed text-slate-400">
-              وجهتك لمنتجات البيت والمطبخ والحياة اليومية المختارة بعناية، بأسعار واضحة وتجربة تسوق سهلة تصل إليك بأمان أينما كنت.
+              وجهتك الفاخرة لمنتجات العناية بالجسم والبشرة؛ نجمع بين نقاء
+              المكونات وفعالية التركيبات لنمنحك تجربة عناية يومية فائقة الجودة
+              تصل إليك بأمان أينما كنت.
             </p>
 
             {/* حالة خدمة العملاء */}
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-              <span>خدمة العملاء متاحة الآن لخدمتك</span>
+              <span>فريق استشارات البشرة متاح الآن لخدمتك</span>
             </div>
 
             {/* أيقونات السوشيال ميديا */}
@@ -310,7 +315,7 @@ export default function Footer({ categories }: { categories: { slug: string; nam
           <div className="lg:col-span-3">
             <h3 className="flex items-center gap-2 text-sm font-extrabold tracking-wide text-gold">
               <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-              <span>أقسام المتجر</span>
+              <span>أقسام العناية</span>
             </h3>
             <ul className="mt-5 space-y-3">
               {categories.slice(0, 6).map((item) => {

@@ -8,7 +8,7 @@ import { BRAND_NAME, STORE_URL } from "@/lib/site";
 export const metadata: Metadata = {
   title: { absolute: `${BRAND_NAME} | متجر التسوق الفاخر` },
   description:
-    "اكتشف تشكيلة مختارة من منتجات البيت والمطبخ والحياة اليومية في متجر Magic Partners: شحن سريع لجميع المحافظات، دفع عند الاستلام، وأسعار واضحة.",
+    "اكتشف تشكيلة حصرية من أفضل منتجات العناية بالوجه والجسم والزيوت الطبيعية ومجموعات الهدايا في متجر Magic Partners: شحن سريع لجميع المحافظات ودفع عند الاستلام.",
   alternates: { canonical: "/" },
 };
 

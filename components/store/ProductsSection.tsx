@@ -105,11 +105,11 @@ export default function ProductsSection({ products, categories }: Props) {
               </div>
 
               <h2 id="all-products-title" className="text-2xl font-extrabold text-white sm:text-4xl">
-                اكتشف <span className="gold-text">كل منتجاتنا</span>
+                اكتشف <span className="gold-text">جميع منتجات العناية</span>
               </h2>
 
               <p className="max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-                منتجات مختارة بعناية لبيتك ومطبخك وحياتك اليومية، بأسعار واضحة وشحن لكل المحافظات والدفع عند الاستلام.
+                تصفّح أحدث تركيبات العناية بالوجه والجسم والزيوت الطبيعية، أو انتقل مباشرة إلى القسم المناسب لروتين بشرتك.
               </p>
             </div>
 
@@ -406,7 +406,7 @@ export default function ProductsSection({ products, categories }: Props) {
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-azure" />
-                    الدفع عند الاستلام
+                    منتج أصلي مضمون
                   </span>
                 </div>
               </div>

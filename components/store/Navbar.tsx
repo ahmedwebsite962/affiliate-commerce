@@ -217,7 +217,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
 
                       <div className="mb-3 flex items-center justify-between px-1">
                         <span className="text-xs font-bold tracking-wider text-gold">
-                          تسوّق حسب القسم
+                          أقسام العناية بالجسم والبشرة
                         </span>
                         <Link
                           href="/search"
@@ -457,7 +457,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
 
             <div className="pt-4">
               <p className="mb-2 px-2 text-xs font-bold text-gold">
-                تسوّق حسب القسم
+                أقسام العناية بالجسم والبشرة
               </p>
               <div className="grid grid-cols-1 gap-2">
                 {megaCategories.map((cat) => {

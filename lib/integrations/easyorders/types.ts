@@ -129,11 +129,32 @@ export const eoOrderCreatedSchema = z.object({
   total_cost: money.nullish(),
 });
 
+/** GET /orders/:id. Payload also has `expense` (cost price) — deliberately not parsed. */
 export const eoOrderSchema = z.object({
   id: z.string(),
+  short_id: z.union([z.string(), z.number()]).nullish(),
   status: z.string(),
+  created_at: z.string().nullish(),
   updated_at: z.string().nullish(),
   cost: money.nullish(),
   shipping_cost: money.nullish(),
   total_cost: money.nullish(),
+  full_name: nullableString,
+  phone: nullableString,
+  phone_alt: nullableString,
+  government: nullableString,
+  address: nullableString,
+  payment_method: nullableString,
+  utm_source: nullableString,
+  metadata: z.object({ referral_code: z.string().nullish() }).passthrough().nullish(),
+  cart_items: z
+    .array(
+      z.object({
+        product_id: z.string(),
+        variant_id: z.string().nullish(),
+        price: money,
+        quantity: z.number().int().positive(),
+      }),
+    )
+    .nullish(),
 });

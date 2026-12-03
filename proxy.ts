@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { REF_TO_HEADER } from "@/lib/domain/attribution";
 import { isPartnersHost } from "@/lib/site";
 import { refreshSupabaseSession } from "@/lib/supabase/proxy-session";
 
@@ -34,6 +35,26 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     url.pathname = "/";
     url.search = "";
     return NextResponse.redirect(url, 307);
+  }
+
+  // Affiliate links: /r/<CODE>?to=<slug> and any store URL with ?ref=<CODE> → click tracking handler.
+  const refLink = /^\/r\/([^/]+)\/?$/.exec(pathname);
+  if (refLink) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/api/r/${refLink[1]}`;
+    return NextResponse.rewrite(url);
+  }
+  const ref = request.nextUrl.searchParams.get("ref");
+  if (ref) {
+    // Rewrites keep the ORIGINAL query string, so pass the clean destination in a header.
+    // (The handler still runs it through safeRedirectPath — a spoofed header only affects its sender.)
+    const clean = request.nextUrl.clone();
+    clean.searchParams.delete("ref");
+    const url = request.nextUrl.clone();
+    url.pathname = `/api/r/${encodeURIComponent(ref)}`;
+    const headers = new Headers(request.headers);
+    headers.set(REF_TO_HEADER, `${clean.pathname}${clean.search}`);
+    return NextResponse.rewrite(url, { request: { headers } });
   }
 
   return NextResponse.next();

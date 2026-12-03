@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { CatalogGrid } from "@/components/partners/CatalogGrid";
+import { PanelSkeleton } from "@/components/partners/PartnersShell";
+import { getAffiliateCatalog } from "@/lib/affiliates/catalog";
+import { requireActiveAffiliate } from "@/lib/auth/session";
+
+export const metadata: Metadata = { title: "منتجاتي" };
+
+async function MyProducts() {
+  const { affiliate } = await requireActiveAffiliate();
+  const { items } = await getAffiliateCatalog(affiliate.id, { mineOnly: true });
+  if (items.length === 0) {
+    return (
+      <p className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-10 text-center text-sm text-slate-400">
+        لسه مضفتش منتجات.{" "}
+        <Link href="/catalog" title="الكتالوج" className="font-bold text-gold underline">
+          افتح الكتالوج
+        </Link>{" "}
+        ودوس على النجمة عشان تضيف.
+      </p>
+    );
+  }
+  return <CatalogGrid items={items} removeOnUnstar />;
+}
+
+export default function MyProductsPage() {
+  return (
+    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+      <h1 className="mb-6 text-2xl font-extrabold text-white">منتجاتي</h1>
+      <Suspense fallback={<PanelSkeleton />}>
+        <MyProducts />
+      </Suspense>
+    </main>
+  );
+}

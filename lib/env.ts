@@ -15,6 +15,8 @@ const serverEnvSchema = z.object({
   DATABASE_URL: z.string().default(""),
   SUPABASE_SERVICE_ROLE_KEY: z.string().default(""),
   CRON_SECRET: z.string().default(""),
+  /** Salt for hashing visitor IPs (clicks). Raw IPs are never stored. */
+  IP_HASH_SALT: z.string().default(""),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

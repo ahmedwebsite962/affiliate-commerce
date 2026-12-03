@@ -29,6 +29,9 @@ platform (`partners.a.com`: affiliate dashboard + owner admin). See `PLAN.md` fo
 - `partners.*` → rewritten to internal `app/partners/*`. Links inside partners use public paths (`/login`, not `/partners/login`).
 - Store host → `app/(store)`. `a.com/partners/*` redirects to `/`.
 - Cross-domain links use `partnersUrl()` / `storeUrl()` from `lib/site.ts`.
+- Affiliate pages live in `app/partners/(affiliate)/` (gate + nav in the layout); admin in `app/partners/admin/`.
+- Affiliate links: proxy rewrites `/r/CODE` and any `?ref=CODE` to `app/api/r/[code]` (click + `mp_ref` cookie + clean redirect).
+  Checkout re-checks the click via `resolveAttribution` (`lib/attribution/clicks.ts`).
 
 ## Architecture
 - ALL EasyOrders calls live in `lib/integrations/easyorders/` behind an interface. API base

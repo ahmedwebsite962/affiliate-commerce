@@ -2,20 +2,37 @@ import "server-only";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 import { Prisma } from "@/lib/generated/prisma/client";
 import type { OrderStage } from "@/lib/generated/prisma/enums";
-import { lineEconomics, sumLines } from "@/lib/domain/pricing";
+import { PricingError, lineEconomics, sumLines, type LineEconomics } from "@/lib/domain/pricing";
 import { stageForStatus } from "@/lib/domain/orders";
 import { PlatformError, type CommercePlatform } from "@/lib/integrations/platform";
 import { priceCart, type CartIssue } from "./price-cart";
-import type { CheckoutInput } from "./schema";
+import type { CartLineInput, CheckoutInput } from "./schema";
 import { shippingPriceFor } from "./shipping";
 
-/** Who gets credit for the order (Phase 4 fills this from the ref cookie). */
-export type Attribution = { affiliateId: string; clickId: string | null; source: "link" } | null;
+/** Who gets credit for the order. */
+export type Attribution =
+  /** Store checkout after an affiliate link (ref cookie). Store price only, no markup. */
+  | { source: "link"; affiliateId: string; clickId: string | null; affiliatePhone?: string }
+  /** Admin creates the order from a WhatsApp request, at the price the affiliate agreed (markup allowed). */
+  | {
+      source: "whatsapp";
+      affiliateId: string;
+      whatsappRequestId: string;
+      createdById: string;
+      affiliatePhone?: string;
+      maxMarkupBp: number | null;
+    }
+  | null;
+
+/** Store checkout input, or an admin draft whose lines may carry the affiliate selling price. */
+export type OrderDraft = Omit<CheckoutInput, "lines" | "website"> & {
+  lines: (CartLineInput & { /** Piasters per unit (WhatsApp orders only). */ sellPrice?: number })[];
+};
 
 export type PlaceOrderResult =
   | { ok: true; orderId: string }
   | { ok: false; code: "cart_issues"; issues: CartIssue[] }
-  | { ok: false; code: "processing" | "shipping_unavailable" | "too_many_orders" | "platform_rejected" | "unknown_outcome" | "empty_cart"; message: string };
+  | { ok: false; code: "processing" | "shipping_unavailable" | "too_many_orders" | "platform_rejected" | "unknown_outcome" | "empty_cart" | "invalid_price"; message: string };
 
 const MAX_ORDERS_PER_PHONE_PER_HOUR = 5;
 
@@ -27,7 +44,7 @@ const MAX_ORDERS_PER_PHONE_PER_HOUR = 5;
  *    order, the intent keeps eo_order_id so it can be imported later (nothing is lost).
  */
 export async function placeOrder(
-  input: CheckoutInput,
+  input: OrderDraft,
   deps: { db: PrismaClient; platform: CommercePlatform; attribution: Attribution },
 ): Promise<PlaceOrderResult> {
   const { db, platform, attribution } = deps;
@@ -72,7 +89,7 @@ export async function placeOrder(
     return { ok: false, code: "shipping_unavailable", message: "الشحن غير متاح للمحافظة دي حالياً." };
   }
 
-  const recent = await db.order.count({
+  const recent = attribution?.source === "whatsapp" ? 0 : await db.order.count({
     where: { customerPhone: input.phone, createdAt: { gte: new Date(Date.now() - 3_600_000) } },
   });
   if (recent >= MAX_ORDERS_PER_PHONE_PER_HOUR) {
@@ -81,9 +98,36 @@ export async function placeOrder(
   }
 
   // Link/direct orders always use the store price (no markup). Rates snapshot only when attributed.
-  const economics = cart.lines.map((l) =>
-    lineEconomics({ storeUnitPrice: l.unitPrice, qty: l.qty, rateBp: attribution ? (l.commissionRateBp ?? 0) : 0 }),
-  );
+  // WhatsApp orders use the affiliate selling price (>= store price, <= optional cap).
+  let economics: LineEconomics[];
+  try {
+    economics = cart.lines.map((l) => {
+      const sellPrice =
+        attribution?.source === "whatsapp"
+          ? input.lines.find((x) => x.productId === l.productId && x.variantId === l.variantId)?.sellPrice
+          : undefined;
+      return lineEconomics({
+        storeUnitPrice: l.unitPrice,
+        affiliateUnitPrice: sellPrice ?? l.unitPrice,
+        qty: l.qty,
+        rateBp: attribution ? (l.commissionRateBp ?? 0) : 0,
+        maxMarkupBp: attribution?.source === "whatsapp" ? attribution.maxMarkupBp : null,
+      });
+    });
+  } catch (e) {
+    if (!(e instanceof PricingError)) throw e;
+    await fail(`invalid_price: ${e.code}`);
+    return {
+      ok: false,
+      code: "invalid_price",
+      message:
+        e.code === "below_store_price"
+          ? "سعر البيع أقل من سعر المتجر. مينفعش."
+          : e.code === "markup_above_cap"
+            ? "الزيادة على سعر المتجر أكبر من الحد المسموح."
+            : "بيانات السعر غير صحيحة.",
+    };
+  }
   const totals = sumLines(economics);
 
   // ── 3. Platform order
@@ -99,11 +143,11 @@ export async function placeOrder(
       },
       paymentMethod: "cod",
       shippingCost: shipping,
-      items: cart.lines.map((l) => ({
+      items: cart.lines.map((l, i) => ({
         productExternalId: l.eoProductId,
         variantExternalId: l.eoVariantId,
         quantity: l.qty,
-        unitPrice: l.unitPrice,
+        unitPrice: economics[i].affiliateUnitPrice,
       })),
       note: input.note,
       reference: intentId,
@@ -150,8 +194,11 @@ export async function placeOrder(
         eoOrderId: created.externalId,
         eoOrderNumber: created.number,
         affiliateId: attribution?.affiliateId ?? null,
-        clickId: attribution?.clickId ?? null,
+        clickId: attribution?.source === "link" ? attribution.clickId : null,
+        whatsappRequestId: attribution?.source === "whatsapp" ? attribution.whatsappRequestId : null,
+        createdById: attribution?.source === "whatsapp" ? attribution.createdById : null,
         source: attribution?.source ?? "direct",
+        fraudFlags: attribution?.affiliatePhone && attribution.affiliatePhone === input.phone ? ["self_purchase"] : [],
         eoStatus: created.status,
         stage,
         customerName: input.fullName,
@@ -186,6 +233,12 @@ export async function placeOrder(
       select: { id: true },
     });
     await tx.checkoutIntent.update({ where: { id: intentId }, data: { status: "succeeded", orderId: o.id, error: null } });
+    if (attribution?.source === "whatsapp") {
+      await tx.whatsappRequest.update({
+        where: { id: attribution.whatsappRequestId },
+        data: { status: "created", handledById: attribution.createdById },
+      });
+    }
     return o;
   });
 

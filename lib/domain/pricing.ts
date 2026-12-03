@@ -80,3 +80,23 @@ export function sumLines(lines: readonly Pick<LineEconomics, "lineTotal" | "comm
   }
   return { subtotal, commission, markup, affiliateEarning: commission + markup };
 }
+
+/**
+ * Economics for an order that already exists on the platform (manual link / imported).
+ * - markup allowed (WhatsApp, manual link): store price = our current store price, capped at the
+ *   line price; the customer's line price above it is the affiliate's markup.
+ * - markup not allowed (link orders placed on the platform storefront): the platform line price
+ *   IS the store price at order time.
+ * The affiliate is never credited on more than the customer actually paid.
+ */
+export function importedLineEconomics(input: {
+  currentStorePrice: Piasters;
+  linePrice: Piasters;
+  qty: number;
+  rateBp: number;
+  allowMarkup: boolean;
+}): LineEconomics {
+  const { currentStorePrice, linePrice, qty, rateBp, allowMarkup } = input;
+  const store = allowMarkup ? Math.min(currentStorePrice, linePrice) : linePrice;
+  return lineEconomics({ storeUnitPrice: store, affiliateUnitPrice: linePrice, qty, rateBp });
+}

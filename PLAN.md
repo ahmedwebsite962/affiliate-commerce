@@ -37,9 +37,12 @@ Each phase ends with `npm run build` + `npm run lint` green, a **local** commit 
 - [ ] Live order creation — needs an API key with `orders:create` (current key → 403)
 
 ## Phase 4 — Partners core
-- [ ] Landing, registration approval flow, affiliate dashboard (profile page), catalog, my products
-- [ ] WhatsApp requests (affiliate + admin inbox + create order at affiliate price)
-- [ ] Links: `?ref=` + `/r/[code]`, click tracking, 30-day httpOnly cookie, global + per-affiliate toggles
+- [x] Affiliate area (`app/partners/(affiliate)`): profile dashboard with periods (Cairo time), catalog, my products, WhatsApp requests, settings
+- [x] Links: `?ref=CODE` on any store URL + `/r/CODE?to=slug` → `/api/r/[code]`: click (bots ignored, 30-min dedupe, IP flood cap, hashed IP), 30-day httpOnly `mp_ref` cookie, last click; global + per-affiliate switches re-checked at checkout
+- [x] Checkout attribution (`source=link`, store price, rate snapshot, self-purchase flag)
+- [x] WhatsApp: WA-<n> request + prefilled wa.me; admin inbox → create order at affiliate price (markup cap) or link an order made in EasyOrders; cancel with reason
+- [x] Admin: affiliates (approve/reject/suspend/reactivate, link switch, notes, same profile page), orders + "ربط طلب موجود" (manual code, or EasyOrders `metadata.referral_code`), owner-only rates (bulk + history) and settings; all audit-logged
+- [ ] Order routing decision: our checkout (needs `orders:create`) vs redirect to the EasyOrders storefront with `?ref=` (verified: EO stores it as `metadata.referral_code`)
 
 ## Phase 5 — Money
 - [ ] Webhooks (secret header, dedupe, re-fetch order), status mappings UI, commission state machine
@@ -61,6 +64,6 @@ Each phase ends with `npm run build` + `npm run lint` green, a **local** commit 
 - Current EasyOrders catalog is a test account; the real store is skincare (key swap later → full re-sync).
 
 ## Open questions for the owner
-1. New EasyOrders API key with `orders:create` + `orders:read` (+ blog permission if offered).
+1. EasyOrders support: enable `orders:create` (asked 2026-12-04). New API key with `orders:create` + `orders:read` (+ blog permission if offered).
 2. When switching to the client account: set `EASYORDERS_STOREFRONT_ORIGIN` to their store URL.
 3. SVG logo for the 3D logo.

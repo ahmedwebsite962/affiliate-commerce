@@ -2,7 +2,11 @@ import Link from "next/link";
 
 const LINKS = [
   { href: "/admin/dashboard", label: "نظرة عامة" },
+  { href: "/admin/affiliates", label: "المسوّقين" },
+  { href: "/admin/orders", label: "الطلبات" },
+  { href: "/admin/whatsapp", label: "طلبات واتساب" },
   { href: "/admin/products", label: "المنتجات والعمولات" },
+  { href: "/admin/settings", label: "الإعدادات" },
 ];
 
 /** Admin section nav (grows with each phase). */

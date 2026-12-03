@@ -101,11 +101,28 @@ export class EasyOrdersPlatform implements CommercePlatform {
     const productsTotal = egpToPiasters(res.cost ?? 0);
     return {
       externalId: res.id,
+      number: res.short_id !== null && res.short_id !== undefined ? String(res.short_id) : null,
       status: res.status,
+      createdAt: res.created_at ? new Date(res.created_at) : null,
       updatedAt: res.updated_at ? new Date(res.updated_at) : null,
       productsTotal,
       shippingCost: shipping,
       total: res.total_cost !== null && res.total_cost !== undefined ? egpToPiasters(res.total_cost) : productsTotal + shipping,
+      customer: {
+        fullName: res.full_name ?? "",
+        phone: res.phone ?? "",
+        phoneAlt: res.phone_alt || null,
+        governorate: res.government ?? "",
+        address: res.address ?? "",
+      },
+      items: (res.cart_items ?? []).map((c) => ({
+        productExternalId: c.product_id,
+        variantExternalId: c.variant_id ?? null,
+        quantity: c.quantity,
+        unitPrice: egpToPiasters(c.price),
+      })),
+      referralCode: res.metadata?.referral_code?.trim() || res.utm_source?.trim() || null,
+      paymentMethod: res.payment_method ?? null,
     };
   }
 }

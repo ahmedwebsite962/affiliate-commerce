@@ -82,11 +82,26 @@ export type PlatformOrderCreated = {
 
 export type PlatformOrder = {
   externalId: string;
+  /** Short number shown in the platform dashboard. */
+  number: string | null;
   status: string;
+  createdAt: Date | null;
   updatedAt: Date | null;
   productsTotal: number;
   shippingCost: number;
   total: number;
+  customer: {
+    fullName: string;
+    phone: string;
+    phoneAlt: string | null;
+    /** As spelled by the platform (may differ from our governorate list). */
+    governorate: string;
+    address: string;
+  };
+  items: { productExternalId: string; variantExternalId: string | null; quantity: number; unitPrice: number }[];
+  /** Referral code captured by the platform storefront (?ref=CODE), if any. */
+  referralCode: string | null;
+  paymentMethod: string | null;
 };
 
 export interface CommercePlatform {

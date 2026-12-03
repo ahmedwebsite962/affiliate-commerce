@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Sparkles,
   Droplets,
@@ -26,7 +27,7 @@ import {
   type CategorySlug,
   type Product,
 } from "@/data/mockProducts";
-import ProductCard from "@/components/ProductCard";
+import ProductCard from "@/components/store/ProductCard";
 
 const CATEGORY_ICONS: Record<CategorySlug, typeof Sparkles> = {
   "face-care": Sparkles,
@@ -68,7 +69,7 @@ export default function ProductsSection() {
   };
 
   return (
-    <div dir="rtl" className="relative w-full bg-[#08080A] text-slate-100">
+    <div dir="rtl" className="relative w-full bg-ink text-slate-100">
       {/* =========================================================
           السكشن الأول: معرض "كل المنتجات" مع فلتر تفاعلي فوري
          ========================================================= */}
@@ -87,7 +88,7 @@ export default function ProductsSection() {
           {/* عنوان السكشن الرئيسي */}
           <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#F5BD02]/30 bg-[#F5BD02]/10 px-4 py-1.5 text-xs font-bold text-[#F5BD02]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-4 py-1.5 text-xs font-bold text-gold">
                 <LayoutGrid className="h-3.5 w-3.5" />
                 <span>تشكيلة MAGIC PARTNERS المختارة</span>
               </div>
@@ -104,7 +105,7 @@ export default function ProductsSection() {
 
             <Link
               href="/products"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#00A2FF]/40 bg-[#0B1D3A]/60 px-5 py-3 text-sm font-bold text-[#00A2FF] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00A2FF] hover:bg-[#0B2244] hover:text-white"
+              className="inline-flex items-center gap-2 rounded-xl border border-azure/40 bg-navy/60 px-5 py-3 text-sm font-bold text-azure transition-all duration-200 hover:-translate-y-0.5 hover:border-azure hover:bg-[#0B2244] hover:text-white"
             >
               <span>زيارة المتجر الكامل</span>
               <ArrowLeft className="h-4 w-4" />
@@ -112,7 +113,7 @@ export default function ProductsSection() {
           </div>
 
           {/* شريط الفلترة التفاعلي بين كل المنتجات والتصنيفات الأربعة */}
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.07] bg-[#0D0D12] p-2.5">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.07] bg-surface p-2.5">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -122,8 +123,8 @@ export default function ProductsSection() {
                 }}
                 className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all duration-200 sm:text-sm ${
                   activeTab === "all"
-                    ? "gold-btn text-[#08080A]"
-                    : "text-slate-300 hover:bg-[#0B1D3A] hover:text-[#00A2FF]"
+                    ? "gold-btn text-ink"
+                    : "text-slate-300 hover:bg-navy hover:text-azure"
                 }`}
               >
                 <LayoutGrid className="h-4 w-4" />
@@ -140,8 +141,8 @@ export default function ProductsSection() {
                     onClick={() => setActiveTab(cat.slug)}
                     className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all duration-200 sm:text-sm ${
                       isActive
-                        ? "gold-btn text-[#08080A]"
-                        : "text-slate-300 hover:bg-[#0B1D3A] hover:text-[#00A2FF]"
+                        ? "gold-btn text-ink"
+                        : "text-slate-300 hover:bg-navy hover:text-azure"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -152,7 +153,7 @@ export default function ProductsSection() {
             </div>
 
             <span className="hidden px-3 text-xs text-slate-400 xl:inline">
-              عرض <strong className="text-[#F5BD02]">{visibleAllProducts.length}</strong>{" "}
+              عرض <strong className="text-gold">{visibleAllProducts.length}</strong>{" "}
               من أصل {filteredProducts.length} منتج
             </span>
           </div>
@@ -175,7 +176,7 @@ export default function ProductsSection() {
               <button
                 type="button"
                 onClick={() => setShowAllProducts((prev) => !prev)}
-                className="inline-flex items-center gap-2.5 rounded-xl border border-[#F5BD02]/40 bg-[#121218] px-7 py-3.5 text-sm font-bold text-[#F5BD02] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00A2FF] hover:bg-[#0B1D3A] hover:text-[#00A2FF]"
+                className="inline-flex items-center gap-2.5 rounded-xl border border-gold/40 bg-surface-2 px-7 py-3.5 text-sm font-bold text-gold transition-all duration-200 hover:-translate-y-0.5 hover:border-azure hover:bg-navy hover:text-azure"
               >
                 {showAllProducts ? (
                   <>
@@ -211,17 +212,17 @@ export default function ProductsSection() {
             id={`section-${category.slug}`}
             className={`relative border-t border-white/[0.06] py-16 sm:py-20 ${
               isSetsSection
-                ? "bg-gradient-to-b from-[#0E0D09] via-[#0B0C12] to-[#08080A]"
+                ? "bg-gradient-to-b from-[#0E0D09] via-ink-soft to-ink"
                 : isEven
-                ? "bg-[#0B0B0F]"
-                : "bg-[#08080A]"
+                ? "bg-ink-soft"
+                : "bg-ink"
             }`}
           >
             {/* خط إضاءة ذهبي علوي لسكشن المجموعات والهدايا VIP */}
             {isSetsSection && (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#F5BD02]/75 to-transparent"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-gold/75 to-transparent"
               />
             )}
 
@@ -241,25 +242,25 @@ export default function ProductsSection() {
               <div
                 className={`mb-10 flex flex-col justify-between gap-6 rounded-2xl border p-6 sm:p-7 lg:flex-row lg:items-center ${
                   isSetsSection
-                    ? "border-[#F5BD02]/35 bg-gradient-to-l from-[#181307] via-[#111118] to-[#0B1628] shadow-[0_14px_45px_rgba(0,0,0,0.65)]"
+                    ? "border-gold/35 bg-gradient-to-l from-[#181307] via-surface-2 to-[#0B1628] shadow-[0_14px_45px_rgba(0,0,0,0.65)]"
                     : "border-white/[0.07] bg-white/[0.02]"
                 }`}
               >
                 <div className="flex items-start gap-4 sm:items-center">
                   {/* أيقونة القسم ورقمه */}
-                  <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#F5BD02]/35 bg-[#F5BD02]/10 text-[#F5BD02] shadow-[0_0_24px_rgba(245,189,2,0.12)] sm:h-16 sm:w-16">
+                  <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-gold/35 bg-gold/10 text-gold shadow-[0_0_24px_rgba(245,189,2,0.12)] sm:h-16 sm:w-16">
                     <Icon className="h-7 w-7" />
-                    <span className="absolute -top-2 -right-2 flex h-6 min-w-6 items-center justify-center rounded-full border border-[#F5BD02]/50 bg-[#08080A] px-1.5 font-mono text-[10px] font-black text-[#F5BD02]">
+                    <span className="absolute -top-2 -right-2 flex h-6 min-w-6 items-center justify-center rounded-full border border-gold/50 bg-ink px-1.5 font-mono text-[10px] font-black text-gold">
                       {category.number}
                     </span>
                   </div>
 
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border border-[#00A2FF]/35 bg-[#00A2FF]/10 px-3 py-0.5 text-[11px] font-bold text-[#00A2FF]">
+                      <span className="rounded-full border border-azure/35 bg-azure/10 px-3 py-0.5 text-[11px] font-bold text-azure">
                         {category.badge}
                       </span>
-                      <span className="text-xs font-medium text-[#F5BD02]">
+                      <span className="text-xs font-medium text-gold">
                         {category.tagline}
                       </span>
                     </div>
@@ -279,8 +280,8 @@ export default function ProductsSection() {
                   href={`/categories/${category.slug}`}
                   className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 ${
                     isSetsSection
-                      ? "gold-btn text-[#08080A]"
-                      : "border border-[#F5BD02]/40 bg-[#121218] text-[#F5BD02] hover:border-[#00A2FF] hover:bg-[#0B1D3A] hover:text-[#00A2FF]"
+                      ? "gold-btn text-ink"
+                      : "border border-gold/40 bg-surface-2 text-gold hover:border-azure hover:bg-navy hover:text-azure"
                   }`}
                 >
                   <span>عرض كامل القسم</span>
@@ -314,7 +315,7 @@ export default function ProductsSection() {
           onClick={() => setQuickViewProduct(null)}
         >
           <div
-            className="relative grid max-h-[90vh] w-full max-w-4xl grid-cols-1 overflow-y-auto rounded-2xl border border-[#F5BD02]/35 bg-[#0C0C11] shadow-[0_30px_100px_rgba(0,0,0,0.95)] md:grid-cols-2"
+            className="relative grid max-h-[90vh] w-full max-w-4xl grid-cols-1 overflow-y-auto rounded-2xl border border-gold/35 bg-ink-soft shadow-[0_30px_100px_rgba(0,0,0,0.95)] md:grid-cols-2"
             onClick={(e) => e.stopPropagation()}
           >
             {/* زر الإغلاق */}
@@ -322,20 +323,23 @@ export default function ProductsSection() {
               type="button"
               onClick={() => setQuickViewProduct(null)}
               aria-label="إغلاق المعاينة"
-              className="absolute top-4 left-4 z-20 flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-[#08080A]/85 text-slate-300 transition-colors hover:border-[#00A2FF] hover:bg-[#0B1D3A] hover:text-[#00A2FF]"
+              className="absolute top-4 left-4 z-20 flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-ink/85 text-slate-300 transition-colors hover:border-azure hover:bg-navy hover:text-azure"
             >
               <X className="h-4 w-4" />
             </button>
 
             {/* صورة المنتج */}
-            <div className="relative min-h-[300px] bg-[#121218]">
-              <img
+            <div className="relative min-h-[300px] bg-surface-2">
+              <Image
                 src={quickViewProduct.image}
-                alt={quickViewProduct.name}
+                alt={`${quickViewProduct.name} — ${quickViewProduct.subtitle}`}
+                title={quickViewProduct.name}
+                fill
+                sizes="(min-width: 768px) 40vw, 100vw"
                 className="h-full w-full object-cover"
               />
               {quickViewProduct.badge && (
-                <span className="absolute top-4 right-4 inline-flex items-center gap-1 rounded-full border border-[#F5BD02]/45 bg-[#08080A]/85 px-3 py-1 text-xs font-bold text-[#F5BD02]">
+                <span className="absolute top-4 right-4 inline-flex items-center gap-1 rounded-full border border-gold/45 bg-ink/85 px-3 py-1 text-xs font-bold text-gold">
                   <Sparkles className="h-3.5 w-3.5" />
                   {quickViewProduct.badge}
                 </span>
@@ -346,11 +350,11 @@ export default function ProductsSection() {
             <div className="flex flex-col justify-between p-6 sm:p-7">
               <div>
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-[#00A2FF]">
+                  <span className="font-bold text-azure">
                     {quickViewProduct.categoryName}
                   </span>
                   <span className="inline-flex items-center gap-1 text-slate-300">
-                    <Star className="h-3.5 w-3.5 fill-[#F5BD02] text-[#F5BD02]" />
+                    <Star className="h-3.5 w-3.5 fill-gold text-gold" />
                     <strong>{quickViewProduct.rating.toFixed(1)}</strong>
                     <span className="text-slate-500">
                       ({quickViewProduct.reviewsCount} تقييم)
@@ -370,7 +374,7 @@ export default function ProductsSection() {
                   <span className="gold-text text-3xl font-black">
                     {quickViewProduct.price.toLocaleString("en-US")}
                   </span>
-                  <span className="text-sm font-bold text-[#F5BD02]">ج.م</span>
+                  <span className="text-sm font-bold text-gold">ج.م</span>
                   {quickViewProduct.oldPrice && (
                     <span className="text-sm text-slate-500 line-through">
                       {quickViewProduct.oldPrice.toLocaleString("en-US")} ج.م
@@ -401,7 +405,7 @@ export default function ProductsSection() {
                       key={idx}
                       className="flex items-start gap-2 text-xs leading-relaxed text-slate-300"
                     >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#F5BD02]" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
                       <span>{benefit}</span>
                     </li>
                   ))}
@@ -412,11 +416,11 @@ export default function ProductsSection() {
               <div className="mt-6 space-y-3 border-t border-white/10 pt-5">
                 <div className="flex items-center gap-3">
                   {/* عداد الكمية */}
-                  <div className="flex items-center rounded-xl border border-white/15 bg-[#08080A]">
+                  <div className="flex items-center rounded-xl border border-white/15 bg-ink">
                     <button
                       type="button"
                       onClick={() => setModalQty((q) => Math.max(1, q - 1))}
-                      className="flex h-11 w-10 items-center justify-center text-slate-300 hover:text-[#00A2FF]"
+                      className="flex h-11 w-10 items-center justify-center text-slate-300 hover:text-azure"
                       aria-label="تقليل الكمية"
                     >
                       <Minus className="h-4 w-4" />
@@ -427,7 +431,7 @@ export default function ProductsSection() {
                     <button
                       type="button"
                       onClick={() => setModalQty((q) => q + 1)}
-                      className="flex h-11 w-10 items-center justify-center text-slate-300 hover:text-[#00A2FF]"
+                      className="flex h-11 w-10 items-center justify-center text-slate-300 hover:text-azure"
                       aria-label="زيادة الكمية"
                     >
                       <Plus className="h-4 w-4" />
@@ -441,7 +445,7 @@ export default function ProductsSection() {
                       handleAddToCart(quickViewProduct, modalQty);
                       setQuickViewProduct(null);
                     }}
-                    className="gold-btn flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold text-[#08080A] transition-transform duration-200 hover:-translate-y-0.5"
+                    className="gold-btn flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold text-ink transition-transform duration-200 hover:-translate-y-0.5"
                   >
                     <ShoppingBag className="h-4 w-4" />
                     <span>
@@ -454,11 +458,11 @@ export default function ProductsSection() {
 
                 <div className="flex items-center justify-between text-[11px] text-slate-400">
                   <span className="inline-flex items-center gap-1">
-                    <Truck className="h-3.5 w-3.5 text-[#F5BD02]" />
+                    <Truck className="h-3.5 w-3.5 text-gold" />
                     شحن سريع لجميع المحافظات
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#00A2FF]" />
+                    <ShieldCheck className="h-3.5 w-3.5 text-azure" />
                     منتج أصلي مضمون
                   </span>
                 </div>
@@ -474,13 +478,13 @@ export default function ProductsSection() {
       {toastProduct && (
         <div
           dir="rtl"
-          className="fixed bottom-6 left-6 z-[85] flex items-center gap-3 rounded-2xl border border-[#F5BD02]/45 bg-[#0D0D13]/95 px-5 py-3.5 text-sm text-white shadow-[0_18px_50px_rgba(0,0,0,0.85)] backdrop-blur-md"
+          className="fixed bottom-6 left-6 z-[85] flex items-center gap-3 rounded-2xl border border-gold/45 bg-surface/95 px-5 py-3.5 text-sm text-white shadow-[0_18px_50px_rgba(0,0,0,0.85)] backdrop-blur-md"
         >
           <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
           <span className="font-semibold">{toastProduct}</span>
           <Link
             href="/cart"
-            className="mr-2 rounded-lg bg-[#F5BD02]/15 px-3 py-1 text-xs font-bold text-[#F5BD02] transition-colors hover:bg-[#0B1D3A] hover:text-[#00A2FF]"
+            className="mr-2 rounded-lg bg-gold/15 px-3 py-1 text-xs font-bold text-gold transition-colors hover:bg-navy hover:text-azure"
           >
             عرض السلة
           </Link>

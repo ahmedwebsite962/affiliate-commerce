@@ -1,7 +1,12 @@
 "use client";
 
-import { useState, useEffect, FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
+
+function subscribeNoop(): () => void {
+  return () => {};
+}
 import Link from "next/link";
+import { partnersUrl } from "@/lib/site";
 import Image from "next/image";
 import {
   ArrowUp,
@@ -71,11 +76,12 @@ const PAYMENT_BADGES = ["الدفع عند الاستلام", "VISA", "Mastercar
 export default function Footer() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
-  const [year, setYear] = useState(2026);
-
-  useEffect(() => {
-    setYear(new Date().getFullYear());
-  }, []);
+  // Current year on the client; stable fallback during prerender (no hydration mismatch).
+  const year = useSyncExternalStore(
+    subscribeNoop,
+    () => new Date().getFullYear(),
+    () => 2026,
+  );
 
   const handleSubscribe = (e: FormEvent) => {
     e.preventDefault();
@@ -91,7 +97,7 @@ export default function Footer() {
   return (
     <footer
       dir="rtl"
-      className="relative mt-20 w-full overflow-hidden border-t border-[#F5BD02]/25 bg-[#060608] text-slate-200"
+      className="relative mt-20 w-full overflow-hidden border-t border-gold/25 bg-ink-deep text-slate-200"
     >
       {/* إضاءة معمارية ناعمة بالـ Radial Gradient (صفر حمل على السكرول) */}
       <div
@@ -106,20 +112,20 @@ export default function Footer() {
       {/* خط إضاءة ذهبي علوي فاصل */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#F5BD02]/80 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-gold/80 to-transparent"
       />
 
       <div className="relative mx-auto max-w-7xl px-4 pt-12 pb-8 sm:px-6 lg:px-8">
         {/* 1. البطاقة المزدوجة الفخمة: نادي الإشراقة الحصري + بوابة المسوّقين */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* كارت النشرة البريدية VIP */}
-          <div className="relative overflow-hidden rounded-2xl border border-[#F5BD02]/25 bg-gradient-to-bl from-[#13131A] via-[#0C0C10] to-[#080B12] p-6 shadow-[0_18px_55px_rgba(0,0,0,0.75)] sm:p-8 lg:col-span-7">
+          <div className="relative overflow-hidden rounded-2xl border border-gold/25 bg-gradient-to-bl from-surface-3 via-ink-soft to-[#080B12] p-6 shadow-[0_18px_55px_rgba(0,0,0,0.75)] sm:p-8 lg:col-span-7">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-10 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#F5BD02]/70 to-transparent"
+              className="pointer-events-none absolute inset-x-10 top-0 h-[1px] bg-gradient-to-r from-transparent via-gold/70 to-transparent"
             />
 
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#F5BD02]/30 bg-[#F5BD02]/10 px-3.5 py-1 text-[11px] font-bold text-[#F5BD02]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3.5 py-1 text-[11px] font-bold text-gold">
               <Sparkles className="h-3.5 w-3.5" />
               <span>نادي الإشراقة الحصري • VIP GLOW CLUB</span>
             </div>
@@ -154,12 +160,12 @@ export default function Footer() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="اكتب بريدك الإلكتروني هنا..."
-                    className="h-12 w-full rounded-xl border border-white/10 bg-[#08080A]/90 pr-10 pl-4 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-[#00A2FF] focus:outline-none"
+                    className="h-12 w-full rounded-xl border border-white/10 bg-ink/90 pr-10 pl-4 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-azure focus:outline-none"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="gold-btn inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold text-[#08080A] transition-transform duration-200 hover:-translate-y-0.5"
+                  className="gold-btn inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold text-ink transition-transform duration-200 hover:-translate-y-0.5"
                 >
                   <span>اشترك الآن</span>
                   <Send className="h-4 w-4 -rotate-90" />
@@ -169,16 +175,16 @@ export default function Footer() {
           </div>
 
           {/* كارت بوابة المسوّقين المميز */}
-          <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#F5BD02]/35 bg-gradient-to-br from-[#171206] via-[#0D1018] to-[#081529] p-6 shadow-[0_18px_55px_rgba(0,0,0,0.75)] sm:p-8 lg:col-span-5">
+          <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-gold/35 bg-gradient-to-br from-[#171206] via-[#0D1018] to-[#081529] p-6 shadow-[0_18px_55px_rgba(0,0,0,0.75)] sm:p-8 lg:col-span-5">
             {/* لمعة ذهبية عابرة */}
             <span
               aria-hidden="true"
-              className="animate-gold-shimmer pointer-events-none absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-[#F5BD02]/15 to-transparent"
+              className="animate-gold-shimmer pointer-events-none absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-gold/15 to-transparent"
             />
 
             <div className="relative z-10">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#00A2FF]/35 bg-[#00A2FF]/10 px-3.5 py-1 text-[11px] font-bold text-[#00A2FF]">
-                <Crown className="h-3.5 w-3.5 text-[#F5BD02]" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-azure/35 bg-azure/10 px-3.5 py-1 text-[11px] font-bold text-azure">
+                <Crown className="h-3.5 w-3.5 text-gold" />
                 <span>MAGIC PARTNERS • AFFILIATE PORTAL</span>
               </div>
 
@@ -193,16 +199,18 @@ export default function Footer() {
 
             <div className="relative z-10 mt-6 flex flex-wrap items-center gap-3">
               <Link
-                href="/affiliate-program"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#F5BD02]/60 bg-[#F5BD02]/15 px-5 py-3 text-sm font-bold text-[#F5BD02] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F5BD02] hover:text-[#08080A] hover:shadow-[0_0_25px_rgba(245,189,2,0.4)]"
+                href={partnersUrl("/")}
+                  title="برنامج المسوّقين بالعمولة"
+                className="inline-flex items-center gap-2 rounded-xl border border-gold/60 bg-gold/15 px-5 py-3 text-sm font-bold text-gold transition-all duration-200 hover:-translate-y-0.5 hover:bg-gold hover:text-ink hover:shadow-[0_0_25px_rgba(245,189,2,0.4)]"
               >
-                <span>انضم كبائع وشريك</span>
+                <span>انضم كمسوّق</span>
                 <ArrowLeft className="h-4 w-4" />
               </Link>
 
               <Link
-                href="/login"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs font-semibold text-slate-200 transition-colors hover:border-[#00A2FF] hover:bg-[#0B1D3A] hover:text-[#00A2FF]"
+                href={partnersUrl("/login")}
+                  title="تسجيل دخول المسوّقين"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs font-semibold text-slate-200 transition-colors hover:border-azure hover:bg-navy hover:text-azure"
               >
                 <span>دخول الشركاء</span>
               </Link>
@@ -217,9 +225,9 @@ export default function Footer() {
             return (
               <div
                 key={item.title}
-                className="group flex items-center gap-3.5 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4 transition-colors duration-200 hover:border-[#00A2FF]/45 hover:bg-[#0B1D3A]/45"
+                className="group flex items-center gap-3.5 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4 transition-colors duration-200 hover:border-azure/45 hover:bg-navy/45"
               >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#F5BD02]/25 bg-[#F5BD02]/10 text-[#F5BD02] transition-colors duration-200 group-hover:border-[#00A2FF]/50 group-hover:bg-[#00A2FF]/15 group-hover:text-[#00A2FF]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gold/25 bg-gold/10 text-gold transition-colors duration-200 group-hover:border-azure/50 group-hover:bg-azure/15 group-hover:text-azure">
                   <Icon className="h-5 w-5" />
                 </div>
                 <div>
@@ -236,7 +244,7 @@ export default function Footer() {
           {/* العمود 1: الهوية واللوجو والسوشيال */}
           <div className="space-y-5 lg:col-span-4">
             <Link href="/" className="group inline-block focus:outline-none">
-              <div className="relative h-16 w-40 overflow-hidden rounded-xl border border-[#F5BD02]/40 bg-[#111114] shadow-[0_0_25px_rgba(245,189,2,0.14)] transition-[border-color,box-shadow] duration-300 group-hover:border-[#F5BD02] group-hover:shadow-[0_0_32px_rgba(245,189,2,0.3)]">
+              <div className="relative h-16 w-40 overflow-hidden rounded-xl border border-gold/40 bg-surface-2 shadow-[0_0_25px_rgba(245,189,2,0.14)] transition-[border-color,box-shadow] duration-300 group-hover:border-gold group-hover:shadow-[0_0_32px_rgba(245,189,2,0.3)]">
                 <Image
                   src="/logo.jpeg"
                   alt="Magic Partners Logo"
@@ -269,7 +277,7 @@ export default function Footer() {
               <a
                 href="#"
                 aria-label="إنستغرام"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00A2FF] hover:bg-[#0B1D3A] hover:text-[#00A2FF]"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-azure hover:bg-navy hover:text-azure"
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -282,7 +290,7 @@ export default function Footer() {
               <a
                 href="#"
                 aria-label="تيك توك"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00A2FF] hover:bg-[#0B1D3A] hover:text-[#00A2FF]"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-azure hover:bg-navy hover:text-azure"
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
@@ -293,7 +301,7 @@ export default function Footer() {
               <a
                 href="#"
                 aria-label="فيسبوك"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00A2FF] hover:bg-[#0B1D3A] hover:text-[#00A2FF]"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-azure hover:bg-navy hover:text-azure"
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
@@ -304,7 +312,7 @@ export default function Footer() {
               <a
                 href="#"
                 aria-label="واتساب"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F5BD02] hover:bg-[#F5BD02]/15 hover:text-[#F5BD02]"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-gold hover:bg-gold/15 hover:text-gold"
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
@@ -315,8 +323,8 @@ export default function Footer() {
 
           {/* العمود 2: التصنيفات الأربعة */}
           <div className="lg:col-span-3">
-            <h3 className="flex items-center gap-2 text-sm font-extrabold tracking-wide text-[#F5BD02]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#F5BD02]" />
+            <h3 className="flex items-center gap-2 text-sm font-extrabold tracking-wide text-gold">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" />
               <span>أقسام العناية</span>
             </h3>
             <ul className="mt-5 space-y-3">
@@ -326,9 +334,9 @@ export default function Footer() {
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="group inline-flex items-center gap-2.5 text-sm text-slate-300 transition-colors duration-200 hover:text-[#00A2FF]"
+                      className="group inline-flex items-center gap-2.5 text-sm text-slate-300 transition-colors duration-200 hover:text-azure"
                     >
-                      <Icon className="h-4 w-4 text-[#F5BD02]/80 transition-transform duration-200 group-hover:scale-110 group-hover:text-[#00A2FF]" />
+                      <Icon className="h-4 w-4 text-gold/80 transition-transform duration-200 group-hover:scale-110 group-hover:text-azure" />
                       <span>{item.name}</span>
                     </Link>
                   </li>
@@ -337,7 +345,7 @@ export default function Footer() {
               <li className="pt-1">
                 <Link
                   href="/categories"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F5BD02] transition-colors hover:text-[#00A2FF]"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-gold transition-colors hover:text-azure"
                 >
                   <span>تصفح كل الأقسام</span>
                   <ArrowLeft className="h-3.5 w-3.5" />
@@ -348,8 +356,8 @@ export default function Footer() {
 
           {/* العمود 3: روابط سريعة وسياسات المتجر */}
           <div className="lg:col-span-2">
-            <h3 className="flex items-center gap-2 text-sm font-extrabold tracking-wide text-[#F5BD02]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#F5BD02]" />
+            <h3 className="flex items-center gap-2 text-sm font-extrabold tracking-wide text-gold">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" />
               <span>روابط تهمك</span>
             </h3>
             <ul className="mt-5 space-y-2.5">
@@ -357,7 +365,7 @@ export default function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-flex items-center gap-1.5 text-sm text-slate-300 transition-all duration-200 hover:-translate-x-1 hover:text-[#00A2FF]"
+                    className="inline-flex items-center gap-1.5 text-sm text-slate-300 transition-all duration-200 hover:-translate-x-1 hover:text-azure"
                   >
                     <span>{item.name}</span>
                   </Link>
@@ -371,7 +379,7 @@ export default function Footer() {
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="text-xs text-slate-400 transition-colors hover:text-[#F5BD02]"
+                      className="text-xs text-slate-400 transition-colors hover:text-gold"
                     >
                       {item.name}
                     </Link>
@@ -383,17 +391,17 @@ export default function Footer() {
 
           {/* العمود 4: التواصل السريع ووسائل الدفع */}
           <div className="space-y-5 lg:col-span-3">
-            <h3 className="flex items-center gap-2 text-sm font-extrabold tracking-wide text-[#F5BD02]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#F5BD02]" />
+            <h3 className="flex items-center gap-2 text-sm font-extrabold tracking-wide text-gold">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" />
               <span>تواصل معنا</span>
             </h3>
 
             <div className="space-y-3">
               <a
                 href="tel:+201000000000"
-                className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-xs text-slate-300 transition-colors hover:border-[#00A2FF]/50 hover:bg-[#0B1D3A]/60 hover:text-white"
+                className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-xs text-slate-300 transition-colors hover:border-azure/50 hover:bg-navy/60 hover:text-white"
               >
-                <Phone className="h-4 w-4 shrink-0 text-[#F5BD02]" />
+                <Phone className="h-4 w-4 shrink-0 text-gold" />
                 <div>
                   <p className="text-[11px] text-slate-400">خدمة العملاء والطلبات</p>
                   <p dir="ltr" className="mt-0.5 text-right font-semibold text-white">
@@ -404,9 +412,9 @@ export default function Footer() {
 
               <a
                 href="mailto:support@magicpartners.com"
-                className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-xs text-slate-300 transition-colors hover:border-[#00A2FF]/50 hover:bg-[#0B1D3A]/60 hover:text-white"
+                className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-xs text-slate-300 transition-colors hover:border-azure/50 hover:bg-navy/60 hover:text-white"
               >
-                <Mail className="h-4 w-4 shrink-0 text-[#00A2FF]" />
+                <Mail className="h-4 w-4 shrink-0 text-azure" />
                 <div className="min-w-0">
                   <p className="text-[11px] text-slate-400">البريد الرسمي</p>
                   <p className="mt-0.5 truncate font-semibold text-white">
@@ -416,7 +424,7 @@ export default function Footer() {
               </a>
 
               <div className="flex items-center gap-2.5 px-1 text-xs text-slate-400">
-                <Clock className="h-3.5 w-3.5 shrink-0 text-[#F5BD02]" />
+                <Clock className="h-3.5 w-3.5 shrink-0 text-gold" />
                 <span>يومياً من 10 صباحاً حتى 11 مساءً</span>
               </div>
             </div>
@@ -430,7 +438,7 @@ export default function Footer() {
                 {PAYMENT_BADGES.map((badge) => (
                   <span
                     key={badge}
-                    className="rounded-lg border border-white/10 bg-[#0D0D12] px-2.5 py-1.5 text-[11px] font-bold tracking-wide text-slate-200 transition-colors hover:border-[#F5BD02]/40 hover:text-[#F5BD02]"
+                    className="rounded-lg border border-white/10 bg-surface px-2.5 py-1.5 text-[11px] font-bold tracking-wide text-slate-200 transition-colors hover:border-gold/40 hover:text-gold"
                   >
                     {badge}
                   </span>
@@ -465,16 +473,16 @@ export default function Footer() {
         <div className="mt-4 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row">
           <p className="text-center text-xs text-slate-400 sm:text-right">
             © {year}{" "}
-            <span className="font-bold text-[#F5BD02]">Magic Partners</span> —
+            <span className="font-bold text-gold">Magic Partners</span> —
             جميع الحقوق محفوظة.
           </p>
 
           <div className="flex items-center gap-3">
             <Link
               href="/track-order"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs text-slate-300 transition-colors hover:border-[#00A2FF] hover:bg-[#0B1D3A] hover:text-[#00A2FF]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs text-slate-300 transition-colors hover:border-azure hover:bg-navy hover:text-azure"
             >
-              <PackageSearch className="h-3.5 w-3.5 text-[#F5BD02]" />
+              <PackageSearch className="h-3.5 w-3.5 text-gold" />
               <span>تتبع شحنتك</span>
             </Link>
 
@@ -483,7 +491,7 @@ export default function Footer() {
               type="button"
               onClick={scrollToTop}
               aria-label="العودة لأعلى الصفحة"
-              className="group flex h-10 w-10 items-center justify-center rounded-full border border-[#F5BD02]/45 bg-[#121217] text-[#F5BD02] shadow-[0_0_20px_rgba(245,189,2,0.18)] transition-all duration-200 hover:-translate-y-1 hover:border-[#00A2FF] hover:bg-[#0B1D3A] hover:text-[#00A2FF] hover:shadow-[0_0_25px_rgba(0,162,255,0.3)]"
+              className="group flex h-10 w-10 items-center justify-center rounded-full border border-gold/45 bg-surface-2 text-gold shadow-[0_0_20px_rgba(245,189,2,0.18)] transition-all duration-200 hover:-translate-y-1 hover:border-azure hover:bg-navy hover:text-azure hover:shadow-[0_0_25px_rgba(0,162,255,0.3)]"
             >
               <ArrowUp className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5" />
             </button>

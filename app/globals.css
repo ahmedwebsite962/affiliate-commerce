@@ -1,33 +1,137 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens — extracted from the original Magic Partners home page.
+ * Every screen must use these (e.g. `bg-ink`, `text-gold`, `border-azure/40`).
+ * Do NOT add new brand colors; add neutrals only if a real need appears.
+ */
+@theme {
+  /* Brand */
+  --color-gold: #f5bd02;
+  --color-gold-light: #fce38a;
+  --color-gold-soft: #f9d966;
+  --color-gold-deep: #d49b00;
+  --color-gold-dark: #c9971a;
+  --color-azure: #00a2ff;
+  --color-navy: #0b1d3a;
+
+  /* Surfaces (darkest → lightest) */
+  --color-ink-deep: #060608;
+  --color-ink: #08080a;
+  --color-ink-soft: #0b0b0f;
+  --color-surface: #0d0d12;
+  --color-surface-2: #111114;
+  --color-surface-3: #13131a;
+
+  /* Text */
+  --color-fg: #f1f5f9;
+  --color-fg-muted: #94a3b8;
+
+  /* Status */
+  --color-success: #34d399;
+  --color-danger: #f87171;
+  --color-warning: #fbbf24;
+
+  /* Typography */
+  --font-sans: var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
+
+  /* Radii (cards use 2xl, controls use xl) */
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+
+  /* Elevation & glow */
+  --shadow-card: 0 18px 55px rgba(0, 0, 0, 0.75);
+  --shadow-hero: 0 20px 80px rgba(0, 0, 0, 0.85);
+  --shadow-gold-glow: 0 0 22px rgba(245, 189, 2, 0.25);
+  --shadow-gold-glow-strong: 0 0 34px rgba(245, 189, 2, 0.45);
+  --shadow-azure-glow: 0 0 25px rgba(0, 162, 255, 0.3);
+
+  /* Gradients */
+  --gradient-gold-text: linear-gradient(135deg, #fce38a 0%, #f5bd02 45%, #c9971a 100%);
+  --gradient-gold-btn: linear-gradient(135deg, #f9d966 0%, #f5bd02 55%, #d49b00 100%);
+}
+
+/* shadcn/ui semantic variables, mapped onto the brand tokens (dark only). */
+:root {
+  --radius: 0.75rem;
+  --background: var(--color-ink);
+  --foreground: var(--color-fg);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-fg);
+  --popover: var(--color-surface-2);
+  --popover-foreground: var(--color-fg);
+  --primary: var(--color-gold);
+  --primary-foreground: var(--color-ink);
+  --secondary: var(--color-navy);
+  --secondary-foreground: var(--color-azure);
+  --muted: var(--color-surface-3);
+  --muted-foreground: var(--color-fg-muted);
+  --accent: var(--color-navy);
+  --accent-foreground: var(--color-azure);
+  --destructive: var(--color-danger);
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.1);
+  --ring: var(--color-azure);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+}
+
 @layer base {
   html,
   body {
-    background-color: #08080a;
-    color: #f1f5f9;
+    background-color: var(--color-ink);
+    color: var(--color-fg);
     color-scheme: dark;
     overflow-x: clip;
   }
+
+  /* Visible keyboard focus everywhere */
+  :focus-visible {
+    outline: 2px solid var(--color-azure);
+    outline-offset: 2px;
+  }
 }
 
-/* تدرج ذهبي معدني مطابق لهوية Magic Partners */
+/* Metallic gold gradient matching the Magic Partners identity */
 .gold-text {
-  background: linear-gradient(135deg, #fce38a 0%, #f5bd02 45%, #c9971a 100%);
+  background: var(--gradient-gold-text);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .gold-btn {
-  background: linear-gradient(135deg, #f9d966 0%, #f5bd02 55%, #d49b00 100%);
-  box-shadow: 0 0 22px rgba(245, 189, 2, 0.25);
+  background: var(--gradient-gold-btn);
+  box-shadow: var(--shadow-gold-glow);
 }
 
 .gold-btn:hover {
-  box-shadow: 0 0 34px rgba(245, 189, 2, 0.45);
+  box-shadow: var(--shadow-gold-glow-strong);
 }
 
-/* حركة الشريط المتحرك التلقائي (GPU Accelerated) */
+/* Auto-scrolling ticker (GPU accelerated) */
 @keyframes marquee-rtl {
   0% {
     transform: translate3d(0%, 0, 0);
@@ -48,7 +152,7 @@
   animation-play-state: paused;
 }
 
-/* لمعة ذهبية سينمائية لزر بوابة المسوّقين */
+/* Cinematic gold shimmer for the partners portal button */
 @keyframes gold-shimmer {
   0% {
     transform: translate3d(150%, 0, 0) skewX(-20deg);
@@ -61,4 +165,11 @@
 .animate-gold-shimmer {
   will-change: transform;
   animation: gold-shimmer 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-rtl,
+  .animate-gold-shimmer {
+    animation: none;
+  }
 }

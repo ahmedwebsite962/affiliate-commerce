@@ -1,0 +1,578 @@
+// affiliate-commerce — Prisma schema
+//
+// Conventions
+// - Money is ALWAYS an integer number of piasters (1 EGP = 100). Columns end with no unit suffix
+//   but are documented as piasters; never store floats.
+// - Rates are integer basis points (10000 = 100%, 1000 = 10%).
+// - Tables/columns are snake_case in Postgres (@@map/@map), camelCase in TypeScript.
+// - Extra DB-level guarantees (CHECK constraints, partial unique indexes, append-only ledger
+//   trigger, RLS) live in the SQL migration, see prisma/migrations/*_init/migration.sql.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────── Enums
+
+enum Role {
+  owner
+  staff
+  affiliate
+}
+
+enum AffiliateStatus {
+  pending
+  active
+  rejected
+  suspended
+}
+
+enum PayoutMethodType {
+  vodafone_cash
+  instapay
+  bank_account
+}
+
+enum OrderSource {
+  direct // store order, no affiliate
+  link // affiliate link / ref cookie
+  whatsapp // created by admin from a WhatsApp request
+  manual_link // existing EasyOrders order attributed manually by admin
+}
+
+/// Our normalized order stage. EasyOrders statuses map onto it via `status_mappings`.
+enum OrderStage {
+  new
+  confirmed
+  preparing
+  shipped
+  delivered
+  cancelled
+  refused
+  returned
+}
+
+enum CommissionStatus {
+  pending
+  holding
+  approved
+  cancelled
+  reversed
+}
+
+enum LedgerEntryType {
+  commission_approved // +
+  payout_hold // −
+  payout_released // +
+  commission_reversed // −
+  adjustment // ± (reason required)
+}
+
+enum PayoutStatus {
+  requested
+  under_review
+  paid
+  rejected
+}
+
+enum WhatsappRequestStatus {
+  awaiting_details
+  created
+  cancelled
+}
+
+enum WebhookEventStatus {
+  received
+  processed
+  failed
+  ignored
+}
+
+enum FraudFlag {
+  self_purchase // customer phone == affiliate phone
+  duplicate_phone_same_day // same customer phone more than once in one day
+}
+
+// ─────────────────────────────────────────── Identity
+
+/// One row per Supabase auth user. `id` equals `auth.users.id`.
+model User {
+  id        String   @id @db.Uuid
+  email     String   @unique
+  fullName  String   @map("full_name")
+  phone     String?
+  role      Role     @default(affiliate)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  affiliate Affiliate? @relation("AffiliateUser")
+
+  approvedAffiliates     Affiliate[]             @relation("AffiliateApprovedBy")
+  rateChanges            CommissionRateHistory[]
+  auditLogs              AuditLog[]
+  ledgerEntriesCreated   LedgerEntry[]           @relation("LedgerCreatedBy")
+  payoutsReviewed        PayoutRequest[]         @relation("PayoutReviewedBy")
+  payoutsPaid            PayoutRequest[]         @relation("PayoutPaidBy")
+  commissionsApproved    Commission[]            @relation("CommissionApprovedBy")
+  ordersCreated          Order[]                 @relation("OrderCreatedBy")
+  whatsappRequestsClosed WhatsappRequest[]       @relation("WhatsappHandledBy")
+  settingsUpdated        Settings[]
+
+  @@map("users")
+}
+
+model Affiliate {
+  id              String          @id @default(uuid()) @db.Uuid
+  userId          String          @unique @map("user_id") @db.Uuid
+  /// Public referral code, uppercase, unique (used in ?ref=CODE and /r/CODE).
+  code            String          @unique
+  status          AffiliateStatus @default(pending)
+  /// Per-affiliate link switch. A link works only if this AND settings.affiliate_links_enabled.
+  linkEnabled     Boolean         @default(true) @map("link_enabled")
+  phone           String
+  governorate     String
+  /// Admin-only notes. Never select this in affiliate-facing queries.
+  adminNotes      String?         @map("admin_notes")
+  rejectionReason String?         @map("rejection_reason")
+  approvedAt      DateTime?       @map("approved_at") @db.Timestamptz(3)
+  approvedById    String?         @map("approved_by_id") @db.Uuid
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user       User  @relation("AffiliateUser", fields: [userId], references: [id], onDelete: Restrict)
+  approvedBy User? @relation("AffiliateApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+
+  payoutMethods    PayoutMethod[]
+  products         AffiliateProduct[]
+  clicks           Click[]
+  orders           Order[]
+  commissions      Commission[]
+  ledgerEntries    LedgerEntry[]
+  payoutRequests   PayoutRequest[]
+  whatsappRequests WhatsappRequest[]
+
+  @@index([status])
+  @@map("affiliates")
+}
+
+model PayoutMethod {
+  id            String           @id @default(uuid()) @db.Uuid
+  affiliateId   String           @map("affiliate_id") @db.Uuid
+  type          PayoutMethodType
+  /// Account holder name.
+  accountName   String           @map("account_name")
+  /// Wallet phone number, InstaPay handle/phone, or IBAN / account number.
+  accountNumber String           @map("account_number")
+  bankName      String?          @map("bank_name")
+  isDefault     Boolean          @default(false) @map("is_default")
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  affiliate Affiliate @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+
+  @@index([affiliateId])
+  @@map("payout_methods")
+}
+
+// ─────────────────────────────────────────── Catalog (synced cache of EasyOrders + our own fields)
+
+model Product {
+  id           String    @id @default(uuid()) @db.Uuid
+  eoProductId  String    @unique @map("eo_product_id")
+  slug         String    @unique
+  name         String
+  description  String? // HTML from EasyOrders (sanitize before rendering)
+  sku          String?
+  /// Regular price (piasters).
+  price        Int
+  /// Sale price (piasters) if any. The store unit price = salePrice ?? price.
+  salePrice    Int?      @map("sale_price")
+  thumb        String?
+  images       String[]
+  /// [{ id, name }] as received from EasyOrders.
+  categories   Json      @default("[]")
+  quantity     Int       @default(0)
+  trackStock   Boolean   @default(false) @map("track_stock")
+  /// false when hidden in EasyOrders or missing from the last sync (never deleted).
+  isActive     Boolean   @default(true) @map("is_active")
+  lastSyncedAt DateTime? @map("last_synced_at") @db.Timestamptz(3)
+  /// Raw payload of the last sync, for debugging mappers.
+  raw          Json?
+
+  // ── Our own fields: a sync must NEVER overwrite these.
+  /// Commission rate in basis points (1000 = 10%). NULL = not set → hidden from affiliate catalog.
+  commissionRateBp Int?    @map("commission_rate_bp")
+  affiliateEnabled Boolean @default(false) @map("affiliate_enabled")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  variants         ProductVariant[]
+  rateHistory      CommissionRateHistory[]
+  affiliateLinks   AffiliateProduct[]
+  clicks           Click[]
+  orderItems       OrderItem[]
+  whatsappRequests WhatsappRequest[]
+
+  @@index([isActive, affiliateEnabled])
+  @@map("products")
+}
+
+model ProductVariant {
+  id          String   @id @default(uuid()) @db.Uuid
+  productId   String   @map("product_id") @db.Uuid
+  eoVariantId String   @unique @map("eo_variant_id")
+  /// Human label built from variation props, e.g. "أحمر / XL".
+  label       String
+  /// [{ variation, variation_prop }] as received from EasyOrders.
+  props       Json     @default("[]")
+  price       Int
+  salePrice   Int?     @map("sale_price")
+  quantity    Int      @default(0)
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  product          Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  orderItems       OrderItem[]
+  whatsappRequests WhatsappRequest[]
+
+  @@index([productId])
+  @@map("product_variants")
+}
+
+model CommissionRateHistory {
+  id          String   @id @default(uuid()) @db.Uuid
+  productId   String   @map("product_id") @db.Uuid
+  oldRateBp   Int?     @map("old_rate_bp")
+  newRateBp   Int?     @map("new_rate_bp")
+  changedById String   @map("changed_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  changedBy User    @relation(fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([productId, createdAt])
+  @@map("commission_rate_history")
+}
+
+/// "منتجاتي": products an affiliate chose to work on.
+model AffiliateProduct {
+  affiliateId String   @map("affiliate_id") @db.Uuid
+  productId   String   @map("product_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  affiliate Affiliate @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([affiliateId, productId])
+  @@map("affiliate_products")
+}
+
+// ─────────────────────────────────────────── Attribution
+
+model Click {
+  id          String   @id @default(uuid()) @db.Uuid
+  affiliateId String   @map("affiliate_id") @db.Uuid
+  productId   String?  @map("product_id") @db.Uuid
+  /// Random first-party visitor id (cookie).
+  visitorId   String   @map("visitor_id")
+  /// SHA-256(ip + secret salt). Raw IPs are never stored.
+  ipHash      String   @map("ip_hash")
+  userAgent   String?  @map("user_agent")
+  referer     String?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  affiliate Affiliate @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  product   Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  orders    Order[]
+
+  @@index([affiliateId, createdAt])
+  @@index([productId, createdAt])
+  @@index([ipHash, createdAt])
+  @@map("clicks")
+}
+
+// ─────────────────────────────────────────── Orders
+
+model Order {
+  id                String      @id @default(uuid()) @db.Uuid
+  eoOrderId         String      @unique @map("eo_order_id")
+  /// Short dashboard number shown in EasyOrders.
+  eoOrderNumber     String?     @map("eo_order_number")
+  affiliateId       String?     @map("affiliate_id") @db.Uuid
+  source            OrderSource
+  clickId           String?     @map("click_id") @db.Uuid
+  whatsappRequestId String?     @unique @map("whatsapp_request_id") @db.Uuid
+  /// Raw EasyOrders status, e.g. "in_delivery".
+  eoStatus          String      @map("eo_status")
+  stage             OrderStage  @default(new)
+
+  customerName     String  @map("customer_name")
+  customerPhone    String  @map("customer_phone")
+  customerPhoneAlt String? @map("customer_phone_alt")
+  governorate      String
+  address          String
+  note             String?
+  paymentMethod    String  @default("cod") @map("payment_method")
+
+  /// Products total (piasters), as charged to the customer.
+  subtotal     Int
+  shippingCost Int @map("shipping_cost")
+  total        Int
+
+  fraudFlags FraudFlag[] @default([]) @map("fraud_flags")
+
+  shippedAt    DateTime? @map("shipped_at") @db.Timestamptz(3)
+  deliveredAt  DateTime? @map("delivered_at") @db.Timestamptz(3)
+  closedAt     DateTime? @map("closed_at") @db.Timestamptz(3)
+  /// Last time we re-fetched it from EasyOrders (webhook or reconcile).
+  lastSyncedAt DateTime? @map("last_synced_at") @db.Timestamptz(3)
+
+  createdById String?  @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  affiliate       Affiliate?       @relation(fields: [affiliateId], references: [id], onDelete: Restrict)
+  click           Click?           @relation(fields: [clickId], references: [id], onDelete: SetNull)
+  whatsappRequest WhatsappRequest? @relation(fields: [whatsappRequestId], references: [id], onDelete: Restrict)
+  createdBy       User?            @relation("OrderCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  items           OrderItem[]
+  commission      Commission?
+
+  @@index([affiliateId, createdAt])
+  @@index([stage])
+  @@index([customerPhone, createdAt])
+  @@index([source, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id           String  @id @default(uuid()) @db.Uuid
+  orderId      String  @map("order_id") @db.Uuid
+  productId    String? @map("product_id") @db.Uuid
+  variantId    String? @map("variant_id") @db.Uuid
+  eoProductId  String  @map("eo_product_id")
+  eoVariantId  String? @map("eo_variant_id")
+  // Snapshots — never recomputed after creation.
+  productName  String  @map("product_name")
+  variantLabel String? @map("variant_label")
+  sku          String?
+  qty          Int
+
+  /// Store unit price after discount (piasters).
+  storeUnitPrice         Int @map("store_unit_price")
+  /// Price the customer actually pays per unit (>= store price; equal for link/direct orders).
+  affiliateUnitPrice     Int @map("affiliate_unit_price")
+  /// Rate at order creation (bp). 0 for direct orders.
+  commissionRateSnapshot Int @default(0) @map("commission_rate_snapshot")
+  /// storeUnitPrice × qty × rate.
+  commissionAmount       Int @default(0) @map("commission_amount")
+  /// (affiliateUnitPrice − storeUnitPrice) × qty.
+  markupAmount           Int @default(0) @map("markup_amount")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+// ─────────────────────────────────────────── Money
+
+/// One commission per attributed order.
+model Commission {
+  id               String           @id @default(uuid()) @db.Uuid
+  orderId          String           @unique @map("order_id") @db.Uuid
+  affiliateId      String           @map("affiliate_id") @db.Uuid
+  commissionAmount Int              @map("commission_amount")
+  markupAmount     Int              @map("markup_amount")
+  /// commissionAmount + markupAmount (enforced by CHECK).
+  amount           Int
+  status           CommissionStatus @default(pending)
+  /// When a delivered (holding) commission becomes approvable.
+  eligibleAt       DateTime?        @map("eligible_at") @db.Timestamptz(3)
+  approvedAt       DateTime?        @map("approved_at") @db.Timestamptz(3)
+  approvedById     String?          @map("approved_by_id") @db.Uuid
+  cancelledAt      DateTime?        @map("cancelled_at") @db.Timestamptz(3)
+  reversedAt       DateTime?        @map("reversed_at") @db.Timestamptz(3)
+  statusReason     String?          @map("status_reason")
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  order         Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  affiliate     Affiliate     @relation(fields: [affiliateId], references: [id], onDelete: Restrict)
+  approvedBy    User?         @relation("CommissionApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  ledgerEntries LedgerEntry[]
+
+  @@index([affiliateId, status])
+  @@index([status, eligibleAt])
+  @@map("commissions")
+}
+
+/// Append-only (UPDATE/DELETE blocked by trigger). Balance = SUM(amount).
+model LedgerEntry {
+  id              String          @id @default(uuid()) @db.Uuid
+  affiliateId     String          @map("affiliate_id") @db.Uuid
+  type            LedgerEntryType
+  /// Signed amount in piasters; sign is enforced per type by CHECK.
+  amount          Int
+  commissionId    String?         @map("commission_id") @db.Uuid
+  payoutRequestId String?         @map("payout_request_id") @db.Uuid
+  reason          String?
+  createdById     String?         @map("created_by_id") @db.Uuid
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  affiliate     Affiliate      @relation(fields: [affiliateId], references: [id], onDelete: Restrict)
+  commission    Commission?    @relation(fields: [commissionId], references: [id], onDelete: Restrict)
+  payoutRequest PayoutRequest? @relation(fields: [payoutRequestId], references: [id], onDelete: Restrict)
+  createdBy     User?          @relation("LedgerCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  /// A commission can be credited once and reversed once — never twice.
+  @@unique([commissionId, type])
+  /// A payout can be held once and released once — never twice.
+  @@unique([payoutRequestId, type])
+  @@index([affiliateId, createdAt])
+  @@map("ledger_entries")
+}
+
+model PayoutRequest {
+  id              String           @id @default(uuid()) @db.Uuid
+  affiliateId     String           @map("affiliate_id") @db.Uuid
+  amount          Int
+  method          PayoutMethodType
+  /// Copy of the payout method at request time (account name/number/bank).
+  methodSnapshot  Json             @map("method_snapshot")
+  status          PayoutStatus     @default(requested)
+  transferRef     String?          @map("transfer_ref")
+  /// Supabase Storage path of the transfer receipt.
+  receiptPath     String?          @map("receipt_path")
+  rejectionReason String?          @map("rejection_reason")
+  reviewedById    String?          @map("reviewed_by_id") @db.Uuid
+  paidById        String?          @map("paid_by_id") @db.Uuid
+  requestedAt     DateTime         @default(now()) @map("requested_at") @db.Timestamptz(3)
+  reviewedAt      DateTime?        @map("reviewed_at") @db.Timestamptz(3)
+  paidAt          DateTime?        @map("paid_at") @db.Timestamptz(3)
+  rejectedAt      DateTime?        @map("rejected_at") @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  affiliate     Affiliate     @relation(fields: [affiliateId], references: [id], onDelete: Restrict)
+  reviewedBy    User?         @relation("PayoutReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  paidBy        User?         @relation("PayoutPaidBy", fields: [paidById], references: [id], onDelete: SetNull)
+  ledgerEntries LedgerEntry[]
+
+  @@index([affiliateId, requestedAt])
+  @@index([status])
+  @@map("payout_requests")
+}
+
+// ─────────────────────────────────────────── WhatsApp manual orders
+
+model WhatsappRequest {
+  id           String                @id @default(uuid()) @db.Uuid
+  /// Sequential number → public ref "WA-<number>".
+  number       Int                   @unique @default(autoincrement())
+  affiliateId  String                @map("affiliate_id") @db.Uuid
+  productId    String                @map("product_id") @db.Uuid
+  variantId    String?               @map("variant_id") @db.Uuid
+  status       WhatsappRequestStatus @default(awaiting_details)
+  /// Admin who created the order or cancelled the request.
+  handledById  String?               @map("handled_by_id") @db.Uuid
+  cancelReason String?               @map("cancel_reason")
+  createdAt    DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  affiliate Affiliate       @relation(fields: [affiliateId], references: [id], onDelete: Restrict)
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  handledBy User?           @relation("WhatsappHandledBy", fields: [handledById], references: [id], onDelete: SetNull)
+  order     Order?
+
+  @@index([affiliateId, createdAt])
+  @@index([status, createdAt])
+  @@map("whatsapp_requests")
+}
+
+// ─────────────────────────────────────────── Integration, config, audit
+
+model WebhookEvent {
+  id          String             @id @default(uuid()) @db.Uuid
+  /// Unique per logical event, so replays are no-ops.
+  dedupeKey   String             @unique @map("dedupe_key")
+  eventType   String?            @map("event_type")
+  eoOrderId   String?            @map("eo_order_id")
+  payload     Json
+  status      WebhookEventStatus @default(received)
+  attempts    Int                @default(0)
+  lastError   String?            @map("last_error")
+  receivedAt  DateTime           @default(now()) @map("received_at") @db.Timestamptz(3)
+  processedAt DateTime?          @map("processed_at") @db.Timestamptz(3)
+
+  @@index([status, receivedAt])
+  @@index([eoOrderId])
+  @@map("webhook_events")
+}
+
+/// Single-row table (id = 1, enforced by CHECK).
+model Settings {
+  id                    Int      @id @default(1)
+  affiliateLinksEnabled Boolean  @default(true) @map("affiliate_links_enabled")
+  refCookieDays         Int      @default(30) @map("ref_cookie_days")
+  returnWindowDays      Int      @default(14) @map("return_window_days")
+  /// Piasters (1000 EGP = 100000).
+  minPayout             Int      @default(100000) @map("min_payout")
+  /// Optional cap on WhatsApp markup, in bp of the store price (NULL = no cap).
+  maxMarkupBp           Int?     @map("max_markup_bp")
+  /// International format without "+", e.g. 2010xxxxxxxx (for wa.me links).
+  ownerWhatsapp         String?  @map("owner_whatsapp")
+  /// Delivery-rate threshold (bp) under which an affiliate is put "تحت المراقبة".
+  fraudDeliveryRateBp   Int      @default(5000) @map("fraud_delivery_rate_bp")
+  /// Minimum finished orders before the delivery-rate rule applies.
+  fraudMinOrders        Int      @default(20) @map("fraud_min_orders")
+  updatedById           String?  @map("updated_by_id") @db.Uuid
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@map("settings")
+}
+
+/// Admin-editable mapping: EasyOrders status → our stage.
+model StatusMapping {
+  eoStatus  String     @id @map("eo_status")
+  stage     OrderStage
+  /// Arabic label shown in admin.
+  label     String
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("status_mappings")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  /// e.g. "affiliate.approve", "product.rate_change", "commission.approve_early"
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  before     Json?
+  after      Json?
+  reason     String?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

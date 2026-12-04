@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { LinkExistingOrderForm } from "@/components/admin/LinkExistingOrderForm";
 import { PanelSkeleton } from "@/components/partners/PartnersShell";
 import { SOURCE_LABEL } from "@/lib/affiliates/profile";
-import { requireStaff } from "@/lib/auth/session";
+import { hasPermission } from "@/lib/auth/permissions";
+import { requirePermission } from "@/lib/auth/session";
 import { db } from "@/lib/db/prisma";
 import { STAGE_LABEL } from "@/lib/domain/orders";
 import type { OrderSource } from "@/lib/generated/prisma/enums";
@@ -17,7 +18,7 @@ const dateFmt = new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium", timeStyl
 const SOURCES: OrderSource[] = ["direct", "link", "whatsapp", "manual_link"];
 
 async function Orders({ searchParams }: { searchParams: PageProps<"/partners/admin/orders">["searchParams"] }) {
-  await requireStaff();
+  const viewer = await requirePermission("orders_view");
   const sp = await searchParams;
   const source = SOURCES.includes(sp.source as OrderSource) ? (sp.source as OrderSource) : null;
   const [counts, rows] = await Promise.all([
@@ -37,6 +38,7 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/partners/adm
   const total = counts.reduce((n, c) => n + c._count._all, 0);
   return (
     <>
+      {hasPermission(viewer, "orders_link") ? <div className="mb-6"><LinkExistingOrderForm /></div> : null}
       <ul className="mb-4 flex flex-wrap gap-1 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-1">
         {[null, ...SOURCES].map((s) => (
           <li key={s ?? "all"}>
@@ -84,7 +86,6 @@ export default function AdminOrdersPage({ searchParams }: PageProps<"/partners/a
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <h1 className="text-2xl font-extrabold text-white">الطلبات</h1>
-      <LinkExistingOrderForm />
       <Suspense fallback={<PanelSkeleton />}>
         <Orders searchParams={searchParams} />
       </Suspense>

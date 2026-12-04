@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { AffiliateRowActions } from "@/components/admin/AffiliateRowActions";
 import { PanelSkeleton } from "@/components/partners/PartnersShell";
 import { Input } from "@/components/ui/input";
-import { requireStaff } from "@/lib/auth/session";
+import { hasPermission } from "@/lib/auth/permissions";
+import { requirePermission } from "@/lib/auth/session";
 import { db } from "@/lib/db/prisma";
 import { AFFILIATE_STATUS_LABEL } from "@/lib/domain/affiliate-status";
 import type { AffiliateStatus, Prisma } from "@/lib/generated/prisma/client";
@@ -17,7 +18,8 @@ const dateFmt = new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium" });
 const TABS: (AffiliateStatus | "all")[] = ["pending", "active", "suspended", "rejected", "all"];
 
 async function AffiliatesTable({ searchParams }: { searchParams: PageProps<"/partners/admin/affiliates">["searchParams"] }) {
-  await requireStaff();
+  const viewer = await requirePermission("affiliates_view");
+  const canManage = hasPermission(viewer, "affiliates_manage");
   const sp = await searchParams;
   const status = TABS.includes(sp.status as AffiliateStatus) ? (sp.status as AffiliateStatus | "all") : "pending";
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "";
@@ -101,7 +103,7 @@ async function AffiliatesTable({ searchParams }: { searchParams: PageProps<"/par
                 <td className="whitespace-nowrap px-4 py-3 text-slate-400">{dateFmt.format(a.createdAt)}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <AffiliateRowActions affiliateId={a.id} name={a.user.fullName} status={a.status} />
+                    {canManage ? <AffiliateRowActions affiliateId={a.id} name={a.user.fullName} status={a.status} /> : null}
                     <Link href={`/admin/affiliates/${a.id}`} title={`ملف ${a.user.fullName}`} className="inline-flex h-8 items-center rounded-lg border border-white/10 px-3 text-xs font-bold text-slate-200 hover:border-azure hover:text-azure">
                       فتح الملف
                     </Link>

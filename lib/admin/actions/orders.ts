@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { writeAudit } from "@/lib/admin/audit";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePermission } from "@/lib/auth/session";
 import { placeOrder } from "@/lib/checkout/place-order";
 import { db } from "@/lib/db/prisma";
 import { normalizeRefCode } from "@/lib/domain/attribution";
@@ -37,7 +37,7 @@ const whatsappOrderSchema = z.object({
 
 /** Create the EasyOrders order for a WhatsApp request at the affiliate's selling price. */
 export async function createWhatsappOrderAction(input: unknown): Promise<OrderActionResult> {
-  const actor = await requireStaff();
+  const actor = await requirePermission("whatsapp_manage");
   const parsed = whatsappOrderSchema.safeParse(input);
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
@@ -105,7 +105,7 @@ export async function createWhatsappOrderAction(input: unknown): Promise<OrderAc
 
 /** Attach an order the admin created manually in EasyOrders to a WhatsApp request. */
 export async function linkWhatsappOrderAction(input: unknown): Promise<OrderActionResult> {
-  const actor = await requireStaff();
+  const actor = await requirePermission("whatsapp_manage");
   const parsed = z.object({ requestId: z.uuid(), eoOrderId: eoOrderIdSchema }).safeParse(input);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "بيانات غير صحيحة." };
   const request = await db().whatsappRequest.findUnique({
@@ -126,7 +126,7 @@ export async function linkWhatsappOrderAction(input: unknown): Promise<OrderActi
 }
 
 export async function cancelWhatsappRequestAction(input: unknown): Promise<AdminActionResult> {
-  const actor = await requireStaff();
+  const actor = await requirePermission("whatsapp_manage");
   const parsed = z.object({ requestId: z.uuid(), reason: z.string().trim().min(3, "اكتب السبب").max(300) }).safeParse(input);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "بيانات غير صحيحة." };
   const { requestId, reason } = parsed.data;
@@ -158,7 +158,7 @@ export async function cancelWhatsappRequestAction(input: unknown): Promise<Admin
  * store price only).
  */
 export async function linkExistingOrderAction(input: unknown): Promise<OrderActionResult> {
-  const actor = await requireStaff();
+  const actor = await requirePermission("orders_link");
   const parsed = z
     .object({
       eoOrderId: eoOrderIdSchema,

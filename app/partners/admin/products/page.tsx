@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { PanelSkeleton } from "@/components/partners/PartnersShell";
 import { ProductRatesTable } from "@/components/admin/ProductRatesTable";
 import { SyncNowButton } from "@/components/admin/SyncNowButton";
-import { requireStaff } from "@/lib/auth/session";
+import { hasPermission } from "@/lib/auth/permissions";
+import { requirePermission } from "@/lib/auth/session";
 import { db } from "@/lib/db/prisma";
 import type { SyncStats } from "@/lib/catalog/sync";
 import { formatNumber } from "@/lib/money";
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "المنتجات والعمولات"
 const dateFmt = new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium", timeStyle: "short" });
 
 async function AdminProductsContent() {
-  const user = await requireStaff();
+  const user = await requirePermission("products_view");
   const [lastRun, counts, products] = await Promise.all([
     db().syncRun.findFirst({ where: { kind: "products" }, orderBy: { startedAt: "desc" } }),
     db().product.groupBy({ by: ["isActive"], _count: true }),
@@ -48,7 +49,7 @@ async function AdminProductsContent() {
             <p className="mt-1 text-xs text-warning">لم تتم أي مزامنة بعد.</p>
           )}
         </div>
-        <SyncNowButton />
+        {hasPermission(user, "products_sync") ? <SyncNowButton /> : null}
       </header>
 
       {user.role !== "owner" ? (

@@ -5,7 +5,8 @@ import { connection } from "next/server";
 import { supabasePublicConfig } from "@/lib/supabase/config";
 import { db } from "@/lib/db/prisma";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { AffiliateStatus, Role } from "@/lib/generated/prisma/enums";
+import type { AffiliateStatus, Role, StaffPermission } from "@/lib/generated/prisma/enums";
+import { hasPermission } from "./permissions";
 import { isStaffRole } from "./roles";
 
 export type SessionAffiliate = {
@@ -19,6 +20,7 @@ export type SessionUser = {
   email: string;
   fullName: string;
   role: Role;
+  permissions: StaffPermission[];
   affiliate: SessionAffiliate | null;
 };
 
@@ -43,10 +45,21 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
       email: true,
       fullName: true,
       role: true,
+      permissions: true,
+      isActive: true,
       affiliate: { select: { id: true, code: true, status: true } },
     },
   });
-  return user;
+  // Disabled accounts are treated as signed out everywhere.
+  if (!user || !user.isActive) return null;
+  return {
+    id: user.id,
+    email: user.email,
+    fullName: user.fullName,
+    role: user.role,
+    permissions: user.permissions,
+    affiliate: user.affiliate,
+  };
 });
 
 /** Any signed-in partners user, else → /login. */
@@ -68,6 +81,13 @@ export async function requireActiveAffiliate(): Promise<SessionUser & { affiliat
 export async function requireStaff(): Promise<SessionUser> {
   const user = await requireUser();
   if (!isStaffRole(user.role)) redirect("/dashboard");
+  return user;
+}
+
+/** Staff with a specific permission (owners have all). Others go back to the admin home. */
+export async function requirePermission(perm: StaffPermission): Promise<SessionUser> {
+  const user = await requireStaff();
+  if (!hasPermission(user, perm)) redirect("/admin/dashboard?denied=1");
   return user;
 }
 

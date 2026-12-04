@@ -2,7 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { writeAudit } from "@/lib/admin/audit";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePermission } from "@/lib/auth/session";
 import { CATALOG_CACHE_TAG, syncCatalog, type SyncStats } from "@/lib/catalog/sync";
 import { db } from "@/lib/db/prisma";
 import { commercePlatform } from "@/lib/integrations/easyorders";
@@ -14,7 +14,7 @@ export type SyncActionState =
   | { status: "failed"; error: string };
 
 export async function syncNowAction(): Promise<SyncActionState> {
-  const user = await requireStaff();
+  const user = await requirePermission("products_sync");
   const result = await syncCatalog({
     db: db(),
     platform: commercePlatform(),

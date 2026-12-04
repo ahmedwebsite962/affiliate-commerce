@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SettingsForm } from "@/components/admin/SettingsForm";
 import { PanelSkeleton } from "@/components/partners/PartnersShell";
-import { requireStaff } from "@/lib/auth/session";
+import { requireOwner } from "@/lib/auth/session";
 import { getSettings } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "الإعدادات" };
 
 async function Settings() {
-  const user = await requireStaff();
+  const user = await requireOwner();
   const s = await getSettings();
   const wa = s.ownerWhatsapp ? `0${s.ownerWhatsapp.replace(/^20/, "")}` : "";
   return (

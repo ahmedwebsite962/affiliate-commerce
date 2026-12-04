@@ -8,7 +8,8 @@ import { AffiliateProfile } from "@/components/partners/AffiliateProfile";
 import { PanelSkeleton } from "@/components/partners/PartnersShell";
 import { PeriodFilter } from "@/components/partners/PeriodFilter";
 import { getAffiliateProfile } from "@/lib/affiliates/profile";
-import { requireStaff } from "@/lib/auth/session";
+import { hasPermission } from "@/lib/auth/permissions";
+import { requirePermission } from "@/lib/auth/session";
 import { db } from "@/lib/db/prisma";
 import { AFFILIATE_STATUS_LABEL } from "@/lib/domain/affiliate-status";
 import { parsePeriod, periodRange } from "@/lib/domain/period";
@@ -27,7 +28,7 @@ async function AdminAffiliate({
   params: PageProps<"/partners/admin/affiliates/[id]">["params"];
   searchParams: PageProps<"/partners/admin/affiliates/[id]">["searchParams"];
 }) {
-  await requireStaff();
+  const viewer = await requirePermission("affiliates_view");
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const sp = await searchParams;
@@ -56,6 +57,7 @@ async function AdminAffiliate({
           <p>لينك الإحالة: {admin.linkEnabled ? "شغال" : "متوقف"}</p>
         </div>
         <div className="lg:col-span-2">
+          {hasPermission(viewer, "affiliates_manage") ? (
           <AffiliateControls
             affiliateId={id}
             status={admin.status}
@@ -63,6 +65,7 @@ async function AdminAffiliate({
             notes={admin.adminNotes ?? ""}
             rejectionReason={admin.rejectionReason}
           />
+          ) : null}
         </div>
       </div>
       <AffiliateProfile data={data} filter={<PeriodFilter basePath={basePath} period={period} from={from} to={to} />} />

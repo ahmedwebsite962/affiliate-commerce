@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { WhatsappOrderForms } from "@/components/admin/WhatsappOrderForms";
 import { PanelSkeleton } from "@/components/partners/PartnersShell";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePermission } from "@/lib/auth/session";
 import { db } from "@/lib/db/prisma";
 import { STAGE_LABEL } from "@/lib/domain/orders";
 import { WA_STATUS_LABEL } from "@/lib/domain/whatsapp-status";
@@ -20,7 +20,7 @@ export function generateStaticParams(): { id: string }[] {
 }
 
 async function RequestDetail({ params }: { params: PageProps<"/partners/admin/whatsapp/[id]">["params"] }) {
-  await requireStaff();
+  await requirePermission("whatsapp_manage");
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const [r, settings] = await Promise.all([

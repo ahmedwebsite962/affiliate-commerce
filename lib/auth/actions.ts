@@ -52,8 +52,12 @@ export async function signInAction(_prev: AuthFormState, formData: FormData): Pr
 
   const user = await db().user.findUnique({
     where: { id: data.user.id },
-    select: { role: true, affiliate: { select: { status: true } } },
+    select: { role: true, isActive: true, affiliate: { select: { status: true } } },
   });
+  if (user && !user.isActive) {
+    await supabase.auth.signOut();
+    return { error: "الحساب ده متوقف. تواصل مع الإدارة.", values };
+  }
   if (!user) {
     await supabase.auth.signOut();
     return { error: "الحساب غير مكتمل. تواصل مع الإدارة.", values };

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PanelSkeleton } from "@/components/partners/PartnersShell";
 import { Input } from "@/components/ui/input";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePermission } from "@/lib/auth/session";
 import { db } from "@/lib/db/prisma";
 import { WA_STATUS_LABEL } from "@/lib/domain/whatsapp-status";
 import { parseWhatsappRef, whatsappRef } from "@/lib/domain/whatsapp";
@@ -17,7 +17,7 @@ const dateFmt = new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium", timeStyl
 const TABS: WhatsappRequestStatus[] = ["awaiting_details", "created", "cancelled"];
 
 async function Inbox({ searchParams }: { searchParams: PageProps<"/partners/admin/whatsapp">["searchParams"] }) {
-  await requireStaff();
+  await requirePermission("whatsapp_manage");
   const sp = await searchParams;
   const status = TABS.includes(sp.status as WhatsappRequestStatus) ? (sp.status as WhatsappRequestStatus) : "awaiting_details";
   const refNumber = typeof sp.ref === "string" ? parseWhatsappRef(sp.ref) : null;

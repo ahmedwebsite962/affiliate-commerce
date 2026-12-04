@@ -57,7 +57,9 @@ platform (`partners.a.com`: affiliate dashboard + owner admin). See `PLAN.md` fo
 
 ## Security & privacy
 - `EASYORDERS_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` are server-only (`lib/env.ts` imports `server-only`). Never `NEXT_PUBLIC_`, never log.
-- Auth: Supabase (SSR cookies). Use `lib/auth/session.ts` (`requireActiveAffiliate`, `requireStaff`, `requireOwner`)
+- Team permissions: owners manage staff at `/admin/team`; staff get `StaffPermission`s (`lib/auth/permissions.ts`).
+  Guard staff features with `requirePermission(perm)`; money (rates, payouts, settings) and team stay `requireOwner()`.
+- Auth: Supabase (SSR cookies). Use `lib/auth/session.ts` (`requireActiveAffiliate`, `requirePermission`, `requireStaff`, `requireOwner`)
   in **every** page, Server Action and Route Handler — layouts/gates alone do not protect actions.
 - Affiliate queries filter by the session's affiliate id, never a URL param. Affiliates see customer name + last 3 phone digits only.
 - RLS is enabled on all tables with no policies (Data API sees nothing); the app uses Prisma server-side.

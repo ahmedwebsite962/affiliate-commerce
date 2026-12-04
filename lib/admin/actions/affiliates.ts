@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { writeAudit } from "@/lib/admin/audit";
-import { requireStaff } from "@/lib/auth/session";
+import { requirePermission } from "@/lib/auth/session";
 import { db } from "@/lib/db/prisma";
 import type { AffiliateStatus } from "@/lib/generated/prisma/enums";
 
@@ -24,7 +24,7 @@ const statusSchema = z.object({
 });
 
 export async function setAffiliateStatusAction(input: unknown): Promise<AdminActionResult> {
-  const actor = await requireStaff();
+  const actor = await requirePermission("affiliates_manage");
   const parsed = statusSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: "بيانات غير صحيحة." };
   const { affiliateId, status, reason } = parsed.data;
@@ -59,7 +59,7 @@ export async function setAffiliateStatusAction(input: unknown): Promise<AdminAct
 }
 
 export async function toggleAffiliateLinkAction(input: unknown): Promise<AdminActionResult> {
-  const actor = await requireStaff();
+  const actor = await requirePermission("affiliates_manage");
   const parsed = z.object({ affiliateId: z.uuid(), enabled: z.boolean() }).safeParse(input);
   if (!parsed.success) return { ok: false, message: "بيانات غير صحيحة." };
   const { affiliateId, enabled } = parsed.data;
@@ -80,7 +80,7 @@ export async function toggleAffiliateLinkAction(input: unknown): Promise<AdminAc
 }
 
 export async function saveAffiliateNotesAction(input: unknown): Promise<AdminActionResult> {
-  const actor = await requireStaff();
+  const actor = await requirePermission("affiliates_manage");
   const parsed = z.object({ affiliateId: z.uuid(), notes: z.string().trim().max(2000) }).safeParse(input);
   if (!parsed.success) return { ok: false, message: "الملاحظات طويلة جداً." };
   const { affiliateId, notes } = parsed.data;

@@ -25,6 +25,18 @@ enum Role {
   affiliate
 }
 
+/// Grantable admin permissions for role=staff (owners implicitly have all of them).
+/// Money (commission rates, payouts, money settings) and team management stay owner-only.
+enum StaffPermission {
+  affiliates_view
+  affiliates_manage
+  orders_view
+  orders_link
+  whatsapp_manage
+  products_view
+  products_sync
+}
+
 enum AffiliateStatus {
   pending
   active
@@ -102,13 +114,17 @@ enum FraudFlag {
 
 /// One row per Supabase auth user. `id` equals `auth.users.id`.
 model User {
-  id        String   @id @db.Uuid
-  email     String   @unique
-  fullName  String   @map("full_name")
-  phone     String?
-  role      Role     @default(affiliate)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id          String            @id @db.Uuid
+  email       String            @unique
+  fullName    String            @map("full_name")
+  phone       String?
+  role        Role              @default(affiliate)
+  /// Staff permissions (ignored for owner/affiliate).
+  permissions StaffPermission[] @default([])
+  /// Disabled accounts are treated as signed out.
+  isActive    Boolean           @default(true) @map("is_active")
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   affiliate Affiliate? @relation("AffiliateUser")
 

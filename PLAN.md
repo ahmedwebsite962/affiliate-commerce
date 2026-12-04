@@ -42,6 +42,7 @@ Each phase ends with `npm run build` + `npm run lint` green, a **local** commit 
 - [x] Checkout attribution (`source=link`, store price, rate snapshot, self-purchase flag)
 - [x] WhatsApp: WA-<n> request + prefilled wa.me; admin inbox → create order at affiliate price (markup cap) or link an order made in EasyOrders; cancel with reason
 - [x] Admin: affiliates (approve/reject/suspend/reactivate, link switch, notes, same profile page), orders + "ربط طلب موجود" (manual code, or EasyOrders `metadata.referral_code`), owner-only rates (bulk + history) and settings; all audit-logged
+- [x] Team & permissions: multiple owners, staff with chosen permissions, account disable (`/admin/team`, audit-logged)
 - [ ] Order routing decision: our checkout (needs `orders:create`) vs redirect to the EasyOrders storefront with `?ref=` (verified: EO stores it as `metadata.referral_code`)
 
 ## Phase 5 — Money

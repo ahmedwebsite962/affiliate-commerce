@@ -13,7 +13,6 @@ interface ProductCardProps {
   product: StoreProductCard;
   onAddToCart?: (product: StoreProductCard) => void;
   onQuickView?: (product: StoreProductCard) => void;
-  /** Eager-load the image (first row above the fold). */
   priority?: boolean;
 }
 
@@ -53,7 +52,6 @@ export default function ProductCard({ product, onAddToCart, onQuickView, priorit
         className="pointer-events-none absolute inset-x-6 top-0 z-20 h-[1px] bg-gradient-to-r from-transparent via-gold/80 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
       />
 
-      {/* Image */}
       <div className="relative aspect-[4/4.3] w-full overflow-hidden bg-surface">
         <Link href={href} title={product.name} className="block h-full w-full focus:outline-none">
           {product.image && !imgError ? (
@@ -80,7 +78,6 @@ export default function ProductCard({ product, onAddToCart, onQuickView, priorit
           className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface-2 via-surface-2/35 to-transparent"
         />
 
-        {/* Badges */}
         <div className="absolute top-3 right-3 z-10 flex flex-col items-start gap-1.5">
           {discount ? (
             <span className="rounded-full border border-azure/45 bg-navy/90 px-2.5 py-0.5 text-[10px] font-extrabold text-azure backdrop-blur-sm">
@@ -94,7 +91,6 @@ export default function ProductCard({ product, onAddToCart, onQuickView, priorit
           ) : null}
         </div>
 
-        {/* Actions */}
         <div className="absolute top-3 left-3 z-10 flex flex-col gap-2">
           <button
             type="button"
@@ -123,7 +119,6 @@ export default function ProductCard({ product, onAddToCart, onQuickView, priorit
         </div>
       </div>
 
-      {/* Details */}
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         {product.category ? (
           <Link

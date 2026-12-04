@@ -19,7 +19,6 @@ type Props = {
   variants: StoreVariant[];
 };
 
-/** Price, variant picker, quantity and add-to-cart. Cart persistence arrives in Phase 3. */
 export function ProductPurchase({ productId, slug, image, name, price, compareAtPrice, inStock, variants }: Props) {
   const { add } = useCart();
   const [variantId, setVariantId] = useState<string | null>(variants[0]?.id ?? null);

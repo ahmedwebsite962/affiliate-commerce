@@ -68,7 +68,6 @@ export default function Footer({ categories, contact }: { categories: { slug: st
   ].filter((x) => x !== null);
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
-  // Current year on the client; stable fallback during prerender (no hydration mismatch).
   const year = useSyncExternalStore(
     subscribeNoop,
     () => new Date().getFullYear(),
@@ -91,7 +90,6 @@ export default function Footer({ categories, contact }: { categories: { slug: st
       dir="rtl"
       className="relative mt-20 w-full overflow-hidden border-t border-gold/25 bg-ink-deep text-slate-200"
     >
-      {/* إضاءة معمارية ناعمة بالـ Radial Gradient (صفر حمل على السكرول) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -101,16 +99,13 @@ export default function Footer({ categories, contact }: { categories: { slug: st
         }}
       />
 
-      {/* خط إضاءة ذهبي علوي فاصل */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-gold/80 to-transparent"
       />
 
       <div className="relative mx-auto max-w-7xl px-4 pt-12 pb-8 sm:px-6 lg:px-8">
-        {/* 1. البطاقة المزدوجة الفخمة: نادي الإشراقة الحصري + بوابة المسوّقين */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* كارت النشرة البريدية VIP */}
           <div className="relative overflow-hidden rounded-2xl border border-gold/25 bg-gradient-to-bl from-surface-3 via-ink-soft to-[#080B12] p-6 shadow-[0_18px_55px_rgba(0,0,0,0.75)] sm:p-8 lg:col-span-7">
             <div
               aria-hidden="true"
@@ -166,9 +161,7 @@ export default function Footer({ categories, contact }: { categories: { slug: st
             )}
           </div>
 
-          {/* كارت بوابة المسوّقين المميز */}
           <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-gold/35 bg-gradient-to-br from-[#171206] via-[#0D1018] to-[#081529] p-6 shadow-[0_18px_55px_rgba(0,0,0,0.75)] sm:p-8 lg:col-span-5">
-            {/* لمعة ذهبية عابرة */}
             <span
               aria-hidden="true"
               className="animate-gold-shimmer pointer-events-none absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-gold/15 to-transparent"
@@ -210,7 +203,6 @@ export default function Footer({ categories, contact }: { categories: { slug: st
           </div>
         </div>
 
-        {/* 2. شريط ضمانات الثقة */}
         <div className="mt-8 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {TRUST_PILLARS.map((item) => {
             const Icon = item.icon;
@@ -231,9 +223,7 @@ export default function Footer({ categories, contact }: { categories: { slug: st
           })}
         </div>
 
-        {/* 3. الشبكة الرئيسية للفوتر (4 أعمدة متوازنة) */}
         <div className="mt-12 grid grid-cols-1 gap-10 border-t border-white/10 pt-12 sm:grid-cols-2 lg:grid-cols-12">
-          {/* العمود 1: الهوية واللوجو والسوشيال */}
           <div className="space-y-5 lg:col-span-4">
             <Link href="/" title="الصفحة الرئيسية" className="group inline-block focus:outline-none">
               <div className="relative h-16 w-40 overflow-hidden rounded-xl border border-gold/40 bg-surface-2 shadow-[0_0_25px_rgba(245,189,2,0.14)] transition-[border-color,box-shadow] duration-300 group-hover:border-gold group-hover:shadow-[0_0_32px_rgba(245,189,2,0.3)]">
@@ -258,13 +248,11 @@ export default function Footer({ categories, contact }: { categories: { slug: st
               تصل إليك بأمان أينما كنت.
             </p>
 
-            {/* حالة خدمة العملاء */}
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
               <span>فريق استشارات البشرة متاح الآن لخدمتك</span>
             </div>
 
-            {/* أيقونات السوشيال ميديا */}
             {socials.length ? (
               <ul className="flex items-center gap-2.5 pt-1">
                 {socials.map((item) => (
@@ -285,7 +273,6 @@ export default function Footer({ categories, contact }: { categories: { slug: st
             ) : null}
           </div>
 
-          {/* العمود 2: التصنيفات الأربعة */}
           <div className="lg:col-span-3">
             <h3 className="flex items-center gap-2 text-sm font-extrabold tracking-wide text-gold">
               <span className="h-1.5 w-1.5 rounded-full bg-gold" />
@@ -320,7 +307,6 @@ export default function Footer({ categories, contact }: { categories: { slug: st
             </ul>
           </div>
 
-          {/* العمود 3: روابط سريعة وسياسات المتجر */}
           <div className="lg:col-span-2">
             <h3 className="flex items-center gap-2 text-sm font-extrabold tracking-wide text-gold">
               <span className="h-1.5 w-1.5 rounded-full bg-gold" />
@@ -342,7 +328,6 @@ export default function Footer({ categories, contact }: { categories: { slug: st
 
           </div>
 
-          {/* العمود 4: التواصل السريع ووسائل الدفع */}
           <div className="space-y-5 lg:col-span-3">
             <h3 className="flex items-center gap-2 text-sm font-extrabold tracking-wide text-gold">
               <span className="h-1.5 w-1.5 rounded-full bg-gold" />
@@ -393,7 +378,6 @@ export default function Footer({ categories, contact }: { categories: { slug: st
               ) : null}
             </div>
 
-            {/* شارات طرق الدفع الآمنة */}
             <div className="pt-1">
               <p className="mb-2.5 text-[11px] font-semibold text-slate-400">
                 طرق الدفع المعتمدة
@@ -412,7 +396,6 @@ export default function Footer({ categories, contact }: { categories: { slug: st
           </div>
         </div>
 
-        {/* 4. التوقيع المعماري العملاق بعرض الشاشة */}
         <div
           aria-hidden="true"
           className="pointer-events-none relative mt-12 select-none overflow-hidden py-2 text-center"
@@ -433,7 +416,6 @@ export default function Footer({ categories, contact }: { categories: { slug: st
           </p>
         </div>
 
-        {/* 5. الشريط السفلي النهائي + زر الصعود للأعلى */}
         <div className="mt-4 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row">
           <p className="text-center text-xs text-slate-400 sm:text-right">
             © {year}{" "}
@@ -451,7 +433,6 @@ export default function Footer({ categories, contact }: { categories: { slug: st
               <span>تتبع شحنتك</span>
             </Link>
 
-            {/* زر الصعود للأعلى */}
             <button
               type="button"
               onClick={scrollToTop}

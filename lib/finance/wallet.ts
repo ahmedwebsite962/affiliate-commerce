@@ -4,21 +4,16 @@ import { Prisma } from "@/lib/generated/prisma/client";
 import { checkPayoutAmount, OPEN_PAYOUT_STATUSES } from "@/lib/domain/payout";
 import type { Tx } from "./commissions";
 
-/** Wallet balance = SUM(ledger_entries.amount). There is no balance column, ever. */
 export async function ledgerBalance(client: Pick<Tx, "ledgerEntry">, affiliateId: string): Promise<number> {
   const agg = await client.ledgerEntry.aggregate({ where: { affiliateId }, _sum: { amount: true } });
   return agg._sum.amount ?? 0;
 }
 
 export type WalletSummary = {
-  /** Withdrawable now (ledger sum; open payout holds already subtracted). */
   balance: number;
-  /** Orders not delivered yet (pending) + delivered under review (holding). */
   pending: number;
   holding: number;
-  /** Money in an open payout request. */
   inPayout: number;
-  /** Total actually transferred. */
   paidOut: number;
 };
 
@@ -45,10 +40,6 @@ export async function walletSummary(affiliateId: string): Promise<WalletSummary>
 
 export type PayoutRequestResult = { ok: true; id: string } | { ok: false; message: string };
 
-/**
- * Balance check + request + payout_hold in ONE serializable transaction, retried on
- * serialization conflicts. The partial unique index allows one open request per affiliate.
- */
 export async function requestPayout(input: {
   affiliateId: string;
   amount: number;
@@ -95,7 +86,7 @@ export async function requestPayout(input: {
       );
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError) {
-        if (e.code === "P2034") continue; // serialization conflict → retry
+        if (e.code === "P2034") continue;
         if (e.code === "P2002") return { ok: false, message: "عندك طلب سحب مفتوح بالفعل. استنى لما يتراجع." };
       }
       throw e;

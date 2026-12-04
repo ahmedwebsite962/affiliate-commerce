@@ -13,7 +13,6 @@ export type AuditEntry = {
   reason?: string;
 };
 
-/** Append an audit log row. Pass the transaction client when inside a transaction. */
 export async function writeAudit(client: Tx, entry: AuditEntry): Promise<void> {
   await client.auditLog.create({ data: entry });
 }

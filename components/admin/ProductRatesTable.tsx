@@ -21,7 +21,6 @@ export type RateRow = {
 
 type RunInput = { productIds: string[]; ratePercent?: number | null; affiliateEnabled?: boolean };
 
-/** "15", "15%", "١٥", "12,5", "12٫5" → percent; "" → null (clear); anything else → undefined (invalid). */
 function parseRate(v: string): number | null | undefined {
   const t = v
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
@@ -35,11 +34,9 @@ function parseRate(v: string): number | null | undefined {
 const inputCls = "h-9 w-20 rounded-lg border border-white/10 bg-ink px-2 text-sm text-white focus:border-azure focus:outline-none";
 
 export function ProductRatesTable({ rows: initialRows, canEdit }: { rows: RateRow[]; canEdit: boolean }) {
-  // Local copy, patched from each action's result (no full page reload of 300 rows).
   const [rows, setRows] = useState(initialRows);
   const [source, setSource] = useState(initialRows);
   if (source !== initialRows) {
-    // Server sent fresh rows (e.g. after a product sync): take them.
     setSource(initialRows);
     setRows(initialRows);
   }
@@ -154,8 +151,6 @@ export function ProductRatesTable({ rows: initialRows, canEdit }: { rows: RateRo
   );
 }
 
-
-/** Rate input + affiliate switch. The switch saves a typed (unsaved) rate and enables in one step. */
 function RateCells({
   p, canEdit, pending, run, parseRate, onError,
 }: {

@@ -11,13 +11,6 @@ export type SyncOutcome =
   | { kind: "imported"; orderId: string }
   | { kind: "ignored"; reason: string };
 
-/**
- * Bring one platform order up to date. Never trusts a webhook body: always re-fetches.
- * - Known order → apply its current status (moves the commission in the same transaction).
- * - Unknown order carrying a referral code (EasyOrders storefront ?ref=CODE) of an affiliate whose
- *   links are active → import it as a link order (store prices, no markup).
- * - Anything else → ignored (direct store orders are not tracked here).
- */
 export async function syncPlatformOrder(platform: CommercePlatform, eoOrderId: string): Promise<SyncOutcome> {
   const local = await db().order.findUnique({ where: { eoOrderId }, select: { id: true } });
   const remote = await platform.getOrder(eoOrderId);

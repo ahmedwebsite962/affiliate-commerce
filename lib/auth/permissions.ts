@@ -1,6 +1,5 @@
 import type { Role, StaffPermission } from "@/lib/generated/prisma/enums";
 
-/** Grantable staff permissions, with the Arabic copy used in the team screen. Pure (client-safe). */
 export const PERMISSIONS: readonly { key: StaffPermission; label: string; hint: string }[] = [
   { key: "affiliates_view", label: "عرض المسوّقين", hint: "قائمة المسوّقين وملف كل مسوّق وأرباحه" },
   { key: "affiliates_manage", label: "إدارة المسوّقين", hint: "قبول، رفض، إيقاف، تشغيل اللينك والملاحظات" },
@@ -11,10 +10,8 @@ export const PERMISSIONS: readonly { key: StaffPermission; label: string; hint: 
   { key: "products_sync", label: "مزامنة المنتجات", hint: "زرار المزامنة مع EasyOrders" },
 ];
 
-/** Things only an owner can ever do (never grantable). */
 export const OWNER_ONLY_LABELS = ["نسب العمولة", "الإعدادات", "السحب والمدفوعات", "إدارة الفريق"] as const;
 
-/** Implied permissions: managing implies viewing. */
 const IMPLIES: Partial<Record<StaffPermission, StaffPermission>> = {
   affiliates_manage: "affiliates_view",
   orders_link: "orders_view",

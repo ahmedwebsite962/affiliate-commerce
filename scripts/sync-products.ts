@@ -1,8 +1,3 @@
-/**
- * Full catalog sync from the command line (no time budget).
- * Use it for the first import (~6 min for 233 products at 40 req/min); cron keeps it fresh after.
- *   npm run sync:products
- */
 import { config as loadEnv } from "dotenv";
 
 loadEnv({ path: ".env.local" });

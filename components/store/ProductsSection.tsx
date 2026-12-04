@@ -63,7 +63,6 @@ export default function ProductsSection({ products, categories }: Props) {
     [categories, products],
   );
 
-  // Cards add to the cart themselves; this shows the confirmation toast.
   const handleAddToCart = (product: StoreProductCard, qty = 1) => {
     setToastProduct(
       qty > 1
@@ -90,7 +89,6 @@ export default function ProductsSection({ products, categories }: Props) {
 
   return (
     <div dir="rtl" className="relative w-full bg-ink text-slate-100">
-      {/* ── All products with instant category filter */}
       <section id="section-all" aria-labelledby="all-products-title" className="relative scroll-mt-24 py-16 sm:py-20">
         <div
           aria-hidden="true"
@@ -127,7 +125,6 @@ export default function ProductsSection({ products, categories }: Props) {
             </Link>
           </div>
 
-          {/* Filter bar */}
           <div
             role="tablist"
             aria-label="تصفية المنتجات حسب القسم"
@@ -175,7 +172,6 @@ export default function ProductsSection({ products, categories }: Props) {
             </span>
           </div>
 
-          {/* Grid */}
           <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {visibleAllProducts.map((product, i) => (
               <ProductCard
@@ -213,7 +209,6 @@ export default function ProductsSection({ products, categories }: Props) {
         </div>
       </section>
 
-      {/* ── One section per top category */}
       {categorySections.map(({ category, items }, index) => {
         const isEven = index % 2 === 1;
         const headingId = `section-${category.slug}-title`;
@@ -293,7 +288,6 @@ export default function ProductsSection({ products, categories }: Props) {
         );
       })}
 
-      {/* ── Quick view */}
       {quickViewProduct && (
         <div
           dir="rtl"
@@ -433,7 +427,6 @@ export default function ProductsSection({ products, categories }: Props) {
         </div>
       )}
 
-      {/* ── Floating cart toast */}
       {toastProduct && (
         <div
           dir="rtl"

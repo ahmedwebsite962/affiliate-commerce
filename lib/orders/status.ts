@@ -10,10 +10,6 @@ async function statusMappings(): Promise<Map<string, OrderStage>> {
   return new Map(rows.map((r) => [r.eoStatus, r.stage]));
 }
 
-/**
- * Apply a platform status to one of our orders (webhook, reconcile, tracking refresh).
- * Moves the order's commission (approve on delivery, cancel/reverse on cancel/return) in the same transaction.
- */
 export async function applyOrderStatus(orderId: string, eoStatus: string): Promise<{ stage: OrderStage; changed: boolean }> {
   const { stage } = stageForStatus(eoStatus, await statusMappings());
   const now = new Date();
@@ -42,7 +38,6 @@ export async function applyOrderStatus(orderId: string, eoStatus: string): Promi
   });
 }
 
-/** Re-fetch an order's status from the platform if our copy is older than `maxAgeMs`. Best effort. */
 export async function refreshOrderStatus(
   order: { id: string; eoOrderId: string; stage: OrderStage; lastSyncedAt: Date | null },
   platform: CommercePlatform,

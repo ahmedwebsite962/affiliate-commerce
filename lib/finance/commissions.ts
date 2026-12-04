@@ -5,11 +5,6 @@ import { planCommission } from "@/lib/domain/commission";
 
 export type Tx = Prisma.TransactionClient;
 
-/**
- * Create the order's commission if it is attributed and earns something, then move it to the
- * state its order stage implies. Call inside the same transaction that creates/updates the order.
- * Idempotent: safe to call on every status change, webhook replay or reconcile run.
- */
 export async function syncOrderCommission(tx: Tx, orderId: string, now = new Date()): Promise<void> {
   const order = await tx.order.findUniqueOrThrow({
     where: { id: orderId },
@@ -26,7 +21,7 @@ export async function syncOrderCommission(tx: Tx, orderId: string, now = new Dat
     const commissionAmount = order.items.reduce((s, i) => s + i.commissionAmount, 0);
     const markupAmount = order.items.reduce((s, i) => s + i.markupAmount, 0);
     const amount = commissionAmount + markupAmount;
-    if (amount <= 0) return; // nothing to earn (no rate, no markup)
+    if (amount <= 0) return;
     commission = await tx.commission.create({
       data: { orderId: order.id, affiliateId: order.affiliateId, commissionAmount, markupAmount, amount },
       select: { id: true, status: true, eligibleAt: true, statusReason: true, amount: true, affiliateId: true },
@@ -66,7 +61,6 @@ export async function syncOrderCommission(tx: Tx, orderId: string, now = new Dat
   }
 }
 
-/** Owner approves a holding commission (fraud review / before the window ends). */
 export async function approveCommissionManually(tx: Tx, commissionId: string, actorId: string, now = new Date()) {
   const c = await tx.commission.findUniqueOrThrow({
     where: { id: commissionId },
@@ -83,7 +77,6 @@ export async function approveCommissionManually(tx: Tx, commissionId: string, ac
   return { ok: true as const, before: c.status };
 }
 
-/** Owner cancels a pending/holding commission (never credited → no ledger), or reverses an approved one. */
 export async function cancelCommissionManually(tx: Tx, commissionId: string, actorId: string, reason: string, now = new Date()) {
   const c = await tx.commission.findUniqueOrThrow({
     where: { id: commissionId },
@@ -103,7 +96,6 @@ export async function cancelCommissionManually(tx: Tx, commissionId: string, act
   return { ok: false as const, message: "العمولة دي ملغية بالفعل." };
 }
 
-/** Holding commissions whose window ended, on orders without fraud flags → approve (cron). */
 export async function releaseEligibleCommissions(now = new Date()): Promise<number> {
   const due = await db().commission.findMany({
     where: { status: "holding", eligibleAt: { lte: now }, order: { fraudFlags: { isEmpty: true }, stage: "delivered" } },

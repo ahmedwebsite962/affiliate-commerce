@@ -1,6 +1,5 @@
 import sanitizeHtml from "sanitize-html";
 
-/** Allow-list sanitizer for blog article bodies (richer than product descriptions). */
 export function sanitizeArticle(html: string | null | undefined): string {
   if (!html) return "";
   const clean = sanitizeHtml(html, {
@@ -15,7 +14,6 @@ export function sanitizeArticle(html: string | null | undefined): string {
     allowedSchemes: ["https", "mailto", "tel"],
     allowedSchemesByTag: { img: ["https"] },
     transformTags: {
-      // The page owns the only <h1>.
       h1: "h2",
       a: (tagName, attribs) => {
         const external = /^https?:\/\//.test(attribs.href ?? "");

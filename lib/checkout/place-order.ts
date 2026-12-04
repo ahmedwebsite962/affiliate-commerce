@@ -11,11 +11,8 @@ import { priceCart, type CartIssue } from "./price-cart";
 import type { CartLineInput, CheckoutInput } from "./schema";
 import { shippingPriceFor } from "./shipping";
 
-/** Who gets credit for the order. */
 export type Attribution =
-  /** Store checkout after an affiliate link (ref cookie). Store price only, no markup. */
   | { source: "link"; affiliateId: string; clickId: string | null; affiliatePhone?: string }
-  /** Admin creates the order from a WhatsApp request, at the price the affiliate agreed (markup allowed). */
   | {
       source: "whatsapp";
       affiliateId: string;
@@ -26,9 +23,8 @@ export type Attribution =
     }
   | null;
 
-/** Store checkout input, or an admin draft whose lines may carry the affiliate selling price. */
 export type OrderDraft = Omit<CheckoutInput, "lines" | "website"> & {
-  lines: (CartLineInput & { /** Piasters per unit (WhatsApp orders only). */ sellPrice?: number })[];
+  lines: (CartLineInput & { sellPrice?: number })[];
 };
 
 export type PlaceOrderResult =
@@ -38,20 +34,12 @@ export type PlaceOrderResult =
 
 const MAX_ORDERS_PER_PHONE_PER_HOUR = 5;
 
-/**
- * 1. Claim the idempotency key (a double submit returns the first result).
- * 2. Re-price the cart from the DB, look up shipping.
- * 3. Create the order on the platform — never retried on timeout (could duplicate).
- * 4. Persist order + items + intent atomically. If that fails after the platform accepted the
- *    order, the intent keeps eo_order_id so it can be imported later (nothing is lost).
- */
 export async function placeOrder(
   input: OrderDraft,
   deps: { db: PrismaClient; platform: CommercePlatform; attribution: Attribution },
 ): Promise<PlaceOrderResult> {
   const { db, platform, attribution } = deps;
 
-  // ── 1. Idempotency
   let intentId: string;
   try {
     intentId = (await db.checkoutIntent.create({ data: { idempotencyKey: input.idempotencyKey }, select: { id: true } })).id;
@@ -62,7 +50,6 @@ export async function placeOrder(
     if (existing.status === "pending" || existing.eoOrderId) {
       return { ok: false, code: "processing", message: "طلبك قيد التنفيذ بالفعل، استنى ثواني." };
     }
-    // Failed before reaching the platform → safe to retry with the same key.
     const reclaimed = await db.checkoutIntent.updateMany({
       where: { id: existing.id, status: "failed", eoOrderId: null },
       data: { status: "pending", error: null },
@@ -74,7 +61,6 @@ export async function placeOrder(
   const fail = async (error: string) =>
     db.checkoutIntent.update({ where: { id: intentId }, data: { status: "failed", error: error.slice(0, 500) } });
 
-  // ── 2. Price & validate
   const cart = await priceCart(input.lines);
   if (cart.issues.length > 0) {
     await fail("cart_issues");
@@ -99,8 +85,6 @@ export async function placeOrder(
     return { ok: false, code: "too_many_orders", message: "اتعمل طلبات كتير بالرقم ده خلال ساعة. كلمنا لو محتاج مساعدة." };
   }
 
-  // Link/direct orders always use the store price (no markup). Rates snapshot only when attributed.
-  // WhatsApp orders use the affiliate selling price (>= store price, <= optional cap).
   let economics: LineEconomics[];
   try {
     economics = cart.lines.map((l) => {
@@ -132,7 +116,6 @@ export async function placeOrder(
   }
   const totals = sumLines(economics);
 
-  // ── 3. Platform order
   let created;
   try {
     created = await platform.createOrder({
@@ -161,7 +144,6 @@ export async function placeOrder(
       console.error("[checkout] platform rejected order", { intentId, status: e.status, details: e.details });
       return { ok: false, code: "platform_rejected", message: "مقدرناش نسجّل الطلب دلوقتي. حاول تاني أو كلمنا على واتساب." };
     }
-    // Timeout / network / 5xx: the order MAY exist on the platform. Keep the intent pending (no blind retry).
     await db.checkoutIntent.update({
       where: { id: intentId },
       data: { error: `unknown_outcome: ${e instanceof Error ? e.message : "error"}`.slice(0, 500) },
@@ -184,7 +166,6 @@ export async function placeOrder(
     });
   }
 
-  // ── 4. Persist locally
   const mappings = new Map<string, OrderStage>(
     (await db.statusMapping.findMany({ select: { eoStatus: true, stage: true } })).map((m) => [m.eoStatus, m.stage]),
   );

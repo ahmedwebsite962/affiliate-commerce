@@ -32,7 +32,6 @@ export const checkoutSchema = z.object({
     .max(300)
     .transform((v) => (v === "" ? null : v)),
   lines: cartSchema,
-  /** Honeypot: real users never fill it. */
   website: z.string().max(0).optional(),
 });
 export type CheckoutInput = z.infer<typeof checkoutSchema>;

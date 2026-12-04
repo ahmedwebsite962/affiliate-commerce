@@ -1,9 +1,5 @@
 import type { Governorate } from "@/lib/validation/governorates";
 
-/**
- * Starting shipping prices in EGP (owner: "put defaults, I'll edit them from the dashboard").
- * Seeded once; admin edits are never overwritten.
- */
 export const DEFAULT_SHIPPING_EGP: Record<Governorate, number> = {
   القاهرة: 60,
   الجيزة: 60,

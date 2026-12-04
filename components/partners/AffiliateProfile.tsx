@@ -28,7 +28,6 @@ function Card({ label, value, hint, tone }: { label: string; value: ReactNode; h
 
 const egp = (p: number) => `${formatEGPAmount(p)} ج.م`;
 
-/** The affiliate profile page. Shared by the affiliate dashboard and the admin affiliate view. */
 export function AffiliateProfile({ data, filter }: { data: AffiliateProfileData; filter: ReactNode }) {
   const { stats } = data;
   const total = stats.pendingEarnings + stats.deliveredEarnings;

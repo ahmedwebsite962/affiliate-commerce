@@ -12,7 +12,6 @@ export const metadata: Metadata = {
     "انضم لبرنامج المسوّقين في Magic Partners: سوّق منتجاتنا بلينك خاص أو بطلبات واتساب، واكسب عمولة على كل طلب يتم توصيله، مع محفظة وسحب أرباح سهل.",
   keywords: ["تسويق بالعمولة", "أفلييت مصر", "ربح من التسويق", "مسوّق بالعمولة", "Magic Partners"],
   openGraph: { type: "website", locale: "ar_EG", siteName: `${BRAND_NAME} Partners`, url: PARTNERS_URL },
-  // Private areas override this with noindex.
   robots: { index: true, follow: true },
 };
 

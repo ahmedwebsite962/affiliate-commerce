@@ -1,12 +1,7 @@
 @import "tailwindcss";
 
-/*
- * Design tokens — extracted from the original Magic Partners home page.
- * Every screen must use these (e.g. `bg-ink`, `text-gold`, `border-azure/40`).
- * Do NOT add new brand colors; add neutrals only if a real need appears.
- */
 @theme {
-  /* Brand */
+
   --color-gold: #f5bd02;
   --color-gold-light: #fce38a;
   --color-gold-soft: #f9d966;
@@ -15,7 +10,6 @@
   --color-azure: #00a2ff;
   --color-navy: #0b1d3a;
 
-  /* Surfaces (darkest → lightest) */
   --color-ink-deep: #060608;
   --color-ink: #08080a;
   --color-ink-soft: #0b0b0f;
@@ -23,35 +17,28 @@
   --color-surface-2: #111114;
   --color-surface-3: #13131a;
 
-  /* Text */
   --color-fg: #f1f5f9;
   --color-fg-muted: #94a3b8;
 
-  /* Status */
   --color-success: #34d399;
   --color-danger: #f87171;
   --color-warning: #fbbf24;
 
-  /* Typography */
   --font-sans: var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
 
-  /* Radii (cards use 2xl, controls use xl) */
   --radius-control: 0.75rem;
   --radius-card: 1rem;
 
-  /* Elevation & glow */
   --shadow-card: 0 18px 55px rgba(0, 0, 0, 0.75);
   --shadow-hero: 0 20px 80px rgba(0, 0, 0, 0.85);
   --shadow-gold-glow: 0 0 22px rgba(245, 189, 2, 0.25);
   --shadow-gold-glow-strong: 0 0 34px rgba(245, 189, 2, 0.45);
   --shadow-azure-glow: 0 0 25px rgba(0, 162, 255, 0.3);
 
-  /* Gradients */
   --gradient-gold-text: linear-gradient(135deg, #fce38a 0%, #f5bd02 45%, #c9971a 100%);
   --gradient-gold-btn: linear-gradient(135deg, #f9d966 0%, #f5bd02 55%, #d49b00 100%);
 }
 
-/* shadcn/ui semantic variables, mapped onto the brand tokens (dark only). */
 :root {
   --radius: 0.75rem;
   --background: var(--color-ink);
@@ -107,14 +94,12 @@
     overflow-x: clip;
   }
 
-  /* Visible keyboard focus everywhere */
   :focus-visible {
     outline: 2px solid var(--color-azure);
     outline-offset: 2px;
   }
 }
 
-/* Metallic gold gradient matching the Magic Partners identity */
 .gold-text {
   background: var(--gradient-gold-text);
   -webkit-background-clip: text;
@@ -131,7 +116,6 @@
   box-shadow: var(--shadow-gold-glow-strong);
 }
 
-/* Auto-scrolling ticker (GPU accelerated) */
 @keyframes marquee-rtl {
   0% {
     transform: translate3d(0%, 0, 0);
@@ -152,7 +136,6 @@
   animation-play-state: paused;
 }
 
-/* Cinematic gold shimmer for the partners portal button */
 @keyframes gold-shimmer {
   0% {
     transform: translate3d(150%, 0, 0) skewX(-20deg);
@@ -174,7 +157,6 @@
   }
 }
 
-/* Sanitized product descriptions */
 .prose-store strong,
 .prose-store b {
   color: var(--color-fg);

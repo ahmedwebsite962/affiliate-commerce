@@ -10,7 +10,6 @@ import { priceCartAction } from "@/lib/checkout/actions";
 import type { PricedCart } from "@/lib/checkout/price-cart";
 import { formatEGPAmount, formatNumber } from "@/lib/money";
 
-/** Re-prices the local cart on the server whenever it changes. */
 export function useServerPricedCart() {
   const { lines } = useCart();
   const [priced, setPriced] = useState<PricedCart | null>(null);

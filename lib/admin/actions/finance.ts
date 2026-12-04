@@ -20,7 +20,6 @@ function done() {
   refresh();
 }
 
-/** Owner: requested → under_review. */
 export async function reviewPayoutAction(id: unknown): Promise<AdminActionResult> {
   const actor = await requireOwner();
   const parsed = z.uuid().safeParse(id);
@@ -38,7 +37,6 @@ export async function reviewPayoutAction(id: unknown): Promise<AdminActionResult
   return { ok: true, message: "الطلب بقى قيد المراجعة." };
 }
 
-/** Owner: mark paid with a transfer reference and an optional receipt (FormData: id, transferRef, receipt). */
 export async function payPayoutAction(formData: FormData): Promise<AdminActionResult> {
   const actor = await requireOwner();
   const parsed = z
@@ -67,7 +65,6 @@ export async function payPayoutAction(formData: FormData): Promise<AdminActionRe
     const p = await tx.payoutRequest.findUnique({ where: { id }, select: { status: true, amount: true, affiliateId: true } });
     if (!p || !canMovePayout(p.status, "paid")) return false;
     const now = new Date();
-    // The payout_hold already took the money out of the wallet: paying adds no ledger entry.
     await tx.payoutRequest.update({
       where: { id },
       data: { status: "paid", transferRef, receiptPath, paidById: actor.id, paidAt: now, reviewedById: actor.id, reviewedAt: now },
@@ -80,7 +77,6 @@ export async function payPayoutAction(formData: FormData): Promise<AdminActionRe
   return { ok: true, message: "اتسجّل التحويل." };
 }
 
-/** Owner: reject → release the held amount back to the wallet (payout_released). */
 export async function rejectPayoutAction(input: unknown): Promise<AdminActionResult> {
   const actor = await requireOwner();
   const parsed = z.object({ id: z.uuid(), reason: reasonSchema }).safeParse(input);
@@ -100,7 +96,6 @@ export async function rejectPayoutAction(input: unknown): Promise<AdminActionRes
   return { ok: true, message: "اترفض الطلب والمبلغ رجع لرصيد المسوّق." };
 }
 
-/** Owner: approve a commission under review (fraud flag or before the return window ends). */
 export async function approveCommissionAction(id: unknown): Promise<AdminActionResult> {
   const actor = await requireOwner();
   const parsed = z.uuid().safeParse(id);
@@ -115,7 +110,6 @@ export async function approveCommissionAction(id: unknown): Promise<AdminActionR
   return { ok: true, message: "العمولة اتضافت لرصيد المسوّق." };
 }
 
-/** Owner: cancel a pending/holding commission, or reverse an approved one (with reason). */
 export async function cancelCommissionAction(input: unknown): Promise<AdminActionResult> {
   const actor = await requireOwner();
   const parsed = z.object({ id: z.uuid(), reason: reasonSchema }).safeParse(input);
@@ -130,7 +124,6 @@ export async function cancelCommissionAction(input: unknown): Promise<AdminActio
   return { ok: true, message: res.after === "reversed" ? "العمولة اتخصمت من رصيد المسوّق." : "العمولة اتلغت." };
 }
 
-/** Owner: manual ledger adjustment (+ bonus / − correction). Reason required (DB CHECK too). */
 export async function ledgerAdjustmentAction(input: unknown): Promise<AdminActionResult> {
   const actor = await requireOwner();
   const parsed = z

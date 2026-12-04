@@ -9,7 +9,6 @@ import type { AffiliateStatus } from "@/lib/generated/prisma/enums";
 
 export type AdminActionResult = { ok: true; message?: string } | { ok: false; message: string };
 
-/** Allowed status moves (pending → active | rejected; active ⇄ suspended; rejected → active). */
 const TRANSITIONS: Record<AffiliateStatus, readonly AffiliateStatus[]> = {
   pending: ["active", "rejected"],
   active: ["suspended"],

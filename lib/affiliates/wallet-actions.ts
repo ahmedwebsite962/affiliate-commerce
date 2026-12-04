@@ -16,7 +16,6 @@ const amountSchema = z
   .pipe(z.string().regex(/^\d+(\.\d{1,2})?$/, "مبلغ غير صحيح"))
   .transform((v) => egpToPiasters(Number(v)));
 
-/** Affiliate asks to withdraw part (or all) of the withdrawable balance. */
 export async function requestPayoutAction(input: unknown): Promise<WalletActionResult> {
   const { affiliate } = await requireActiveAffiliate();
   const parsed = z.object({ amount: amountSchema, payoutMethodId: z.uuid("اختار وسيلة الاستلام") }).safeParse(input);
@@ -75,7 +74,6 @@ export async function deletePayoutMethodAction(id: unknown): Promise<WalletActio
   const { affiliate } = await requireActiveAffiliate();
   const parsed = z.uuid().safeParse(id);
   if (!parsed.success) return { ok: false, message: "طلب غير صحيح." };
-  // Scoped to the session's affiliate: another affiliate's id deletes nothing.
   const { count } = await db().payoutMethod.deleteMany({ where: { id: parsed.data, affiliateId: affiliate.id } });
   if (!count) return { ok: false, message: "الوسيلة غير موجودة." };
   const first = await db().payoutMethod.findFirst({ where: { affiliateId: affiliate.id }, orderBy: { createdAt: "asc" } });

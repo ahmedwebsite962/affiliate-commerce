@@ -27,7 +27,6 @@ function origin(): string | null {
   return serverEnv().EASYORDERS_STOREFRONT_ORIGIN || null;
 }
 
-/** EasyOrders stores tags as free text, often one comma-separated string. */
 function splitTags(tags: readonly string[] | null | undefined): string[] {
   return [...new Set((tags ?? []).flatMap((t) => t.split(/[،,]/)).map((t) => t.trim()).filter(Boolean))].slice(0, 12);
 }
@@ -46,7 +45,6 @@ function toCard(a: EoArticle): ArticleCard {
 
 const LIST_FIELDS = "id,created_at,updated_at,title,slug,description,thumbnail,published";
 
-/** Latest published articles (home section, blog index). Empty on any upstream failure. */
 export async function getLatestArticles(limit = 5): Promise<ArticleCard[]> {
   "use cache";
   cacheTag(BLOG_CACHE_TAG);
@@ -101,7 +99,6 @@ export async function getArticle(slug: string): Promise<ArticleDetail | null> {
   }
 }
 
-/** All article slugs for the sitemap / prerender (paged, max 500). */
 export async function getArticleSlugs(): Promise<{ slug: string; updatedAt: string }[]> {
   "use cache";
   cacheTag(BLOG_CACHE_TAG);

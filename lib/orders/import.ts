@@ -20,7 +20,6 @@ export type ImportOrderOptions = {
   actorId: string | null;
   whatsappRequestId?: string;
   reason?: string;
-  /** Already fetched platform order (avoids a second API call). */
   prefetched?: PlatformOrder;
 };
 
@@ -29,10 +28,6 @@ function normalizePhone(raw: string): string {
   return d.replace(/^\+?20(?=1)/, "0");
 }
 
-/**
- * Attribute an order that already exists on the platform to an affiliate: fetch it by id,
- * map its lines to our products, snapshot rates/amounts and save it locally (audit-logged).
- */
 export async function importPlatformOrder(platform: CommercePlatform, opts: ImportOrderOptions): Promise<ImportOrderResult> {
   const existing = await db().order.findUnique({ where: { eoOrderId: opts.eoOrderId }, select: { id: true } });
   if (existing) return { ok: false, message: "الطلب ده متسجّل عندنا بالفعل." };

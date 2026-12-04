@@ -31,11 +31,9 @@ const whatsappOrderSchema = z.object({
   note: z.string().trim().max(300).transform((v) => (v === "" ? null : v)),
   qty: z.coerce.number().int().min(1, "الكمية غلط").max(20),
   variantId: z.string().transform((v) => (v === "" ? null : v)).pipe(z.uuid().nullable()),
-  /** EGP per unit, as agreed by the affiliate with the customer. */
   sellPrice: z.coerce.number().positive("اكتب سعر البيع").max(1_000_000),
 });
 
-/** Create the EasyOrders order for a WhatsApp request at the affiliate's selling price. */
 export async function createWhatsappOrderAction(input: unknown): Promise<OrderActionResult> {
   const actor = await requirePermission("whatsapp_manage");
   const parsed = whatsappOrderSchema.safeParse(input);
@@ -103,7 +101,6 @@ export async function createWhatsappOrderAction(input: unknown): Promise<OrderAc
   return { ok: true, orderId: result.orderId };
 }
 
-/** Attach an order the admin created manually in EasyOrders to a WhatsApp request. */
 export async function linkWhatsappOrderAction(input: unknown): Promise<OrderActionResult> {
   const actor = await requirePermission("whatsapp_manage");
   const parsed = z.object({ requestId: z.uuid(), eoOrderId: eoOrderIdSchema }).safeParse(input);
@@ -152,11 +149,6 @@ export async function cancelWhatsappRequestAction(input: unknown): Promise<Admin
   return { ok: true };
 }
 
-/**
- * "ربط طلب موجود": attribute an existing EasyOrders order. With an affiliate code → manual link
- * (markup allowed). Without one → use the referral code EasyOrders captured from ?ref= (link order,
- * store price only).
- */
 export async function linkExistingOrderAction(input: unknown): Promise<OrderActionResult> {
   const actor = await requirePermission("orders_link");
   const parsed = z

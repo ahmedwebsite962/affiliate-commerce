@@ -7,7 +7,6 @@ import type {
 } from "../platform";
 import type { EoCategory, EoProductDetail, EoProductSummary, EoVariant, EoVariation } from "./types";
 
-/** URL-safe lowercase slug; EasyOrders slugs are mixed-case ("Serving-set-knives"). */
 export function normalizeSlug(slug: string): string {
   return slug
     .trim()
@@ -30,7 +29,6 @@ function uniqueImages(thumb: string | null, images: readonly string[] | null | u
   return out;
 }
 
-/** A sale price only counts when it is a real discount below the regular price. */
 function effectiveSale(price: number, sale: number | null | undefined): number | null {
   if (sale === null || sale === undefined || sale <= 0) return null;
   const p = egpToPiasters(price);
@@ -105,7 +103,6 @@ export function mapVariant(v: EoVariant, variations: readonly EoVariation[], pro
   };
 }
 
-/** Drop keys we must never persist (cost price) and noisy marketing flags. */
 export function sanitizeRaw(raw: unknown): Record<string, unknown> {
   if (!raw || typeof raw !== "object") return {};
   const out: Record<string, unknown> = {};

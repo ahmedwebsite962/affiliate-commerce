@@ -23,11 +23,9 @@ export type CatalogItem = {
   inStock: boolean;
   hasVariants: boolean;
   isMine: boolean;
-  /** Present only when links are enabled globally AND for this affiliate. */
   link: string | null;
 };
 
-/** Products an affiliate may promote: visible, affiliate-enabled and with a rate. */
 export async function getAffiliateCatalog(
   affiliateId: string,
   opts: { query?: string; mineOnly?: boolean } = {},

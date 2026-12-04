@@ -7,13 +7,6 @@ import { serverEnv } from "@/lib/env";
 import { commercePlatform } from "@/lib/integrations/easyorders";
 import { processWebhookEvent } from "@/lib/orders/webhooks";
 
-/*
- * EasyOrders webhook (dashboard → Public API → Webhooks). Docs: requests carry the generated
- * secret in a `secret` header; two payload shapes:
- *   order created  → { id, status, ...order }
- *   status update  → { event_type: "order-status-update", order_id, old_status, new_status }
- * We store a minimal record (no customer data), dedupe exact replays, then re-fetch the order.
- */
 const MAX_BODY = 256 * 1024;
 
 const bodySchema = z
@@ -62,7 +55,6 @@ export async function POST(request: Request): Promise<NextResponse> {
         dedupeKey: createHash("sha256").update(raw).digest("hex"),
         eventType,
         eoOrderId,
-        // Minimal, PII-free copy of the event (the order itself is re-fetched).
         payload: { event_type: eventType, order_id: eoOrderId, status: b.new_status ?? b.status ?? null, old_status: b.old_status ?? null },
       },
       select: { id: true },
@@ -75,7 +67,6 @@ export async function POST(request: Request): Promise<NextResponse> {
     throw e;
   }
 
-  // Failures are stored on the event and retried by the reconcile cron, so always answer 200 here.
   const result = await processWebhookEvent(commercePlatform(), eventId);
   return NextResponse.json({ ok: true, result });
 }

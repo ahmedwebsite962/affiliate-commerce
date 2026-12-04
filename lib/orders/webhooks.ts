@@ -5,7 +5,6 @@ import { syncPlatformOrder } from "./sync";
 
 export const MAX_WEBHOOK_ATTEMPTS = 5;
 
-/** Process (or retry) one stored webhook event. Never throws. */
 export async function processWebhookEvent(platform: CommercePlatform, eventId: string): Promise<string> {
   const ev = await db().webhookEvent.findUnique({ where: { id: eventId }, select: { eoOrderId: true, attempts: true } });
   if (!ev) return "missing";

@@ -1,9 +1,3 @@
-/**
- * Platform-neutral commerce interface. The rest of the app depends on THIS, never on
- * EasyOrders types, so the backend platform can be replaced by another implementation.
- * All money is integer piasters.
- */
-
 export type PlatformCategory = {
   externalId: string;
   name: string;
@@ -31,7 +25,6 @@ export type PlatformProductSummary = {
 
 export type PlatformVariant = {
   externalId: string;
-  /** Human label, e.g. "أحمر / XL". */
   label: string;
   props: { name: string; value: string }[];
   price: number;
@@ -44,7 +37,6 @@ export type PlatformProductDetail = PlatformProductSummary & {
   metaDescription: string | null;
   categoryExternalIds: string[];
   variants: PlatformVariant[];
-  /** Sanitized raw payload for debugging (no cost price). */
   raw: Record<string, unknown>;
 };
 
@@ -57,17 +49,14 @@ export type PlatformOrderInput = {
     address: string;
   };
   paymentMethod: "cod";
-  /** Piasters, charged to the customer. */
   shippingCost: number;
   items: {
     productExternalId: string;
     variantExternalId: string | null;
     quantity: number;
-    /** Unit price in piasters the customer pays (store price, or affiliate price for WhatsApp orders). */
     unitPrice: number;
   }[];
   note: string | null;
-  /** Our own reference (checkout intent id) stored on the platform order. */
   reference: string;
 };
 
@@ -82,7 +71,6 @@ export type PlatformOrderCreated = {
 
 export type PlatformOrder = {
   externalId: string;
-  /** Short number shown in the platform dashboard. */
   number: string | null;
   status: string;
   createdAt: Date | null;
@@ -94,12 +82,10 @@ export type PlatformOrder = {
     fullName: string;
     phone: string;
     phoneAlt: string | null;
-    /** As spelled by the platform (may differ from our governorate list). */
     governorate: string;
     address: string;
   };
   items: { productExternalId: string; variantExternalId: string | null; quantity: number; unitPrice: number }[];
-  /** Referral code captured by the platform storefront (?ref=CODE), if any. */
   referralCode: string | null;
   paymentMethod: string | null;
 };
@@ -109,7 +95,6 @@ export interface CommercePlatform {
   listCategories(): Promise<PlatformCategory[]>;
   listProducts(): Promise<PlatformProductSummary[]>;
   getProduct(externalId: string): Promise<PlatformProductDetail>;
-  /** NOT retried on timeouts/5xx: a retry could create a duplicate order. */
   createOrder(input: PlatformOrderInput): Promise<PlatformOrderCreated>;
   getOrder(externalId: string): Promise<PlatformOrder>;
 }

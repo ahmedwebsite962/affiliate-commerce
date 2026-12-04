@@ -7,7 +7,6 @@ import { db } from "@/lib/db/prisma";
 const schema = z
   .object({
     productIds: z.array(z.uuid()).min(1).max(500),
-    /** Percent (e.g. 12.5). null clears the rate (product leaves the affiliate catalog). */
     ratePercent: z.number().min(0).max(90).multipleOf(0.01).nullable().optional(),
     affiliateEnabled: z.boolean().optional(),
   })
@@ -18,11 +17,6 @@ export type UpdateProductsResult =
   | { ok: true; message: string; products: ProductAffiliateState[] }
   | { ok: false; message: string };
 
-/**
- * Owner-only: set commission rate and/or the affiliate switch for one or many products.
- * Every rate change is written to commission_rate_history and audit_logs. Existing orders keep
- * their snapshot — only new orders use the new rate.
- */
 export async function updateProductsAffiliateAction(input: unknown): Promise<UpdateProductsResult> {
   const actor = await requireOwner();
   const parsed = schema.safeParse(input);
@@ -45,7 +39,6 @@ export async function updateProductsAffiliateAction(input: unknown): Promise<Upd
       if (newRateBp !== undefined && newRateBp !== p.commissionRateBp) data.commissionRateBp = newRateBp;
       const rateAfter = data.commissionRateBp !== undefined ? data.commissionRateBp : p.commissionRateBp;
       if (affiliateEnabled !== undefined && affiliateEnabled !== p.affiliateEnabled) {
-        // Enabling needs a rate; skip products that still have none.
         if (affiliateEnabled && rateAfter === null) skipped += 1;
         else data.affiliateEnabled = affiliateEnabled;
       }
@@ -53,7 +46,6 @@ export async function updateProductsAffiliateAction(input: unknown): Promise<Upd
       if (Object.keys(data).length > 0) changes.push({ p, data });
     }
 
-    // Batched writes: one UPDATE per distinct change (usually one), one INSERT each for history and audit.
     const groups = new Map<string, { data: Data; ids: string[] }>();
     for (const { p, data } of changes) {
       const k = JSON.stringify(data);

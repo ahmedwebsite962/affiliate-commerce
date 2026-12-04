@@ -18,7 +18,6 @@ const LINKS: { href: string; label: string; allowed: (u: NavUser) => boolean }[]
   { href: "/admin/settings", label: "الإعدادات", allowed: (u) => u.role === "owner" },
 ];
 
-/** Admin section nav: only the sections this user may open. */
 export function AdminNav({ user }: { user: NavUser }) {
   return (
     <nav aria-label="قائمة الإدارة" className="border-b border-white/[0.06] bg-ink-soft/60">

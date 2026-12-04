@@ -3,7 +3,6 @@ import { db } from "@/lib/db/prisma";
 import { visibleProductWhere } from "@/lib/catalog/queries";
 import type { CartLineInput } from "./schema";
 
-/** A cart line priced from the DB (client prices are never trusted). */
 export type PricedLine = {
   productId: string;
   variantId: string | null;
@@ -15,11 +14,9 @@ export type PricedLine = {
   sku: string | null;
   image: string | null;
   qty: number;
-  /** Store unit price after discount (piasters). */
   unitPrice: number;
   compareAtPrice: number | null;
   lineTotal: number;
-  /** Product commission rate (bp) or null if not set / not enabled for affiliates. */
   commissionRateBp: number | null;
 };
 
@@ -31,7 +28,6 @@ export type CartIssue =
 export type PricedCart = { lines: PricedLine[]; issues: CartIssue[]; subtotal: number };
 
 export async function priceCart(input: readonly CartLineInput[]): Promise<PricedCart> {
-  // Merge duplicate lines (same product + variant).
   const merged = new Map<string, CartLineInput>();
   for (const l of input) {
     const key = `${l.productId}:${l.variantId ?? ""}`;

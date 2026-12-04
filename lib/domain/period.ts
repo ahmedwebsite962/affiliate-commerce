@@ -1,5 +1,3 @@
-/** Reporting periods in Egypt time (Africa/Cairo, DST-aware). Pure. */
-
 export const PERIODS = ["today", "week", "month", "all", "custom"] as const;
 export type Period = (typeof PERIODS)[number];
 
@@ -14,7 +12,6 @@ export const PERIOD_LABEL: Record<Period, string> = {
 const TZ = "Africa/Cairo";
 const DAY = 86_400_000;
 
-/** Minutes east of UTC for Cairo at instant `d` (120 or 180). */
 export function cairoOffsetMinutes(d: Date): number {
   const name =
     new Intl.DateTimeFormat("en-US", { timeZone: TZ, timeZoneName: "longOffset" })
@@ -32,7 +29,6 @@ function cairoYmd(d: Date): { y: number; m: number; day: number } {
   return { y: get("year"), m: get("month"), day: get("day") };
 }
 
-/** UTC instant of 00:00 Cairo time on the given Cairo calendar date. */
 export function cairoMidnight(y: number, m: number, day: number): Date {
   const guess = new Date(Date.UTC(y, m - 1, day));
   return new Date(guess.getTime() - cairoOffsetMinutes(guess) * 60_000);
@@ -48,7 +44,6 @@ function parseYmd(s: string | undefined): { y: number; m: number; day: number } 
 
 export type DateRange = { gte?: Date; lt?: Date };
 
-/** Half-open [gte, lt) range for a period. Invalid custom input falls back to "all". */
 export function periodRange(period: Period, now: Date, custom?: { from?: string; to?: string }): DateRange {
   const t = cairoYmd(now);
   const todayStart = cairoMidnight(t.y, t.m, t.day);

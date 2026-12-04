@@ -5,7 +5,6 @@ import { JsonLd } from "./JsonLd";
 
 export type Crumb = { name: string; href: string };
 
-/** Visible breadcrumbs + BreadcrumbList JSON-LD. Last crumb is the current page. */
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
     <>

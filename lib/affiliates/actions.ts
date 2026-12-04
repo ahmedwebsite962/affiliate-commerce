@@ -19,7 +19,6 @@ async function promotableProduct(productId: string) {
   });
 }
 
-/** Add / remove a product from "منتجاتي". */
 export async function toggleMyProductAction(productId: unknown): Promise<{ ok: boolean; isMine?: boolean; message?: string }> {
   const { affiliate } = await requireActiveAffiliate();
   const id = idSchema.safeParse(productId);
@@ -41,7 +40,6 @@ const MAX_WA_REQUESTS_PER_HOUR = 30;
 
 export type WhatsappRequestResult = { ok: true; ref: string; url: string } | { ok: false; message: string };
 
-/** Create a WA-<n> request and return the prefilled wa.me link to the owner. */
 export async function createWhatsappRequestAction(input: unknown): Promise<WhatsappRequestResult> {
   const { affiliate } = await requireActiveAffiliate();
   const parsed = z.object({ productId: z.uuid(), variantId: z.uuid().nullable().optional() }).safeParse(input);

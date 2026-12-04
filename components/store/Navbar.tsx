@@ -45,7 +45,6 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
 
   const { count: cartCount } = useCart();
 
-  // متابعة السكرول لتحويل الهيدر لجزيرة زجاجية عائمة بدون Re-render زائد
   useEffect(() => {
     const handleScroll = () => {
       const scrolled = window.scrollY > 56;
@@ -56,7 +55,6 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // اختصار لوحة المفاتيح Ctrl+K للبحث و Esc للإغلاق
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -82,7 +80,6 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
 
   return (
     <>
-      {/* 1. الشريط العلوي */}
       <div
         dir="rtl"
         className="w-full border-b border-gold/15 bg-ink-deep"
@@ -112,7 +109,6 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
         </div>
       </div>
 
-      {/* 2. جسم الهيدر الرئيسي الثابت مع السكرول */}
       <header dir="rtl" className="sticky top-0 z-50 h-20 w-full">
         <div
           className={`mx-auto h-full transform-gpu transition-[transform,max-width,padding] duration-300 ease-out ${
@@ -128,14 +124,12 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                 : "rounded-none border-b border-gold/20 bg-ink/96 backdrop-blur-sm"
             }`}
           >
-            {/* خط إضاءة ذهبي علوي */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-12 top-0 h-[1px] bg-gradient-to-r from-transparent via-gold/70 to-transparent"
             />
 
             <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-              {/* اليمين: اللوجو */}
               <Link
                 href="/"
                 title="Magic Partners — الصفحة الرئيسية"
@@ -159,7 +153,6 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                 </div>
               </Link>
 
-              {/* الوسط: روابط التنقل + قائمة الأقسام الأربعة */}
               <nav
                 aria-label="التنقل الرئيسي"
                 className="hidden items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.025] p-1.5 lg:flex"
@@ -186,7 +179,6 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                   );
                 })}
 
-                {/* زر قائمة الأقسام (Mega Menu) */}
                 <div
                   className="relative"
                   onMouseEnter={() => setIsMegaOpen(true)}
@@ -209,7 +201,6 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                     />
                   </button>
 
-                  {/* القائمة العملاقة للتصنيفات الأربعة */}
                   <div
                     className={`absolute top-full right-1/2 z-50 mt-3 w-[640px] translate-x-1/2 origin-top transition-[opacity,transform] duration-200 ${
                       isMegaOpen
@@ -277,7 +268,6 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                 </div>
               </nav>
 
-              {/* اليسار: البحث + السلة + الحساب + زر بوابة المسوّقين */}
               <div className="flex items-center gap-2 sm:gap-2.5">
                 <button
                   type="button"
@@ -317,7 +307,6 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                   <User className="h-4 w-4" />
                 </Link>
 
-                {/* زر بوابة المسوّقين */}
                 <Link
                   href={partnersUrl("/")}
                   title="برنامج المسوّقين بالعمولة"
@@ -347,7 +336,6 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
         </div>
       </header>
 
-      {/* 3. نافذة البحث السينمائية العائمة */}
       {isSearchOpen && (
         <div
           dir="rtl"
@@ -413,7 +401,6 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
         </div>
       )}
 
-      {/* 4. القائمة الجانبية للموبايل */}
       <div
         dir="rtl"
         className={`fixed inset-0 z-[65] transition-opacity duration-300 lg:hidden ${

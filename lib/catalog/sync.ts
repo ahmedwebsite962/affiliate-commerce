@@ -4,18 +4,6 @@ import type { Prisma } from "@/lib/generated/prisma/client";
 import type { CommercePlatform, PlatformProductDetail } from "@/lib/integrations/platform";
 import { PlatformError } from "@/lib/integrations/platform";
 
-/**
- * Catalog sync: platform → our `categories` / `products` / `product_variants` cache.
- *
- * Guarantees
- * - Upserts by external id; never deletes (missing rows → isActive=false; storefront-hidden → eoHidden=true).
- * - NEVER touches our own fields: products.commission_rate_bp, products.affiliate_enabled,
- *   categories.show_in_store.
- * - One sync at a time (atomic insert into sync_runs; stale runs older than 15 min are ignored).
- * - Details (categories, variants, sku) are fetched per product only when the product changed,
- *   within a time budget, so cron runs stay short and the next run continues.
- */
-
 export const CATALOG_CACHE_TAG = "catalog";
 
 export type SyncTrigger = "cron" | "admin" | "cli";
@@ -43,7 +31,6 @@ export type SyncOptions = {
   platform: CommercePlatform;
   trigger: SyncTrigger;
   actorId?: string;
-  /** Time budget for the per-product detail phase. Default 45s. */
   detailBudgetMs?: number;
   now?: () => number;
 };
@@ -63,7 +50,6 @@ async function claimRun(db: PrismaClient, trigger: SyncTrigger, actorId?: string
   return rows[0]?.id ?? null;
 }
 
-/** Keep the platform slug unless another row already owns it; then suffix with the id. */
 function pickSlug(slug: string, externalId: string, ownerOfSlug: Map<string, string>): string {
   const owner = ownerOfSlug.get(slug);
   if (!owner || owner === externalId) return slug;
@@ -131,7 +117,6 @@ async function syncProductSummaries(db: PrismaClient, platform: CommercePlatform
   for (const p of products) {
     const slug = pickSlug(p.slug, p.externalId, slugOwner);
     slugOwner.set(slug, p.externalId);
-    // Synced fields only → commissionRateBp / affiliateEnabled are never written here.
     const synced = {
       slug,
       name: p.name,
@@ -245,7 +230,6 @@ export async function syncCatalog(opts: SyncOptions): Promise<SyncResult> {
     const cats = await syncCategories(db, platform, syncedAt);
     const prods = await syncProductSummaries(db, platform, syncedAt);
 
-    // Products whose details are missing or older than their platform update.
     const stale = await db.$queryRaw<{ eo_product_id: string }[]>`
       SELECT "eo_product_id" FROM "products"
       WHERE "is_active" = true
@@ -262,7 +246,7 @@ export async function syncCatalog(opts: SyncOptions): Promise<SyncResult> {
         fetched++;
       } catch (e) {
         failed++;
-        if (e instanceof PlatformError && e.status === 429) break; // out of quota: resume next run
+        if (e instanceof PlatformError && e.status === 429) break;
         if (e instanceof PlatformError && e.status === 404) {
           await db.product.update({ where: { eoProductId: eo_product_id }, data: { isActive: false } });
         }

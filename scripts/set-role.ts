@@ -1,8 +1,3 @@
-/**
- * Promote/demote a user that already registered through Supabase Auth.
- *   npm run user:set-role -- owner@mail.com owner
- * Creates the `users` row if the auth user exists but has no row yet.
- */
 import { config as loadEnv } from "dotenv";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { createClient } from "@supabase/supabase-js";

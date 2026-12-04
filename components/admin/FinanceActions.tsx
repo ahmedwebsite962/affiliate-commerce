@@ -20,7 +20,6 @@ function Msg({ res }: { res: AdminActionResult | null }) {
   return <p role="status" className={cn("text-xs", res.ok ? "text-success" : "text-danger")}>{res.ok ? (res.message ?? "تم.") : res.message}</p>;
 }
 
-/** Review / pay (ref + optional receipt) / reject (reason) for one open payout request. */
 export function PayoutActions({ id, status }: { id: string; status: "requested" | "under_review" }) {
   const [pending, start] = useTransition();
   const [res, setRes] = useState<AdminActionResult | null>(null);
@@ -72,7 +71,6 @@ export function PayoutActions({ id, status }: { id: string; status: "requested" 
   );
 }
 
-/** Approve a holding commission, or cancel/reverse one with a reason. */
 export function CommissionActions({ id, status }: { id: string; status: "pending" | "holding" | "approved" }) {
   const [pending, start] = useTransition();
   const [res, setRes] = useState<AdminActionResult | null>(null);
@@ -107,7 +105,6 @@ export function CommissionActions({ id, status }: { id: string; status: "pending
   );
 }
 
-/** Owner bonus (+) / correction (−) on an affiliate's wallet. */
 export function AdjustmentForm({ affiliates }: { affiliates: { id: string; label: string }[] }) {
   const [pending, start] = useTransition();
   const [res, setRes] = useState<AdminActionResult | null>(null);

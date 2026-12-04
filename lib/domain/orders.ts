@@ -1,6 +1,5 @@
 import type { OrderStage } from "@/lib/generated/prisma/enums";
 
-/** Customer/affiliate-facing Arabic labels per stage (owner-approved wording). */
 export const STAGE_LABEL: Record<OrderStage, string> = {
   new: "قيد المراجعة",
   confirmed: "تم التأكيد",
@@ -12,7 +11,6 @@ export const STAGE_LABEL: Record<OrderStage, string> = {
   returned: "مرتجع",
 };
 
-/** Ordered steps for the customer tracking timeline. */
 export const TRACKING_STEPS: readonly { stage: OrderStage; label: string }[] = [
   { stage: "new", label: "قيد المراجعة" },
   { stage: "confirmed", label: "تم التأكيد" },
@@ -37,7 +35,6 @@ export function trackingStepIndex(stage: OrderStage): number {
 
 export const FINAL_STAGES: readonly OrderStage[] = ["delivered", "cancelled", "refused", "returned"];
 
-/** Map a platform status to our stage via the admin-editable mapping; unknown → "new". */
 export function stageForStatus(
   eoStatus: string,
   mappings: ReadonlyMap<string, OrderStage>,
@@ -46,7 +43,6 @@ export function stageForStatus(
   return stage ? { stage, known: true } : { stage: "new", known: false };
 }
 
-/** "01012345678" → "•••••••678" (affiliates and public pages never see full phones). */
 export function maskPhone(phone: string): string {
   const digits = phone.replace(/\D/g, "");
   return `${"•".repeat(Math.max(digits.length - 3, 0))}${digits.slice(-3)}`;

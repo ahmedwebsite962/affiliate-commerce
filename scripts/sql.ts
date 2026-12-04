@@ -1,4 +1,3 @@
-/** Dev helper: run one SQL statement against DATABASE_URL.  npx tsx scripts/sql.ts "select 1" */
 import { config as loadEnv } from "dotenv";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../lib/generated/prisma/client";

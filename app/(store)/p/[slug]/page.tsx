@@ -12,7 +12,6 @@ import { BRAND_NAME, STORE_URL } from "@/lib/site";
 
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   const slugs = await getPrerenderProductSlugs();
-  // Cache Components requires at least one param; unknown slugs render on demand.
   return (slugs.length ? slugs : ["_"]).map((slug) => ({ slug }));
 }
 

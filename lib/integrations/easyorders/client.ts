@@ -2,22 +2,11 @@ import "server-only";
 import type { ZodType } from "zod";
 import { PlatformError } from "../platform";
 
-/**
- * Typed fetch wrapper for the EasyOrders public API.
- * - `Api-Key` header (key never logged or exposed)
- * - per-request timeout
- * - respects the documented 40 req/min limit using X-Ratelimit-* headers
- * - retries GETs on 429 / 5xx / network errors with exponential backoff + jitter
- * - non-idempotent requests (POST) are retried ONLY on 429 (request rejected, not processed),
- *   never on timeouts or 5xx, to avoid duplicate orders.
- */
-
 export type EasyOrdersConfig = {
   apiKey: string;
   baseUrl: string;
   timeoutMs?: number;
   maxRetries?: number;
-  /** Max time to wait for a rate-limit window before failing (ms). */
   maxRateLimitWaitMs?: number;
   fetchImpl?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
@@ -35,7 +24,6 @@ export type RequestOptions<T> = {
 
 const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-/** Shared across client instances in one server process. */
 const rateState = { remaining: Number.POSITIVE_INFINITY, resetAtMs: 0 };
 
 export class EasyOrdersHttpClient {
@@ -154,7 +142,6 @@ export class EasyOrdersHttpClient {
     const reset = Number(res.headers.get("x-ratelimit-reset"));
     if (Number.isFinite(remaining) && res.headers.has("x-ratelimit-remaining")) rateState.remaining = remaining;
     if (Number.isFinite(reset) && reset > 0) {
-      // Header is a unix timestamp in seconds.
       rateState.resetAtMs = reset < 1e12 ? reset * 1000 : reset;
     }
   }

@@ -24,11 +24,6 @@ export type ClickInput = {
   referer: string | null;
 };
 
-/**
- * Record an affiliate click. Returns the click id to store in the ref cookie, or null when the link
- * must not attribute (unknown code, inactive affiliate, links switched off, IP flooding).
- * Repeat clicks (same IP + affiliate + product within 30 min) reuse the existing click.
- */
 export async function recordClick(input: ClickInput): Promise<{ clickId: string; cookieDays: number } | null> {
   const [settings, affiliate] = await Promise.all([
     getSettings(),
@@ -70,10 +65,6 @@ export async function recordClick(input: ClickInput): Promise<{ clickId: string;
   return { clickId: click.id, cookieDays: settings.refCookieDays };
 }
 
-/**
- * Resolve the ref cookie at checkout (last click wins: the cookie always holds the latest click).
- * Re-checks every rule at order time: click age, affiliate status and both link switches.
- */
 export async function resolveAttribution(
   clickId: string | null | undefined,
 ): Promise<(NonNullable<Attribution> & { affiliatePhone: string }) | null> {

@@ -1,15 +1,6 @@
 import "server-only";
 import { z } from "zod";
 
-/*
- * EasyOrders blog ("إدارة المدونات") — read through the PUBLIC storefront API, the same one the
- * EasyOrders storefront uses (no API key; the store is identified by the `Origin` header).
- * Not part of the documented external-apps API (verified 2026-12-04), so every call degrades
- * gracefully: on any failure the store shows no articles instead of erroring.
- *   GET https://api.easy-orders.net/api/v1/articles?page&limit&sort=created_at,DESC
- *       &join=categories&filter=published||eq||true[&filter=slug||eq||<slug>]
- */
-
 const STOREFRONT_API = "https://api.easy-orders.net/api/v1";
 
 const eoArticleSchema = z.object({

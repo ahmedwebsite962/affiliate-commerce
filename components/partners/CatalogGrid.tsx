@@ -41,7 +41,6 @@ function CatalogCard({ item, onRemoved }: { item: CatalogItem; onRemoved?: (id: 
     });
 
   const whatsapp = () => {
-    // Open the tab synchronously (popup blockers), then point it at wa.me once the request exists.
     const tab = window.open("about:blank", "_blank");
     startWa(async () => {
       const res = await createWhatsappRequestAction({ productId: item.id });

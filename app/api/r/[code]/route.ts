@@ -12,11 +12,6 @@ import {
 } from "@/lib/domain/attribution";
 import { STORE_HOST } from "@/lib/site";
 
-/**
- * Affiliate link entry: a.com/r/<CODE>?to=<slug|path> and a.com/<any>?ref=<CODE> (both rewritten
- * here by proxy.ts). Logs the click, sets the 30-day httpOnly ref cookie (last click wins) and
- * redirects to the clean URL. Invalid/disabled links still redirect, just without attribution.
- */
 export async function GET(request: NextRequest, ctx: RouteContext<"/api/r/[code]">): Promise<NextResponse> {
   const { code: rawCode } = await ctx.params;
   const target = safeRedirectPath(request.headers.get(REF_TO_HEADER) ?? request.nextUrl.searchParams.get("to"));

@@ -12,7 +12,6 @@ export async function generateMetadata({ searchParams }: PageProps<"/search">): 
     title: q ? `نتائج البحث عن «${q.slice(0, 40)}»` : "البحث في المنتجات",
     description: "ابحث في منتجات العناية بالبشرة والسيرومات والزيوت.",
     alternates: { canonical: "/search" },
-    // Result pages are thin/duplicate content.
     robots: { index: false, follow: true },
   };
 }

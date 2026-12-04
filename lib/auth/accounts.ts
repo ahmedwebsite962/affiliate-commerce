@@ -18,11 +18,6 @@ export class EmailTakenError extends Error {
   }
 }
 
-/**
- * Creates our `users` row + a PENDING affiliate for an existing Supabase auth user, atomically.
- * Retries on the (rare) affiliate-code collision. Throws EmailTakenError when the e-mail is
- * already used by a different user row.
- */
 export async function createAffiliateAccount(input: NewAffiliateAccount): Promise<void> {
   for (let attempt = 0; attempt < 5; attempt++) {
     try {

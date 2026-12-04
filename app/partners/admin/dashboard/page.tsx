@@ -5,7 +5,6 @@ import { requireStaff } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "نظرة عامة" };
 
-// Phase 5 builds the real overview (sales split, commissions due, top affiliates, tasks).
 async function AdminDashboardContent({ searchParams }: { searchParams: PageProps<"/partners/admin/dashboard">["searchParams"] }) {
   const user = await requireStaff();
   const denied = (await searchParams).denied === "1";

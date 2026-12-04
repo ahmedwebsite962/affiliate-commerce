@@ -3,10 +3,6 @@ import { db } from "@/lib/db/prisma";
 
 export type DeliveryRate = { delivered: number; finished: number; rateBp: number | null; watch: boolean };
 
-/**
- * Delivered ÷ finished (delivered + cancelled + refused + returned) attributed orders.
- * `watch` = "تحت المراقبة" once there are enough finished orders and the rate is under the threshold.
- */
 export async function affiliateDeliveryRate(affiliateId: string): Promise<DeliveryRate> {
   const [rows, settings] = await Promise.all([
     db().order.groupBy({

@@ -1,6 +1,3 @@
-# Hourly order/commission reconcile. Vercel Hobby only allows daily crons, so the frequent run
-# lives here. Needs repo secret CRON_SECRET (same value as on Vercel) and repo variable SITE_URL
-# (e.g. https://a.com). Skips quietly until both are set.
 name: Reconcile orders
 
 on:

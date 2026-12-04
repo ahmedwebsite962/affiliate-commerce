@@ -20,7 +20,6 @@ async function Profile({ searchParams }: { searchParams: PageProps<"/partners/da
   const period = parsePeriod(sp.period);
   const from = typeof sp.from === "string" ? sp.from : undefined;
   const to = typeof sp.to === "string" ? sp.to : undefined;
-  // Always the SESSION affiliate — never an id from the URL.
   const [data, wallet] = await Promise.all([
     getAffiliateProfile(affiliate.id, periodRange(period, new Date(), { from, to })),
     walletSummary(affiliate.id),

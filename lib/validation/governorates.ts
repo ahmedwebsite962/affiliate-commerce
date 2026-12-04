@@ -1,4 +1,3 @@
-/** Egypt's 27 governorates (Arabic). Used by registration, checkout and admin forms. */
 export const EGYPT_GOVERNORATES = [
   "القاهرة",
   "الجيزة",

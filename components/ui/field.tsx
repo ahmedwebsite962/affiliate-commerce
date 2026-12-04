@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-/** Label + control + error message, wired for accessibility. */
 export function Field({
   id,
   label,

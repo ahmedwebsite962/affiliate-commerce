@@ -3,7 +3,6 @@ import { getArticleSlugs } from "@/lib/blog/queries";
 import { getSitemapData } from "@/lib/catalog/queries";
 import { STORE_URL } from "@/lib/site";
 
-/** Store sitemap (a.com). Partners pages are private and excluded. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [{ products, categories }, articles] = await Promise.all([getSitemapData(), getArticleSlugs()]);
   return [

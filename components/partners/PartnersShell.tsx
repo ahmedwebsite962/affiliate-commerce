@@ -3,7 +3,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BRAND_NAME, storeUrl } from "@/lib/site";
 
-/** Minimal chrome for the partners domain (full nav arrives with the dashboard in Phase 4). */
 export function PartnersShell({ children }: { children: ReactNode }) {
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-ink">

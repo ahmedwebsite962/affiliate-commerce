@@ -2,11 +2,6 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabasePublicConfig } from "./config";
 
-/**
- * Refreshes the Supabase auth cookies on every partners request, then lets
- * `buildResponse` produce the final response (rewrite/next) carrying them.
- * Authorization is NOT decided here — pages/actions check roles themselves.
- */
 export async function refreshSupabaseSession(
   request: NextRequest,
   buildResponse: (request: NextRequest) => NextResponse,
@@ -30,7 +25,6 @@ export async function refreshSupabaseSession(
     },
   });
 
-  // Touch the session so expired access tokens get refreshed.
   await supabase.auth.getUser();
   return response;
 }

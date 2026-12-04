@@ -1,6 +1,5 @@
 import type { OrderStage } from "@/lib/generated/prisma/enums";
 
-/** Affiliate-facing order buckets (owner-approved wording). */
 export type OrderBucket = "pending" | "in_delivery" | "delivered" | "cancelled_returned";
 
 export const BUCKET_LABEL: Record<OrderBucket, string> = {
@@ -36,11 +35,8 @@ export type AffiliateStats = {
   orders: number;
   pieces: number;
   buckets: Record<OrderBucket, number>;
-  /** delivered ÷ (delivered + refused + returned); null when nothing finished yet. */
   deliveryRateBp: number | null;
-  /** Commission + markup on orders not delivered yet (and not cancelled). */
   pendingEarnings: number;
-  /** Commission + markup on delivered orders. */
   deliveredEarnings: number;
   byProduct: Map<string, ProductStats>;
 };

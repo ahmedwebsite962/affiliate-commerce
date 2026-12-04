@@ -19,7 +19,6 @@ import { formatEGP, formatNumber, formatRateBp } from "@/lib/money";
 
 export const metadata: Metadata = { title: "ملف المسوّق" };
 
-/** Placeholder so the shell prerenders; real ids render on demand. */
 export function generateStaticParams(): { id: string }[] {
   return [{ id: "_" }];
 }

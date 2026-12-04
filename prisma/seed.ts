@@ -1,14 +1,3 @@
-/**
- * Seed script.
- *  - Always: the settings row + EasyOrders status mappings (needed in every environment).
- *  - Demo data (Arabic, realistic) only when SEED_DEMO=1 — never run that against production.
- *
- *   npx prisma db seed                 → base config only
- *   SEED_DEMO=1 npx prisma db seed     → base config + demo data
- *
- * Demo users get fixed fake UUIDs (they have no Supabase login). To log in yourself,
- * register on the partners site, then run: npm run user:set-role -- you@mail.com owner
- */
 import { config as loadEnv } from "dotenv";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../lib/generated/prisma/client";
@@ -22,10 +11,6 @@ const connectionString = process.env.DIRECT_URL || process.env.DATABASE_URL;
 if (!connectionString) throw new Error("DATABASE_URL / DIRECT_URL is not set");
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 
-/**
- * EasyOrders statuses as documented (Update Order Status page). The admin can edit
- * these mappings; confirm the real list with the store owner before going live.
- */
 const STATUS_MAPPINGS: { eoStatus: string; stage: OrderStage; label: string }[] = [
   { eoStatus: "pending", stage: "new", label: "جديد" },
   { eoStatus: "pending_payment", stage: "new", label: "في انتظار الدفع" },
@@ -46,7 +31,6 @@ const STATUS_MAPPINGS: { eoStatus: string; stage: OrderStage; label: string }[] 
 async function seedBase(): Promise<void> {
   await prisma.settings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
   for (const m of STATUS_MAPPINGS) {
-    // Never overwrite an admin's edits.
     await prisma.statusMapping.upsert({ where: { eoStatus: m.eoStatus }, update: {}, create: m });
   }
   const rates = Object.entries(DEFAULT_SHIPPING_EGP);
@@ -55,8 +39,6 @@ async function seedBase(): Promise<void> {
   }
   console.log(`✓ settings + ${STATUS_MAPPINGS.length} status mappings + ${rates.length} shipping rates`);
 }
-
-// ─────────────────────────────── demo data
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${n.toString().padStart(12, "0")}`;
 const EGP = (n: number) => Math.round(n * 100);
@@ -79,16 +61,16 @@ const PRODUCTS = [
   { id: uuid(203), eo: "demo-eo-3", slug: "shea-body-butter", name: "زبدة الشيا للجسم 250 جم", price: 320, sale: 280, rate: 1200 },
   { id: uuid(204), eo: "demo-eo-4", slug: "argan-hair-oil", name: "زيت الأرجان الأصلي للشعر", price: 380, sale: null, rate: 800 },
   { id: uuid(205), eo: "demo-eo-5", slug: "gift-care-set", name: "مجموعة هدايا العناية الفاخرة", price: 1250, sale: 1100, rate: 1500 },
-  { id: uuid(206), eo: "demo-eo-6", slug: "coffee-scrub", name: "سكراب القهوة للجسم", price: 220, sale: null, rate: null }, // no rate → hidden from catalog
+  { id: uuid(206), eo: "demo-eo-6", slug: "coffee-scrub", name: "سكراب القهوة للجسم", price: 220, sale: null, rate: null },
 ];
 
 type DemoOrder = {
   n: number;
-  aff: number | null; // index in AFFILIATES, null = direct
+  aff: number | null;
   source: "direct" | "link" | "whatsapp";
   product: number;
   qty: number;
-  sellAt?: number; // EGP, WhatsApp markup price
+  sellAt?: number;
   eoStatus: string;
   stage: OrderStage;
   daysAgo: number;
@@ -224,7 +206,6 @@ async function seedDemo(): Promise<void> {
 
       if (!aff) return;
 
-      // Commission state follows the lifecycle table.
       const eligibleAt = delivered
         ? new Date(delivered.getTime() + settings.returnWindowDays * 86_400_000)
         : null;

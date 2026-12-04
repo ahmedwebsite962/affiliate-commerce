@@ -2,7 +2,6 @@ import Link from "next/link";
 import { PERIOD_LABEL, type Period } from "@/lib/domain/period";
 import { cn } from "@/lib/utils";
 
-/** Server-rendered period switcher (plain links + a GET form for custom dates). */
 export function PeriodFilter({
   basePath,
   period,

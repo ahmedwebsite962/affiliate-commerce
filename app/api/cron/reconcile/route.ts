@@ -9,15 +9,10 @@ import { MAX_WEBHOOK_ATTEMPTS, processWebhookEvent } from "@/lib/orders/webhooks
 
 export const maxDuration = 120;
 
-/** EasyOrders allows 40 req/min: keep each run well under that. */
 const WEBHOOK_RETRIES = 10;
 const ORDER_REFRESHES = 20;
 const STALE_MS = 30 * 60_000;
 
-/**
- * Hourly (GitHub Actions) + daily (Vercel): retry failed webhooks, re-fetch open orders not synced recently
- * (missed webhooks), then approve holding commissions whose return window ended.
- */
 export async function GET(request: Request): Promise<NextResponse> {
   if (!isAuthorizedCron(request)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const platform = commercePlatform();

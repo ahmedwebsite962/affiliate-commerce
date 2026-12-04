@@ -9,7 +9,6 @@ import { db } from "@/lib/db/prisma";
 import { maskPhone } from "@/lib/domain/orders";
 import { formatEGPAmount, formatNumber } from "@/lib/money";
 
-/** Placeholder so the layout shell prerenders; real ids render on demand inside <Suspense>. */
 export function generateStaticParams(): { id: string }[] {
   return [{ id: "_" }];
 }

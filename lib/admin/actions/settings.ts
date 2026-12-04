@@ -15,11 +15,9 @@ const schema = z.object({
   affiliateLinksEnabled: z.boolean(),
   refCookieDays: z.number().int().min(1).max(90),
   ownerWhatsapp: z.string().trim().max(20),
-  /** Percent of the store price; null = no cap. */
   maxMarkupPercent: z.number().min(0).max(1000).nullable(),
   showHiddenProducts: z.boolean(),
   returnWindowDays: z.number().int().min(0).max(90),
-  /** EGP. */
   minPayoutEgp: z.number().min(0).max(100_000),
   fraudDeliveryRatePercent: z.number().min(0).max(100),
   fraudMinOrders: z.number().int().min(0).max(10_000),
@@ -34,7 +32,6 @@ const schema = z.object({
   tiktokUrl: z.union([z.literal(""), z.url({ protocol: /^https$/, message: "رابط تيك توك لازم يبدأ بـ https://" })]),
 });
 
-/** Owner-only settings: links, cookie window, owner WhatsApp, markup cap, hidden products, money rules. */
 export async function updateSettingsAction(input: unknown): Promise<AdminActionResult> {
   const actor = await requireOwner();
   const parsed = schema.safeParse(input);
@@ -79,10 +76,6 @@ export async function updateSettingsAction(input: unknown): Promise<AdminActionR
 
 const STAGES = ["new", "confirmed", "preparing", "shipped", "delivered", "cancelled", "refused", "returned"] as const;
 
-/**
- * Owner-only: map an EasyOrders status to our stage. Applies to the next status change of each order
- * (existing orders are not re-evaluated retroactively).
- */
 export async function saveStatusMappingAction(input: unknown): Promise<AdminActionResult> {
   const actor = await requireOwner();
   const parsed = z
@@ -103,7 +96,6 @@ export async function saveStatusMappingAction(input: unknown): Promise<AdminActi
   return { ok: true, message: "اتحفظت." };
 }
 
-/** Owner-only: shipping price per governorate (EGP), or switch a governorate off. */
 export async function saveShippingRateAction(input: unknown): Promise<AdminActionResult> {
   const actor = await requireOwner();
   const parsed = z

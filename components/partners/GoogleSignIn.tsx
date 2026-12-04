@@ -28,7 +28,6 @@ function SubmitButton({ label }: { label: string }) {
   );
 }
 
-/** "Continue with Google" + an "or" divider. Shows ?error= coming back from the OAuth callback. */
 export function GoogleSignIn({ label = "الدخول بحساب جوجل" }: { label?: string }) {
   const error = useSearchParams().get("error");
   const message = error ? OAUTH_ERRORS[error] : undefined;

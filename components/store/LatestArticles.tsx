@@ -3,7 +3,6 @@ import { BookOpen } from "lucide-react";
 import { getLatestArticles } from "@/lib/blog/queries";
 import { ArticleCard } from "./ArticleCard";
 
-/** Home section: the 5 newest blog articles from EasyOrders. Renders nothing when there are none. */
 export async function LatestArticles() {
   const articles = await getLatestArticles(5);
   if (articles.length === 0) return null;

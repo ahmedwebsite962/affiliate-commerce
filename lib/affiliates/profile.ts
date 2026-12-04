@@ -19,7 +19,6 @@ export type ProfileOrderRow = {
   source: OrderSource;
   products: string;
   pieces: number;
-  /** What the customer pays for the products (affiliate price for WhatsApp orders). */
   sellTotal: number;
   governorate: string;
   customer: string;
@@ -61,10 +60,6 @@ export type AffiliateProfileData = {
 
 const MAX_ORDERS_FOR_STATS = 5000;
 
-/**
- * The affiliate profile page data. `affiliateId` MUST come from the session (affiliate) or from a
- * staff-only admin route — never from user input on affiliate pages.
- */
 export async function getAffiliateProfile(affiliateId: string, range: DateRange): Promise<AffiliateProfileData | null> {
   const createdAt = range.gte || range.lt ? { gte: range.gte, lt: range.lt } : undefined;
   const [affiliate, orders, clicksByProduct, myProducts] = await Promise.all([
@@ -134,7 +129,6 @@ export async function getAffiliateProfile(affiliateId: string, range: DateRange)
       pieces: o.items.reduce((s, i) => s + i.qty, 0),
       sellTotal: o.items.reduce((s, i) => s + i.affiliateUnitPrice * i.qty, 0),
       governorate: o.governorate,
-      // Privacy: first name + last 3 phone digits only.
       customer: `${first} (${maskPhone(o.customerPhone).slice(-3)})`,
       stageLabel: STAGE_LABEL[o.stage],
       bucket: bucketForStage(o.stage),

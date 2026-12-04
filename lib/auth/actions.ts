@@ -82,8 +82,6 @@ export async function registerAction(_prev: AuthFormState, formData: FormData): 
   const existing = await db().user.findUnique({ where: { email: input.email }, select: { id: true } });
   if (existing) return { fieldErrors: { email: "البريد ده مسجّل قبل كده" }, values };
 
-  // Created server-side and pre-confirmed: every affiliate is approved by the admin anyway, and
-  // Supabase confirmation e-mails are heavily rate-limited (a blocked first login is the worse outcome).
   const admin = supabaseAdmin();
   const { data, error } = await admin.auth.admin.createUser({
     email: input.email,
@@ -112,20 +110,17 @@ export async function registerAction(_prev: AuthFormState, formData: FormData): 
       governorate: input.governorate,
     });
   } catch (e) {
-    // Do not leave an auth user without our user/affiliate rows (the e-mail would be blocked forever).
     await admin.auth.admin.deleteUser(authUserId).catch(() => undefined);
     if (e instanceof EmailTakenError) return { fieldErrors: { email: "البريد ده مسجّل قبل كده" }, values };
     throw e;
   }
 
-  // Start the session right away.
   const supabase = await createSupabaseServerClient();
   const { error: signInError } = await supabase.auth.signInWithPassword({ email: input.email, password: input.password });
   if (signInError) redirect("/login");
   redirect("/pending-approval");
 }
 
-/** Starts Google OAuth (PKCE). Supabase sends the user back to /auth/callback. */
 export async function googleSignInAction(): Promise<void> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
@@ -139,7 +134,6 @@ export async function googleSignInAction(): Promise<void> {
   redirect(data.url);
 }
 
-/** First Google sign-in: collect phone + governorate and create the pending affiliate. */
 export async function completeProfileAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const values = formValues(formData, ["fullName", "phone", "governorate"]);
   const identity = await getAuthIdentity();

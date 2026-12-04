@@ -3,15 +3,10 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { MAX_LINES, MAX_QTY_PER_LINE } from "./limits";
 
-/**
- * Client cart persisted in localStorage. Prices here are display snapshots only:
- * the server re-prices every line at cart and checkout time.
- */
 export type CartLine = {
   productId: string;
   variantId: string | null;
   qty: number;
-  // display snapshot
   slug: string;
   name: string;
   image: string | null;
@@ -54,7 +49,6 @@ function write(lines: CartLine[]): void {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(lines));
   } catch {
-    // Storage full/blocked: keep in memory for this tab.
     cachedRaw = null;
     cachedLines = lines;
   }

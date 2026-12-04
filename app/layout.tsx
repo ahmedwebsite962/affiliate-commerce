@@ -10,7 +10,6 @@ const cairo = Cairo({
   preload: true,
 });
 
-/** Defaults only; each site (store / partners) overrides metadataBase, title and canonical. */
 export const metadata: Metadata = {
   metadataBase: new URL(STORE_URL),
   applicationName: BRAND_NAME,

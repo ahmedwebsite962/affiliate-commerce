@@ -1,7 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-/** Private Supabase Storage bucket for payout transfer receipts. Read only via short signed URLs. */
 const BUCKET = "payout-receipts";
 export const RECEIPT_MAX_BYTES = 5 * 1024 * 1024;
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" };
@@ -24,7 +23,6 @@ async function ensureBucket(): Promise<void> {
   if (error && !/already exists/i.test(error.message)) throw new Error(`createBucket: ${error.message}`);
 }
 
-/** Uploads and returns the storage path (stored on payout_requests.receipt_path). */
 export async function uploadReceipt(payoutId: string, file: File): Promise<string> {
   await ensureBucket();
   const path = `${payoutId}/${Date.now()}.${TYPES[file.type]}`;
@@ -35,7 +33,6 @@ export async function uploadReceipt(payoutId: string, file: File): Promise<strin
   return path;
 }
 
-/** 5-minute signed URL. Callers must check that the viewer may see this payout first. */
 export async function signedReceiptUrl(path: string): Promise<string | null> {
   const { data } = await supabaseAdmin().storage.from(BUCKET).createSignedUrl(path, 300);
   return data?.signedUrl ?? null;

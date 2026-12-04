@@ -22,7 +22,6 @@ export function CheckoutForm({ shipping }: { shipping: ShippingOption[] }) {
   const [governorate, setGovernorate] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, startSubmit] = useTransition();
-  // One key per checkout attempt: retries of the same submission stay idempotent.
   const idempotencyRef = useRef<string | null>(null);
 
   if (lines.length === 0) {
@@ -107,7 +106,6 @@ export function CheckoutForm({ shipping }: { shipping: ShippingOption[] }) {
         <Field id="note" label="ملاحظات (اختياري)" error={err("note")}>
           <textarea id="note" name="note" rows={2} className={`${fieldClass} h-auto py-3`} />
         </Field>
-        {/* Honeypot */}
         <div aria-hidden="true" className="absolute -start-[9999px] h-0 w-0 overflow-hidden">
           <label htmlFor="website">لا تملأ هذا الحقل</label>
           <input id="website" name="website" tabIndex={-1} autoComplete="off" />

@@ -1,16 +1,5 @@
 import { z } from "zod";
 
-/*
- * EasyOrders public API shapes (https://public-api-docs.easy-orders.net/).
- * Schemas are lenient: unknown fields are ignored, optional fields tolerate null.
- * Verified against the live API on 2026-12-03:
- *  - GET /products?limit=N&fields=...  → { data, page, next_page, total, totalPages } (slim rows)
- *  - GET /products/:id                 → full product incl. categories, variations, variants
- *  - GET /categories                   → bare array (flat; children duplicated at top level)
- * NOTE: product payloads contain `expense` (the owner's COST PRICE). It is deliberately
- * not part of these schemas and must never be stored, logged or shown.
- */
-
 const nullableString = z.string().nullish().transform((v) => v ?? null);
 const money = z.coerce.number().finite().nonnegative();
 
@@ -51,7 +40,6 @@ export const eoVariationSchema = z.object({
   props: z.array(eoVariationPropSchema).nullish(),
 });
 
-/** `variation` / `variation_prop` may be ids or embedded objects depending on `join`. */
 const eoVariantPropRefSchema = z.object({
   variation: z.union([z.string(), z.object({ id: z.string(), name: z.string().nullish() })]).nullish(),
   variation_prop: z
@@ -103,7 +91,6 @@ export const eoCategoryListSchema = z.union([
   z.object({ data: z.array(eoCategorySchema) }).transform((v) => v.data),
 ]);
 
-/** Fields requested from the list endpoint (keeps payloads small, avoids `expense`). */
 export const PRODUCT_LIST_FIELDS = [
   "id",
   "updated_at",
@@ -129,7 +116,6 @@ export const eoOrderCreatedSchema = z.object({
   total_cost: money.nullish(),
 });
 
-/** GET /orders/:id. Payload also has `expense` (cost price) — deliberately not parsed. */
 export const eoOrderSchema = z.object({
   id: z.string(),
   short_id: z.union([z.string(), z.number()]).nullish(),

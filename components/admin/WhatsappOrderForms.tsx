@@ -48,7 +48,6 @@ export function WhatsappOrderForms({
       } else {
         setErrors(res.fieldErrors ?? {});
         setMsg({ ok: false, text: res.message });
-        // A rejected attempt can be retried with corrected data under a new key.
         keyRef.current = null;
       }
     });

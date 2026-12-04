@@ -45,7 +45,6 @@ async function StatusesAndShipping() {
     db().shippingRate.findMany({ orderBy: { governorate: "asc" }, select: { governorate: true, price: true, isActive: true } }),
   ]);
   const known = new Set(mappings.map((m) => m.eoStatus));
-  // Statuses seen on orders but never mapped (they count as "new" until mapped).
   const unmapped: MappingRow[] = seen
     .filter((o) => !known.has(o.eoStatus))
     .map((o) => ({ eoStatus: o.eoStatus, stage: "new", label: o.eoStatus, unmapped: true }));

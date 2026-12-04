@@ -3,12 +3,6 @@ import type { FraudFlag } from "@/lib/generated/prisma/enums";
 import { periodRange } from "@/lib/domain/period";
 import type { Tx } from "./commissions";
 
-/**
- * Fraud flags for a new attributed order. Flagged orders never auto-approve their commission:
- * the owner reviews them in the finance screen.
- * - self_purchase: customer phone = affiliate phone
- * - duplicate_phone_same_day: same customer phone already ordered today (Cairo time)
- */
 export async function fraudFlagsFor(
   tx: Tx,
   input: { customerPhone: string; affiliatePhone: string | null; at: Date },

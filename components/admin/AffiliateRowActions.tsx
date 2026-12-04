@@ -11,7 +11,6 @@ type Next = "active" | "rejected" | "suspended";
 
 const btn = "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-bold disabled:opacity-60";
 
-/** Status actions for one row of the affiliates list. Reject/suspend ask for a reason (shown to the affiliate). */
 export function AffiliateRowActions({ affiliateId, name, status }: { affiliateId: string; name: string; status: AffiliateStatus }) {
   const router = useRouter();
   const [pending, start] = useTransition();

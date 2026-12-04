@@ -35,7 +35,6 @@ export class EasyOrdersPlatform implements CommercePlatform {
       query: { limit: 500 },
       schema: eoCategoryListSchema,
     });
-    // The endpoint returns children both nested and at top level: dedupe by id.
     const byId = new Map<string, PlatformCategory>();
     for (const row of rows) byId.set(row.id, mapCategory(row));
     return [...byId.values()];
@@ -129,7 +128,6 @@ export class EasyOrdersPlatform implements CommercePlatform {
 
 let instance: EasyOrdersPlatform | null = null;
 
-/** The app's commerce backend. Swap the implementation here to change platforms. */
 export function commercePlatform(): CommercePlatform {
   if (!instance) {
     const env = serverEnv();

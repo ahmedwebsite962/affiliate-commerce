@@ -24,7 +24,6 @@ async function AffiliatesTable({ searchParams }: { searchParams: PageProps<"/par
   const status = TABS.includes(sp.status as AffiliateStatus) ? (sp.status as AffiliateStatus | "all") : "pending";
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "";
 
-  // Owner/staff accounts are not affiliates, even if they once registered as one.
   const onlyAffiliates: Prisma.AffiliateWhereInput = { user: { role: "affiliate" } };
   const where: Prisma.AffiliateWhereInput = {
     AND: [onlyAffiliates],

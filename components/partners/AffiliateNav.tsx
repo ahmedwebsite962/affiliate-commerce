@@ -15,7 +15,6 @@ const LINKS = [
   { href: "/settings", label: "الإعدادات", icon: Settings },
 ] as const;
 
-/** Affiliate section nav. Paths are public (partners host); the proxy maps them to /partners/*. */
 export function AffiliateNav({ name, code }: { name: string; code: string }) {
   const pathname = usePathname().replace(/^\/partners/, "") || "/";
   return (

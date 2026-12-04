@@ -7,11 +7,6 @@ import { plainExcerpt, sanitizeDescription } from "./html";
 import { CATALOG_CACHE_TAG } from "./sync";
 import type { CategoryRef, StoreCategory, StoreProductCard, StoreProductDetail } from "./types";
 
-/*
- * Store read model. Everything here is cached ("use cache") and tagged with
- * CATALOG_CACHE_TAG; the catalog sync revalidates the tag. Only ACTIVE products are exposed.
- */
-
 const cardSelect = {
   id: true,
   slug: true,
@@ -45,7 +40,6 @@ type CardRow = Prisma.ProductGetPayload<{ select: typeof cardSelect }>;
 
 function toCard(p: CardRow): StoreProductCard {
   const cats = p.categories.map((c) => c.category).filter((c) => c.isActive && c.showInStore);
-  // Most specific category first (one with a parent), for the card label.
   const label = cats.find((c) => c.parentId) ?? cats[0] ?? null;
   const top = new Set<string>();
   for (const c of cats) {
@@ -67,16 +61,11 @@ function toCard(p: CardRow): StoreProductCard {
   };
 }
 
-/**
- * Which products the store shows. Products hidden in the EasyOrders storefront are shown only
- * while settings.show_hidden_products is on. Settings changes must revalidate CATALOG_CACHE_TAG.
- */
 export async function visibleProductWhere(): Promise<Prisma.ProductWhereInput> {
   const settings = await db().settings.findUnique({ where: { id: 1 }, select: { showHiddenProducts: true } });
   return settings?.showHiddenProducts ? { isActive: true } : { isActive: true, eoHidden: false };
 }
 
-/** Top-level store categories that currently have products, ordered by position then size. */
 export async function getStoreCategories(): Promise<StoreCategory[]> {
   "use cache";
   cacheTag(CATALOG_CACHE_TAG);
@@ -112,7 +101,6 @@ export async function getStoreCategories(): Promise<StoreCategory[]> {
     });
 }
 
-/** All active products for the home page, in storefront order. */
 export async function getStoreProducts(): Promise<StoreProductCard[]> {
   "use cache";
   cacheTag(CATALOG_CACHE_TAG);
@@ -219,7 +207,6 @@ export async function getProductDetail(slug: string): Promise<StoreProductDetail
   };
 }
 
-/** Related products: same top-level category, excluding the product itself. */
 export async function getRelatedProducts(slug: string, limit = 4): Promise<StoreProductCard[]> {
   "use cache";
   cacheTag(CATALOG_CACHE_TAG);
@@ -233,7 +220,6 @@ export async function getRelatedProducts(slug: string, limit = 4): Promise<Store
   return [...same, ...fill].slice(0, limit);
 }
 
-/** Slugs to prerender at build time (most prominent products). Never empty. */
 export async function getPrerenderProductSlugs(limit = 24): Promise<string[]> {
   const activeProduct = await visibleProductWhere();
   const rows = await db().product.findMany({
@@ -249,7 +235,6 @@ export async function getPrerenderCategorySlugs(): Promise<string[]> {
   return (await getStoreCategories()).map((c) => c.slug);
 }
 
-/** In-memory search over the cached catalog (a few hundred products). */
 export async function searchProducts(query: string, limit = 60): Promise<StoreProductCard[]> {
   const q = query.trim().slice(0, 80);
   if (!q) return [];
@@ -257,7 +242,6 @@ export async function searchProducts(query: string, limit = 60): Promise<StorePr
   return products.filter((p) => matchesQuery(normalizeArabic(p.name), q)).slice(0, limit);
 }
 
-/** Slugs + last-modified dates for sitemap.xml. */
 export async function getSitemapData(): Promise<{
   products: { slug: string; updatedAt: Date }[];
   categories: { slug: string }[];

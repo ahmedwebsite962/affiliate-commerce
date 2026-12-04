@@ -33,10 +33,6 @@ async function findAuthUserId(email: string): Promise<string | null> {
   return null;
 }
 
-/**
- * Owner-only: add a team member. An existing account (e.g. a registered affiliate) is promoted;
- * otherwise a confirmed login is created with the given password.
- */
 export async function addTeamMemberAction(input: unknown): Promise<AdminActionResult> {
   const actor = await requireOwner();
   const parsed = addSchema.safeParse(input);
@@ -88,7 +84,6 @@ const updateSchema = z.object({
   isActive: z.boolean(),
 });
 
-/** Owner-only: change a member's role, permissions or disable the account. Never locks out the last owner. */
 export async function updateTeamMemberAction(input: unknown): Promise<AdminActionResult> {
   const actor = await requireOwner();
   const parsed = updateSchema.safeParse(input);

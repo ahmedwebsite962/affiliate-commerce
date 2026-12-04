@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-/** Main image + thumbnails. (Phase 6 upgrades this to the 3D stage.) */
 export function ProductGallery({ images, name }: { images: string[]; name: string }) {
   const [active, setActive] = useState(0);
   const current = images[active];

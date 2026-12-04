@@ -7,7 +7,6 @@ function loadSettings() {
   return db().settings.findUnique({ where: { id: 1 } });
 }
 
-/** The single settings row (seeded). Uncached: money/attribution decisions need the live value. */
 export async function getSettings() {
   const s = await loadSettings();
   if (!s) throw new Error("Settings row missing — run `npm run db:seed`.");

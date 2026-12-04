@@ -45,7 +45,7 @@
 | `SUPABASE_SERVICE_ROLE_KEY` | الـ service role key | أيوه |
 | `EASYORDERS_API_KEY` | مفتاح EasyOrders | أيوه |
 | `EASYORDERS_API_BASE` | `https://api.easy-orders.net/api/v1/external-apps` | لا |
-| `EASYORDERS_STOREFRONT_ORIGIN` | رابط متجر EasyOrders | لا |
+| `EASYORDERS_STOREFRONT_ORIGIN` | `https://ahmedwebsite962-n6d6z.myeasyorders.com` | لا |
 | `EASYORDERS_WEBHOOK_SECRET` | نفس الـ secret اللي في لوحة EasyOrders (شوف خطوة 5) | أيوه |
 | `NEXT_PUBLIC_STORE_HOST` | `www.magicherbal.com` | لا |
 | `NEXT_PUBLIC_PARTNERS_HOST` | `partners.magicherbal.com` | لا |

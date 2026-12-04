@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { supabasePublicConfig } from "@/lib/supabase/config";
 import { db } from "@/lib/db/prisma";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -28,8 +28,9 @@ export type SessionUser = {
  * Memoized per request. Must be called inside a <Suspense> boundary (reads cookies).
  */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
-  // Read cookies first so this is always request-time (never baked into a prerender).
-  await cookies();
+  // Auth is always verified at request time: never prerendered or runtime-prefetched
+  // (the Supabase client reads the clock while validating the session).
+  await connection();
   if (!supabasePublicConfig()) return null; // auth not configured yet → treated as signed out
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();

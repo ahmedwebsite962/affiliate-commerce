@@ -62,6 +62,23 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   };
 });
 
+export type AuthIdentity = { id: string; email: string; suggestedName: string };
+
+/**
+ * The verified Supabase auth user, even without a row in our `users` table
+ * (a first-time Google sign-in before the profile is completed).
+ */
+export const getAuthIdentity = cache(async (): Promise<AuthIdentity | null> => {
+  await connection();
+  if (!supabasePublicConfig()) return null;
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user?.email) return null;
+  const meta: Record<string, unknown> = data.user.user_metadata ?? {};
+  const name = typeof meta.full_name === "string" ? meta.full_name : typeof meta.name === "string" ? meta.name : "";
+  return { id: data.user.id, email: data.user.email.toLowerCase(), suggestedName: name.trim() };
+});
+
 /** Any signed-in partners user, else → /login. */
 export async function requireUser(): Promise<SessionUser> {
   const user = await getSessionUser();

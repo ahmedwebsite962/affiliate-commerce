@@ -33,6 +33,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ar" dir="rtl" className={`${cairo.variable} h-full antialiased`}>
       <body
+        // Browser extensions (translators, ad blockers) inject attributes on <body> before hydration.
+        suppressHydrationWarning
         className={`${cairo.className} flex min-h-full flex-col bg-ink text-slate-100 selection:bg-gold selection:text-ink`}
       >
         {children}

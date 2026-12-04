@@ -30,3 +30,7 @@ export const registerSchema = z.object({
 
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+/** Google sign-up: name/e-mail come from Google, we still need phone + governorate. */
+export const completeProfileSchema = registerSchema.pick({ fullName: true, phone: true, governorate: true });
+export type CompleteProfileInput = z.infer<typeof completeProfileSchema>;

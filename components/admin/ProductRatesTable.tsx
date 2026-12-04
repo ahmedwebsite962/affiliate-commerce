@@ -118,53 +118,90 @@ export function ProductRatesTable({ rows, canEdit }: { rows: RateRow[]; canEdit:
                 <td className="px-4 py-3 text-xs">
                   {!p.isActive ? <span className="text-slate-500">محذوف</span> : p.eoHidden ? <span className="text-warning">مخفي في EasyOrders</span> : <span className="text-success">ظاهر</span>}
                 </td>
-                <td className="px-4 py-3">
-                  {canEdit ? (
-                    <form
-                      className="flex items-center gap-1"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        const r = parseRate(String(new FormData(e.currentTarget).get("rate") ?? ""));
-                        if (r === undefined) return setMsg({ ok: false, text: "نسبة غير صحيحة." });
-                        run({ productIds: [p.id], ratePercent: r });
-                      }}
-                    >
-                      <label htmlFor={`rate-${p.id}`} className="sr-only">نسبة عمولة {p.name}</label>
-                      <input id={`rate-${p.id}`} name="rate" defaultValue={p.commissionRateBp !== null ? String(p.commissionRateBp / 100) : ""} placeholder="—" inputMode="decimal" className={inputCls} />
-                      <span className="text-xs text-slate-500">%</span>
-                      <button type="submit" disabled={pending} className="rounded-lg px-2 py-1 text-xs font-bold text-azure hover:text-gold">حفظ</button>
-                    </form>
-                  ) : p.commissionRateBp !== null ? (
-                    <span className="text-slate-300">{formatRateBp(p.commissionRateBp)}</span>
-                  ) : (
-                    <span className="text-slate-500">غير محددة</span>
-                  )}
-                </td>
-                <td className="px-4 py-3">
-                  {canEdit ? (
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={p.affiliateEnabled}
-                      aria-label={`إتاحة ${p.name} للمسوّقين`}
-                      disabled={pending || (p.commissionRateBp === null && !p.affiliateEnabled)}
-                      title={p.commissionRateBp === null ? "حدد العمولة الأول" : undefined}
-                      onClick={() => run({ productIds: [p.id], affiliateEnabled: !p.affiliateEnabled })}
-                      className={cn("relative h-6 w-11 rounded-full transition-colors disabled:opacity-40", p.affiliateEnabled ? "bg-success" : "bg-white/15")}
-                    >
-                      <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all", p.affiliateEnabled ? "start-[1.375rem]" : "start-0.5")} />
-                    </button>
-                  ) : p.affiliateEnabled ? (
-                    <span className="text-success">متاح</span>
-                  ) : (
-                    <span className="text-slate-500">مش متاح</span>
-                  )}
-                </td>
+                <RateCells key={p.commissionRateBp ?? "none"} p={p} canEdit={canEdit} pending={pending} run={run} parseRate={parseRate} onError={(text) => setMsg({ ok: false, text })} />
               </tr>
             ))}
           </tbody>
         </table>
       </div>
     </div>
+  );
+}
+
+type RunInput = { productIds: string[]; ratePercent?: number | null; affiliateEnabled?: boolean };
+
+/** Rate input + affiliate switch. The switch saves a typed (unsaved) rate and enables in one step. */
+function RateCells({
+  p, canEdit, pending, run, parseRate, onError,
+}: {
+  p: RateRow;
+  canEdit: boolean;
+  pending: boolean;
+  run: (input: RunInput) => void;
+  parseRate: (v: string) => number | null | undefined;
+  onError: (text: string) => void;
+}) {
+  const saved = p.commissionRateBp !== null ? String(p.commissionRateBp / 100) : "";
+  const [rateText, setRateText] = useState(saved);
+  const typed = parseRate(rateText);
+  const dirty = rateText.trim() !== saved;
+  const effectiveRate = dirty ? typed : p.commissionRateBp !== null ? p.commissionRateBp / 100 : null;
+  const canEnable = typeof effectiveRate === "number";
+
+  if (!canEdit) {
+    return (
+      <>
+        <td className="px-4 py-3">
+          {p.commissionRateBp !== null ? <span className="text-slate-300">{formatRateBp(p.commissionRateBp)}</span> : <span className="text-slate-500">غير محددة</span>}
+        </td>
+        <td className="px-4 py-3">
+          {p.affiliateEnabled ? <span className="text-success">متاح</span> : <span className="text-slate-500">مش متاح</span>}
+        </td>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <td className="px-4 py-3">
+        <form
+          className="flex items-center gap-1"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (typed === undefined) return onError("نسبة غير صحيحة.");
+            run({ productIds: [p.id], ratePercent: typed });
+          }}
+        >
+          <label htmlFor={`rate-${p.id}`} className="sr-only">نسبة عمولة {p.name}</label>
+          <input id={`rate-${p.id}`} name="rate" value={rateText} onChange={(e) => setRateText(e.target.value)} placeholder="—" inputMode="decimal" className={inputCls} />
+          <span className="text-xs text-slate-500">%</span>
+          <button
+            type="submit"
+            disabled={pending || !dirty}
+            className={cn("rounded-lg px-2 py-1 text-xs font-bold disabled:opacity-40", dirty ? "bg-gold/15 text-gold" : "text-azure")}
+          >
+            حفظ
+          </button>
+        </form>
+      </td>
+      <td className="px-4 py-3">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={p.affiliateEnabled}
+          aria-label={`إتاحة ${p.name} للمسوّقين`}
+          disabled={pending || (!p.affiliateEnabled && !canEnable)}
+          title={!p.affiliateEnabled && !canEnable ? "اكتب نسبة العمولة الأول" : undefined}
+          onClick={() => {
+            if (p.affiliateEnabled) return run({ productIds: [p.id], affiliateEnabled: false });
+            if (typeof effectiveRate !== "number") return onError("اكتب نسبة العمولة الأول.");
+            run(dirty ? { productIds: [p.id], ratePercent: effectiveRate, affiliateEnabled: true } : { productIds: [p.id], affiliateEnabled: true });
+          }}
+          className={cn("relative h-6 w-11 rounded-full transition-colors disabled:opacity-40", p.affiliateEnabled ? "bg-success" : "bg-white/15")}
+        >
+          <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all", p.affiliateEnabled ? "start-[1.375rem]" : "start-0.5")} />
+        </button>
+      </td>
+    </>
   );
 }

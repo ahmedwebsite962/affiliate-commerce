@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { updateProductsAffiliateAction } from "@/lib/admin/actions/products";
@@ -20,10 +19,30 @@ export type RateRow = {
   affiliateEnabled: boolean;
 };
 
+type RunInput = { productIds: string[]; ratePercent?: number | null; affiliateEnabled?: boolean };
+
+/** "15", "15%", "١٥", "12,5", "12٫5" → percent; "" → null (clear); anything else → undefined (invalid). */
+function parseRate(v: string): number | null | undefined {
+  const t = v
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[٫,]/g, ".")
+    .replace(/[%٪s]/g, "");
+  if (t === "") return null;
+  if (!/^d+(.d+)?$/.test(t)) return undefined;
+  return Math.round(Number(t) * 100) / 100;
+}
+
 const inputCls = "h-9 w-20 rounded-lg border border-white/10 bg-ink px-2 text-sm text-white focus:border-azure focus:outline-none";
 
-export function ProductRatesTable({ rows, canEdit }: { rows: RateRow[]; canEdit: boolean }) {
-  const router = useRouter();
+export function ProductRatesTable({ rows: initialRows, canEdit }: { rows: RateRow[]; canEdit: boolean }) {
+  // Local copy, patched from each action's result (no full page reload of 300 rows).
+  const [rows, setRows] = useState(initialRows);
+  const [source, setSource] = useState(initialRows);
+  if (source !== initialRows) {
+    // Server sent fresh rows (e.g. after a product sync): take them.
+    setSource(initialRows);
+    setRows(initialRows);
+  }
   const [pending, start] = useTransition();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkRate, setBulkRate] = useState("");
@@ -35,18 +54,25 @@ export function ProductRatesTable({ rows, canEdit }: { rows: RateRow[]; canEdit:
     return f ? rows.filter((r) => r.name.toLowerCase().includes(f)) : rows;
   }, [rows, filter]);
 
-  const run = (input: { productIds: string[]; ratePercent?: number | null; affiliateEnabled?: boolean }) =>
+  const run = (input: RunInput, opts?: { clearSelection?: boolean }) =>
     start(async () => {
-      const res = await updateProductsAffiliateAction(input);
-      setMsg(res.ok ? { ok: true, text: res.message ?? "تم." } : { ok: false, text: res.message });
-      if (res.ok) router.refresh();
+      try {
+        const res = await updateProductsAffiliateAction(input);
+        if (!res.ok) return setMsg({ ok: false, text: res.message });
+        const byId = new Map(res.products.map((u) => [u.id, u]));
+        setRows((prev) => prev.map((r) => {
+          const u = byId.get(r.id);
+          return u ? { ...r, commissionRateBp: u.commissionRateBp, affiliateEnabled: u.affiliateEnabled } : r;
+        }));
+        if (opts?.clearSelection) {
+          setSelected(new Set());
+          setBulkRate("");
+        }
+        setMsg({ ok: true, text: res.message });
+      } catch {
+        setMsg({ ok: false, text: "حصلت مشكلة في الحفظ، حاول تاني." });
+      }
     });
-
-  const parseRate = (v: string): number | null | undefined => {
-    if (v.trim() === "") return null;
-    const n = Number(v.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)));
-    return Number.isFinite(n) ? Math.round(n * 100) / 100 : undefined;
-  };
 
   const toggleAll = () =>
     setSelected((s) => (s.size === visible.length ? new Set() : new Set(visible.map((r) => r.id))));
@@ -64,10 +90,10 @@ export function ProductRatesTable({ rows, canEdit }: { rows: RateRow[]; canEdit:
             <Button size="sm" disabled={pending} onClick={() => {
               const r = parseRate(bulkRate);
               if (r === undefined) return setMsg({ ok: false, text: "نسبة غير صحيحة." });
-              run({ productIds: [...selected], ratePercent: r });
+              run({ productIds: [...selected], ratePercent: r }, { clearSelection: true });
             }}>تطبيق النسبة</Button>
-            <Button size="sm" variant="outline" disabled={pending} onClick={() => run({ productIds: [...selected], affiliateEnabled: true })}>تفعيل للمسوّقين</Button>
-            <Button size="sm" variant="ghost" disabled={pending} onClick={() => run({ productIds: [...selected], affiliateEnabled: false })}>إيقاف</Button>
+            <Button size="sm" variant="outline" disabled={pending} onClick={() => run({ productIds: [...selected], affiliateEnabled: true }, { clearSelection: true })}>تفعيل للمسوّقين</Button>
+            <Button size="sm" variant="ghost" disabled={pending} onClick={() => run({ productIds: [...selected], affiliateEnabled: false }, { clearSelection: true })}>إيقاف</Button>
           </div>
         ) : null}
         {msg ? <p role="status" className={cn("text-xs", msg.ok ? "text-success" : "text-danger")}>{msg.text}</p> : null}
@@ -128,7 +154,6 @@ export function ProductRatesTable({ rows, canEdit }: { rows: RateRow[]; canEdit:
   );
 }
 
-type RunInput = { productIds: string[]; ratePercent?: number | null; affiliateEnabled?: boolean };
 
 /** Rate input + affiliate switch. The switch saves a typed (unsaved) rate and enables in one step. */
 function RateCells({
@@ -144,8 +169,9 @@ function RateCells({
   const saved = p.commissionRateBp !== null ? String(p.commissionRateBp / 100) : "";
   const [rateText, setRateText] = useState(saved);
   const typed = parseRate(rateText);
-  const dirty = rateText.trim() !== saved;
-  const effectiveRate = dirty ? typed : p.commissionRateBp !== null ? p.commissionRateBp / 100 : null;
+  const savedPercent = p.commissionRateBp !== null ? p.commissionRateBp / 100 : null;
+  const dirty = typed !== savedPercent;
+  const effectiveRate = dirty ? typed : savedPercent;
   const canEnable = typeof effectiveRate === "number";
 
   if (!canEdit) {

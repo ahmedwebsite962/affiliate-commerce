@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/lib/auth/actions";
 import { requireUser } from "@/lib/auth/session";
 import { homePathFor } from "@/lib/auth/roles";
+import { db } from "@/lib/db/prisma";
 
 export const metadata: Metadata = { title: "حسابك قيد المراجعة" };
 
@@ -21,11 +22,18 @@ async function StatusCard() {
   const status = user.affiliate?.status ?? "pending";
   if (status === "active" || user.role !== "affiliate") redirect(homePathFor(user.role, status));
   const { icon: Icon, title, body } = COPY[status];
+  const reason =
+    status !== "pending" && user.affiliate
+      ? (await db().affiliate.findUnique({ where: { id: user.affiliate.id }, select: { rejectionReason: true } }))?.rejectionReason
+      : null;
   return (
     <AuthCard title={title}>
       <div className="space-y-5 text-center">
         <Icon aria-hidden="true" className="mx-auto h-12 w-12 text-gold" />
         <p className="text-sm leading-relaxed text-slate-300">{body}</p>
+        {reason ? (
+          <p className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">السبب: {reason}</p>
+        ) : null}
         {user.affiliate ? (
           <p className="text-xs text-slate-500">
             كود المسوّق: <span dir="ltr" className="font-bold text-gold">{user.affiliate.code}</span>

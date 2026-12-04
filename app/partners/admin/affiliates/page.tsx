@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { QuickApproveButton } from "@/components/admin/QuickApproveButton";
+import { AffiliateRowActions } from "@/components/admin/AffiliateRowActions";
 import { PanelSkeleton } from "@/components/partners/PartnersShell";
 import { Input } from "@/components/ui/input";
 import { requireStaff } from "@/lib/auth/session";
@@ -77,7 +77,7 @@ async function AffiliatesTable({ searchParams }: { searchParams: PageProps<"/par
         </form>
       </div>
       <div className="overflow-x-auto rounded-2xl border border-white/[0.07]">
-        <table className="w-full min-w-[960px] text-sm">
+        <table className="w-full min-w-[1080px] text-sm">
           <thead className="bg-surface-2 text-xs text-slate-400">
             <tr>
               {["المسوّق", "الكود", "الموبايل", "المحافظة", "الحالة", "اللينك", "الطلبات", "التسجيل", "إجراء"].map((h) => (
@@ -101,7 +101,7 @@ async function AffiliatesTable({ searchParams }: { searchParams: PageProps<"/par
                 <td className="whitespace-nowrap px-4 py-3 text-slate-400">{dateFmt.format(a.createdAt)}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
-                    {a.status === "pending" ? <QuickApproveButton affiliateId={a.id} name={a.user.fullName} /> : null}
+                    <AffiliateRowActions affiliateId={a.id} name={a.user.fullName} status={a.status} />
                     <Link href={`/admin/affiliates/${a.id}`} title={`ملف ${a.user.fullName}`} className="inline-flex h-8 items-center rounded-lg border border-white/10 px-3 text-xs font-bold text-slate-200 hover:border-azure hover:text-azure">
                       فتح الملف
                     </Link>

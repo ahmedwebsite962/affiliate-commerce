@@ -4,10 +4,8 @@
 
 | الدومين | بيفتح إيه |
 | --- | --- |
-| `a.com` و `www.a.com` | المتجر |
-| `partners.a.com` | منصة المسوقين ولوحة الإدارة |
-
-غيّر `a.com` في الخطوات دي للدومين الحقيقي.
+| `www.magicherbal.com` (و`magicherbal.com` بيحوّل عليه) | المتجر |
+| `partners.magicherbal.com` | منصة المسوقين ولوحة الإدارة |
 
 ## 1. قاعدة البيانات (Supabase)
 
@@ -27,14 +25,14 @@
    `https://<project-ref>.supabase.co/auth/v1/callback`
 2. في Supabase ← Authentication ← Providers ← Google: فعّله وحط الـ Client ID والـ Secret.
 3. في Supabase ← Authentication ← URL Configuration:
-   - Site URL: `https://partners.a.com`
-   - Redirect URLs: `https://partners.a.com/auth/callback`
+   - Site URL: `https://partners.magicherbal.com`
+   - Redirect URLs: `https://partners.magicherbal.com/auth/callback`
 
 ## 3. Vercel
 
 1. اعمل Import للريبو. الـ Framework هيتعرف لوحده Next.js.
-2. من Settings ← Domains ضيف الثلاثة: `a.com` و`www.a.com` و`partners.a.com`، واعمل `www` تحوّل على `a.com`.
-3. في الـ DNS عند شركة الدومين حط القيم اللي Vercel بيقولك عليها (A record لـ `a.com`، وCNAME لـ `www` و`partners`).
+2. من Settings ← Domains ضيف الثلاثة: `www.magicherbal.com` و`magicherbal.com` و`partners.magicherbal.com`، وخلي `magicherbal.com` يحوّل على `www.magicherbal.com`.
+3. في الـ DNS عند شركة الدومين حط القيم اللي Vercel بيقولك عليها (A record لـ `magicherbal.com`، وCNAME لـ `www` و`partners`).
 4. من Settings ← Environment Variables ضيف دول (Production):
 
 | المتغير | القيمة | سري؟ |
@@ -48,10 +46,10 @@
 | `EASYORDERS_API_KEY` | مفتاح EasyOrders | أيوه |
 | `EASYORDERS_API_BASE` | `https://api.easy-orders.net/api/v1/external-apps` | لا |
 | `EASYORDERS_STOREFRONT_ORIGIN` | رابط متجر EasyOrders | لا |
-| `EASYORDERS_WEBHOOK_SECRET` | كلمة سر طويلة عشوائية (شوف خطوة 5) | أيوه |
-| `NEXT_PUBLIC_STORE_HOST` | `a.com` | لا |
-| `NEXT_PUBLIC_PARTNERS_HOST` | `partners.a.com` | لا |
-| `NEXT_PUBLIC_SITE_URL` | `https://a.com` | لا |
+| `EASYORDERS_WEBHOOK_SECRET` | نفس الـ secret اللي في لوحة EasyOrders (شوف خطوة 5) | أيوه |
+| `NEXT_PUBLIC_STORE_HOST` | `www.magicherbal.com` | لا |
+| `NEXT_PUBLIC_PARTNERS_HOST` | `partners.magicherbal.com` | لا |
+| `NEXT_PUBLIC_SITE_URL` | `https://www.magicherbal.com` | لا |
 | `CRON_SECRET` | كلمة سر طويلة عشوائية | أيوه |
 | `IP_HASH_SALT` | كلمة سر طويلة عشوائية | أيوه |
 
@@ -67,35 +65,35 @@
   - مراجعة الطلبات الساعة 3:30.
 - المراجعة كل ساعة بتشتغل من GitHub Actions، وعشان تشتغل لازم تضيف في GitHub ← Settings ← Secrets and variables ← Actions:
   - Secret اسمه `CRON_SECRET` بنفس القيمة اللي في Vercel.
-  - Variable اسمه `SITE_URL` قيمته `https://a.com`.
+  - Variable اسمه `SITE_URL` قيمته `https://www.magicherbal.com`.
 - تقدر تجرّبها بإيدك من تبويب Actions ← Reconcile orders ← Run workflow.
 
 ## 5. الـ Webhook بتاع EasyOrders
 
 1. في لوحة EasyOrders ← Public API ← Webhooks ضيف webhook جديد:
-   - الرابط: `https://a.com/api/webhooks/easyorders`
-   - الـ secret: نفس قيمة `EASYORDERS_WEBHOOK_SECRET`.
+   - الرابط: `https://www.magicherbal.com/api/webhooks/easyorders`
+   - الـ secret: نفس قيمة `EASYORDERS_WEBHOOK_SECRET` بالظبط، من غير مسافات.
 2. فعّل حدثين: إنشاء طلب، وتغيير حالة الطلب.
 
 ## 6. أول حساب مالك
 
-1. سجّل في `https://partners.a.com/register` (أو بجوجل).
+1. سجّل في `https://partners.magicherbal.com/register` (أو بجوجل).
 2. من جهازك (و`.env.local` متوصل بقاعدة البيانات الحقيقية) شغّل:
    ```bash
    npm run user:set-role -- your@email.com owner
    ```
-3. ادخل على `https://partners.a.com/admin/settings` واملا بيانات التواصل، ونسب العمولة، وأسعار الشحن، وربط الحالات.
+3. ادخل على `https://partners.magicherbal.com/admin/settings` واملا بيانات التواصل، ونسب العمولة، وأسعار الشحن، وربط الحالات.
 4. من صفحة المنتجات اعمل مزامنة، وبعدها حدد نسبة العمولة وفعّل المنتجات للمسوقين.
 
 ## 7. اختبار سريع بعد النشر
 
-- [ ] `https://a.com` بيفتح، والمنتجات ظاهرة.
-- [ ] `https://a.com/partners/login` بيحوّلك على الرئيسية.
-- [ ] `https://partners.a.com/dashboard` من غير تسجيل دخول بيحوّلك على `/login`.
+- [ ] `https://www.magicherbal.com` بيفتح، والمنتجات ظاهرة.
+- [ ] `https://www.magicherbal.com/partners/login` بيحوّلك على الرئيسية.
+- [ ] `https://partners.magicherbal.com/dashboard` من غير تسجيل دخول بيحوّلك على `/login`.
 - [ ] تسجيل الدخول بجوجل بيرجعك على المنصة.
-- [ ] لينك مسوق `https://a.com/r/CODE` بيفتح المتجر، والطلب بيتسجل على المسوق.
+- [ ] لينك مسوق `https://www.magicherbal.com/r/CODE` بيفتح المتجر، والطلب بيتسجل على المسوق.
 - [ ] طلب تجريبي بيوصل EasyOrders، ولما تغيّر حالته هناك بتتغير عندنا.
-- [ ] افتح `https://a.com/api/cron/reconcile` من المتصفح، المفروض يرجع `401`.
+- [ ] افتح `https://www.magicherbal.com/api/cron/reconcile` من المتصفح، المفروض يرجع `401`.
 
 ## الاختبارات على جهازك
 

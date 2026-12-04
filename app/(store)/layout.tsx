@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/store/Navbar";
 import Footer from "@/components/store/Footer";
+import { WhatsappFloat } from "@/components/store/WhatsappFloat";
 import { INTRO_SCRIPT, IntroSplash } from "@/components/brand/IntroSplash";
 import { getStoreCategories } from "@/lib/catalog/queries";
 import { getStoreContact } from "@/lib/store-contact";
@@ -40,6 +41,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
       <Navbar categories={categories} />
       <div className="flex flex-1 flex-col">{children}</div>
       <Footer categories={categories} contact={contact} />
+      {contact.whatsapp ? <WhatsappFloat phone={contact.whatsapp} /> : null}
     </>
   );
 }

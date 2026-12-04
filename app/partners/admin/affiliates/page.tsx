@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { QuickApproveButton } from "@/components/admin/QuickApproveButton";
 import { PanelSkeleton } from "@/components/partners/PartnersShell";
 import { Input } from "@/components/ui/input";
 import { requireStaff } from "@/lib/auth/session";
@@ -21,7 +22,10 @@ async function AffiliatesTable({ searchParams }: { searchParams: PageProps<"/par
   const status = TABS.includes(sp.status as AffiliateStatus) ? (sp.status as AffiliateStatus | "all") : "pending";
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "";
 
+  // Owner/staff accounts are not affiliates, even if they once registered as one.
+  const onlyAffiliates: Prisma.AffiliateWhereInput = { user: { role: "affiliate" } };
   const where: Prisma.AffiliateWhereInput = {
+    AND: [onlyAffiliates],
     ...(status === "all" ? {} : { status }),
     ...(q
       ? {
@@ -35,7 +39,7 @@ async function AffiliatesTable({ searchParams }: { searchParams: PageProps<"/par
       : {}),
   };
   const [counts, rows] = await Promise.all([
-    db().affiliate.groupBy({ by: ["status"], _count: { _all: true } }),
+    db().affiliate.groupBy({ by: ["status"], where: onlyAffiliates, _count: { _all: true } }),
     db().affiliate.findMany({
       where,
       orderBy: { createdAt: "desc" },
@@ -73,10 +77,10 @@ async function AffiliatesTable({ searchParams }: { searchParams: PageProps<"/par
         </form>
       </div>
       <div className="overflow-x-auto rounded-2xl border border-white/[0.07]">
-        <table className="w-full min-w-[860px] text-sm">
+        <table className="w-full min-w-[960px] text-sm">
           <thead className="bg-surface-2 text-xs text-slate-400">
             <tr>
-              {["المسوّق", "الكود", "الموبايل", "المحافظة", "الحالة", "اللينك", "الطلبات", "التسجيل"].map((h) => (
+              {["المسوّق", "الكود", "الموبايل", "المحافظة", "الحالة", "اللينك", "الطلبات", "التسجيل", "إجراء"].map((h) => (
                 <th key={h} scope="col" className="px-4 py-3 text-start font-semibold">{h}</th>
               ))}
             </tr>
@@ -95,10 +99,18 @@ async function AffiliatesTable({ searchParams }: { searchParams: PageProps<"/par
                 <td className="px-4 py-3">{a.linkEnabled ? <span className="text-success">شغال</span> : <span className="text-slate-500">متوقف</span>}</td>
                 <td className="px-4 py-3 text-slate-300">{formatNumber(a._count.orders)}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-slate-400">{dateFmt.format(a.createdAt)}</td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    {a.status === "pending" ? <QuickApproveButton affiliateId={a.id} name={a.user.fullName} /> : null}
+                    <Link href={`/admin/affiliates/${a.id}`} title={`ملف ${a.user.fullName}`} className="inline-flex h-8 items-center rounded-lg border border-white/10 px-3 text-xs font-bold text-slate-200 hover:border-azure hover:text-azure">
+                      فتح الملف
+                    </Link>
+                  </div>
+                </td>
               </tr>
             ))}
             {rows.length === 0 ? (
-              <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-400">مفيش مسوّقين هنا.</td></tr>
+              <tr><td colSpan={9} className="px-4 py-8 text-center text-slate-400">مفيش مسوّقين هنا.</td></tr>
             ) : null}
           </tbody>
         </table>

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PanelSkeleton } from "@/components/partners/PartnersShell";
 import { ProductRatesTable } from "@/components/admin/ProductRatesTable";
 import { SyncNowButton } from "@/components/admin/SyncNowButton";
 import { requireStaff } from "@/lib/auth/session";
@@ -10,7 +12,7 @@ export const metadata: Metadata = { title: "المنتجات والعمولات"
 
 const dateFmt = new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium", timeStyle: "short" });
 
-export default async function AdminProductsPage() {
+async function AdminProductsContent() {
   const user = await requireStaff();
   const [lastRun, counts, products] = await Promise.all([
     db().syncRun.findFirst({ where: { kind: "products" }, orderBy: { startedAt: "desc" } }),
@@ -54,5 +56,13 @@ export default async function AdminProductsPage() {
       ) : null}
       <ProductRatesTable rows={products} canEdit={user.role === "owner"} />
     </main>
+  );
+}
+
+export default function AdminProductsPage() {
+  return (
+    <Suspense fallback={<PanelSkeleton />}>
+      <AdminProductsContent />
+    </Suspense>
   );
 }

@@ -77,7 +77,7 @@ async function Finance() {
       </div>
       {webhookFailed > 0 ? (
         <p className="rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning">
-          فيه {formatNumber(webhookFailed)} إشعار من EasyOrders فشل في المعالجة. هيتعاد أوتوماتيك كل نص ساعة.
+          فيه {formatNumber(webhookFailed)} إشعار من EasyOrders فشل في المعالجة. هيتعاد أوتوماتيك كل ساعة.
         </p>
       ) : null}
 

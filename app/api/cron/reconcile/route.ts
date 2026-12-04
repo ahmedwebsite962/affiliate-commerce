@@ -15,7 +15,7 @@ const ORDER_REFRESHES = 20;
 const STALE_MS = 30 * 60_000;
 
 /**
- * Every 30 min: retry failed webhooks, re-fetch open orders not synced recently
+ * Hourly (GitHub Actions) + daily (Vercel): retry failed webhooks, re-fetch open orders not synced recently
  * (missed webhooks), then approve holding commissions whose return window ended.
  */
 export async function GET(request: Request): Promise<NextResponse> {

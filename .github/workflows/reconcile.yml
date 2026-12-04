@@ -1,0 +1,30 @@
+# Hourly order/commission reconcile. Vercel Hobby only allows daily crons, so the frequent run
+# lives here. Needs repo secret CRON_SECRET (same value as on Vercel) and repo variable SITE_URL
+# (e.g. https://a.com). Skips quietly until both are set.
+name: Reconcile orders
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call /api/cron/reconcile
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          if [ -z "$CRON_SECRET" ] || [ -z "$SITE_URL" ]; then
+            echo "CRON_SECRET or SITE_URL not set — skipping."
+            exit 0
+          fi
+          status=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 150 \
+            -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/reconcile")
+          echo "HTTP $status"
+          test "$status" = "200"

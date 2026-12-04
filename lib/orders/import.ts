@@ -1,5 +1,7 @@
 import "server-only";
 import { writeAudit } from "@/lib/admin/audit";
+import { syncOrderCommission } from "@/lib/finance/commissions";
+import { fraudFlagsFor } from "@/lib/finance/fraud";
 import { db } from "@/lib/db/prisma";
 import { stageForStatus } from "@/lib/domain/orders";
 import { importedLineEconomics, sumLines } from "@/lib/domain/pricing";
@@ -102,7 +104,7 @@ export async function importPlatformOrder(platform: CommercePlatform, opts: Impo
         subtotal: totals.subtotal,
         shippingCost: remote.shippingCost,
         total: totals.subtotal + remote.shippingCost,
-        fraudFlags: affiliate.phone === phone ? ["self_purchase"] : [],
+        fraudFlags: await fraudFlagsFor(tx, { customerPhone: phone, affiliatePhone: affiliate.phone, at: remote.createdAt ?? now }),
         createdAt: remote.createdAt ?? now,
         deliveredAt: stage === "delivered" ? now : null,
         lastSyncedAt: now,
@@ -126,6 +128,7 @@ export async function importPlatformOrder(platform: CommercePlatform, opts: Impo
       },
       select: { id: true },
     });
+    await syncOrderCommission(tx, o.id, now);
     if (opts.whatsappRequestId) {
       await tx.whatsappRequest.update({
         where: { id: opts.whatsappRequestId },

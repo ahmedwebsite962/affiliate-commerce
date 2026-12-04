@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Wallet } from "lucide-react";
 import { Suspense } from "react";
 import { AffiliateProfile } from "@/components/partners/AffiliateProfile";
 import { PanelSkeleton } from "@/components/partners/PartnersShell";
@@ -7,6 +9,8 @@ import { PeriodFilter } from "@/components/partners/PeriodFilter";
 import { getAffiliateProfile } from "@/lib/affiliates/profile";
 import { requireActiveAffiliate } from "@/lib/auth/session";
 import { parsePeriod, periodRange } from "@/lib/domain/period";
+import { walletSummary } from "@/lib/finance/wallet";
+import { formatEGP } from "@/lib/money";
 
 export const metadata: Metadata = { title: "لوحتي" };
 
@@ -17,9 +21,29 @@ async function Profile({ searchParams }: { searchParams: PageProps<"/partners/da
   const from = typeof sp.from === "string" ? sp.from : undefined;
   const to = typeof sp.to === "string" ? sp.to : undefined;
   // Always the SESSION affiliate — never an id from the URL.
-  const data = await getAffiliateProfile(affiliate.id, periodRange(period, new Date(), { from, to }));
+  const [data, wallet] = await Promise.all([
+    getAffiliateProfile(affiliate.id, periodRange(period, new Date(), { from, to })),
+    walletSummary(affiliate.id),
+  ]);
   if (!data) notFound();
-  return <AffiliateProfile data={data} filter={<PeriodFilter basePath="/dashboard" period={period} from={from} to={to} />} />;
+  return (
+    <div className="space-y-6">
+      <Link
+        href="/wallet"
+        title="المحفظة وطلب السحب"
+        className="flex flex-wrap items-center gap-4 rounded-2xl border border-gold/40 bg-gold/[0.06] p-5 transition-colors hover:border-gold"
+      >
+        <Wallet aria-hidden="true" className="h-8 w-8 text-gold" />
+        <div>
+          <p className="text-xs text-slate-400">متاح للسحب</p>
+          <p className="text-2xl font-extrabold text-gold">{formatEGP(wallet.balance)}</p>
+        </div>
+        <p className="text-sm text-slate-300">معلّق: {formatEGP(wallet.pending + wallet.holding)}</p>
+        <span className="ms-auto text-sm font-bold text-azure">اطلب سحب ←</span>
+      </Link>
+      <AffiliateProfile data={data} filter={<PeriodFilter basePath="/dashboard" period={period} from={from} to={to} />} />
+    </div>
+  );
 }
 
 export default function AffiliateDashboardPage({ searchParams }: PageProps<"/partners/dashboard">) {

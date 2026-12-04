@@ -46,9 +46,12 @@ Each phase ends with `npm run build` + `npm run lint` green, a **local** commit 
 - [ ] Order routing decision: our checkout (needs `orders:create`) vs redirect to the EasyOrders storefront with `?ref=` (verified: EO stores it as `metadata.referral_code`)
 
 ## Phase 5 — Money
-- [ ] Webhooks (secret header, dedupe, re-fetch order), status mappings UI, commission state machine
-- [ ] Ledger, wallet, payouts (serializable tx, owner-only approve/pay, receipts in Storage)
-- [ ] Crons: release-commissions, reconcile-orders; fraud flags; audit logs; admin finance screens
+- [x] Webhook `/api/webhooks/easyorders` (`secret` header, sha256 dedupe, PII-free event copy, always re-fetch the order). Unknown order + `referral_code` of an active affiliate → imported as a link order
+- [x] Commission state machine (`lib/domain/commission.ts`): pending → approved on delivery (or holding until the return window ends) → reversed on return; cancelled on cancel/refuse; fraud-flagged orders wait for the owner
+- [x] Ledger + wallet (`lib/finance`), affiliate `/wallet` (balance, payout request, methods, history), owner `/admin/payouts` (review / paid with ref + receipt in private Storage bucket / reject → release) and `/admin/finance` (overview, review queue, cancel/reverse, manual adjustments)
+- [x] Cron `/api/cron/reconcile` every 30 min: retry failed webhooks, refresh stale open orders, release eligible commissions
+- [x] Fraud flags (self purchase, same phone same day), delivery-rate watch on the admin affiliate page; owner settings for money rules, status mappings and shipping prices
+- [ ] Owner: create the EasyOrders webhook (URL + secret → `EASYORDERS_WEBHOOK_SECRET`) once deployed
 
 ## Phase 6 — Wow layer
 - [ ] Intro splash, 3D rotating logo (needs SVG logo), 3D cards/stage/hero, motion system, perf pass

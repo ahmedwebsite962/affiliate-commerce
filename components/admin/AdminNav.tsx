@@ -12,6 +12,8 @@ const LINKS: { href: string; label: string; allowed: (u: NavUser) => boolean }[]
   { href: "/admin/orders", label: "الطلبات", allowed: (u) => hasPermission(u, "orders_view") },
   { href: "/admin/whatsapp", label: "طلبات واتساب", allowed: (u) => hasPermission(u, "whatsapp_manage") },
   { href: "/admin/products", label: "المنتجات والعمولات", allowed: (u) => hasPermission(u, "products_view") },
+  { href: "/admin/finance", label: "المالية", allowed: (u) => u.role === "owner" },
+  { href: "/admin/payouts", label: "طلبات السحب", allowed: (u) => u.role === "owner" },
   { href: "/admin/team", label: "الفريق والصلاحيات", allowed: (u) => u.role === "owner" },
   { href: "/admin/settings", label: "الإعدادات", allowed: (u) => u.role === "owner" },
 ];

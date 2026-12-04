@@ -12,6 +12,10 @@ type Values = {
   ownerWhatsapp: string;
   maxMarkupPercent: number | null;
   showHiddenProducts: boolean;
+  returnWindowDays: number;
+  minPayoutEgp: number;
+  fraudDeliveryRatePercent: number;
+  fraudMinOrders: number;
 };
 
 export function SettingsForm({ initial, canEdit }: { initial: Values; canEdit: boolean }) {
@@ -29,6 +33,10 @@ export function SettingsForm({ initial, canEdit }: { initial: Values; canEdit: b
         ownerWhatsapp: String(fd.get("ownerWhatsapp") ?? ""),
         maxMarkupPercent: markup === "" ? null : Number(markup),
         showHiddenProducts: fd.get("showHiddenProducts") === "on",
+        returnWindowDays: Number(fd.get("returnWindowDays")),
+        minPayoutEgp: Number(fd.get("minPayoutEgp")),
+        fraudDeliveryRatePercent: Number(fd.get("fraudDeliveryRatePercent")),
+        fraudMinOrders: Number(fd.get("fraudMinOrders")),
       });
       setMsg(res.ok ? { ok: true, text: res.message ?? "تم." } : { ok: false, text: res.message });
     });
@@ -50,6 +58,21 @@ export function SettingsForm({ initial, canEdit }: { initial: Values; canEdit: b
         </Field>
         <Field id="maxMarkupPercent" label="أقصى زيادة على سعر المتجر في طلبات واتساب (%)" hint="سيبه فاضي = من غير حد أقصى">
           <Input id="maxMarkupPercent" name="maxMarkupPercent" inputMode="decimal" defaultValue={initial.maxMarkupPercent ?? ""} className="w-32" />
+        </Field>
+      </fieldset>
+      <fieldset disabled={!canEdit || pending} className="space-y-5 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5">
+        <legend className="px-2 text-sm font-extrabold text-gold">الفلوس والسحب</legend>
+        <Field id="returnWindowDays" label="العمولة تبقى متاحة للسحب بعد التسليم بـ (أيام)" hint="0 = أول ما الطلب يتسلّم">
+          <Input id="returnWindowDays" name="returnWindowDays" type="number" min={0} max={90} defaultValue={initial.returnWindowDays} className="w-32" />
+        </Field>
+        <Field id="minPayoutEgp" label="الحد الأدنى للسحب (جنيه)">
+          <Input id="minPayoutEgp" name="minPayoutEgp" type="number" min={0} step="1" defaultValue={initial.minPayoutEgp} className="w-40" />
+        </Field>
+        <Field id="fraudDeliveryRatePercent" label="نسبة التسليم اللي تحتها المسوّق يبقى تحت المراقبة (%)">
+          <Input id="fraudDeliveryRatePercent" name="fraudDeliveryRatePercent" type="number" min={0} max={100} defaultValue={initial.fraudDeliveryRatePercent} className="w-32" />
+        </Field>
+        <Field id="fraudMinOrders" label="بعد كام طلب منتهي نبدأ نحسب نسبة التسليم">
+          <Input id="fraudMinOrders" name="fraudMinOrders" type="number" min={0} defaultValue={initial.fraudMinOrders} className="w-32" />
         </Field>
       </fieldset>
       <fieldset disabled={!canEdit || pending} className="space-y-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5">

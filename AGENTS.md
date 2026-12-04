@@ -48,7 +48,11 @@ platform (`partners.a.com`: affiliate dashboard + owner admin). See `PLAN.md` fo
 - commission = store_unit_price × qty × rate (shipping excluded); markup = (affiliate_unit_price − store_unit_price) × qty.
   Snapshot rate + amounts on `order_items` at creation. Never below store price. Link orders have no markup.
 - Commission is withdrawable as soon as the order stage becomes `delivered` (`settings.return_window_days = 0`);
-  cancelled on cancelled/refused/returned. Status changes go through `applyOrderStatus` (`lib/orders/status.ts`).
+  cancelled on cancelled/refused/returned. Status changes go through `applyOrderStatus` (`lib/orders/status.ts`),
+  which calls `syncOrderCommission` (`lib/finance/commissions.ts`) in the same transaction; the rules are pure in
+  `lib/domain/commission.ts`. Every order create path must call `syncOrderCommission` inside its transaction.
+- EasyOrders webhooks (`app/api/webhooks/easyorders`) are never trusted: store a PII-free copy, then re-fetch the order
+  (`syncPlatformOrder`, `lib/orders/sync.ts`). Failed events are retried by `/api/cron/reconcile`.
 - Checkout never trusts client prices: `priceCart` re-prices from the DB; `placeOrder` is idempotent via `checkout_intents`.
 - Wallet = SUM(`ledger_entries`) — append-only (DB trigger). No mutable balance column, ever.
 - Payout request: balance check + `payout_hold` in the same serializable transaction. One open request per affiliate (partial unique index).

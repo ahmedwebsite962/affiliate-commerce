@@ -13,6 +13,9 @@ import { requirePermission } from "@/lib/auth/session";
 import { db } from "@/lib/db/prisma";
 import { AFFILIATE_STATUS_LABEL } from "@/lib/domain/affiliate-status";
 import { parsePeriod, periodRange } from "@/lib/domain/period";
+import { affiliateDeliveryRate } from "@/lib/finance/delivery-rate";
+import { walletSummary } from "@/lib/finance/wallet";
+import { formatEGP, formatNumber, formatRateBp } from "@/lib/money";
 
 export const metadata: Metadata = { title: "ملف المسوّق" };
 
@@ -36,12 +39,15 @@ async function AdminAffiliate({
   const from = typeof sp.from === "string" ? sp.from : undefined;
   const to = typeof sp.to === "string" ? sp.to : undefined;
 
-  const [admin, data] = await Promise.all([
+  const isOwner = viewer.role === "owner";
+  const [admin, data, delivery, wallet] = await Promise.all([
     db().affiliate.findUnique({
       where: { id },
       select: { status: true, linkEnabled: true, adminNotes: true, rejectionReason: true, phone: true, user: { select: { email: true } } },
     }),
     getAffiliateProfile(id, periodRange(period, new Date(), { from, to })),
+    affiliateDeliveryRate(id),
+    isOwner ? walletSummary(id) : Promise.resolve(null),
   ]);
   if (!admin || !data) notFound();
   const basePath = `/admin/affiliates/${id}`;
@@ -55,6 +61,21 @@ async function AdminAffiliate({
           <p>الإيميل: <span dir="ltr">{admin.user.email}</span></p>
           <p>الموبايل: <span dir="ltr">{admin.phone}</span></p>
           <p>لينك الإحالة: {admin.linkEnabled ? "شغال" : "متوقف"}</p>
+          <p>
+            نسبة التسليم:{" "}
+            <span className={delivery.watch ? "font-bold text-danger" : "font-bold text-white"}>
+              {delivery.rateBp === null ? "—" : formatRateBp(delivery.rateBp)}
+            </span>{" "}
+            <span className="text-xs text-slate-500">({formatNumber(delivery.delivered)} من {formatNumber(delivery.finished)} طلب منتهي)</span>
+            {delivery.watch ? <span className="ms-2 rounded-full bg-danger/15 px-2 py-0.5 text-xs font-bold text-danger">تحت المراقبة</span> : null}
+          </p>
+          {wallet ? (
+            <p>
+              المحفظة: <span className="font-bold text-gold">{formatEGP(wallet.balance)}</span> متاح •{" "}
+              {formatEGP(wallet.pending + wallet.holding)} معلّق • {formatEGP(wallet.paidOut)} اتحوّل{" "}
+              <Link href="/admin/finance" className="text-xs text-azure hover:text-gold" title="المالية والتسويات">تسوية</Link>
+            </p>
+          ) : null}
         </div>
         <div className="lg:col-span-2">
           {hasPermission(viewer, "affiliates_manage") ? (

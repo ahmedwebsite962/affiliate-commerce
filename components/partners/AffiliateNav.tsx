@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, LogOut, MessageCircle, Package, Settings, Star } from "lucide-react";
+import { LayoutDashboard, LogOut, MessageCircle, Package, Settings, Star, Wallet } from "lucide-react";
 import { signOutAction } from "@/lib/auth/actions";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/catalog", label: "الكتالوج", icon: Package },
   { href: "/my-products", label: "منتجاتي", icon: Star },
   { href: "/whatsapp", label: "طلبات واتساب", icon: MessageCircle },
+  { href: "/wallet", label: "المحفظة", icon: Wallet },
   { href: "/settings", label: "الإعدادات", icon: Settings },
 ] as const;
 

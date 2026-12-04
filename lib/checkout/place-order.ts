@@ -1,4 +1,6 @@
 import "server-only";
+import { syncOrderCommission } from "@/lib/finance/commissions";
+import { fraudFlagsFor } from "@/lib/finance/fraud";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 import { Prisma } from "@/lib/generated/prisma/client";
 import type { OrderStage } from "@/lib/generated/prisma/enums";
@@ -198,7 +200,9 @@ export async function placeOrder(
         whatsappRequestId: attribution?.source === "whatsapp" ? attribution.whatsappRequestId : null,
         createdById: attribution?.source === "whatsapp" ? attribution.createdById : null,
         source: attribution?.source ?? "direct",
-        fraudFlags: attribution?.affiliatePhone && attribution.affiliatePhone === input.phone ? ["self_purchase"] : [],
+        fraudFlags: attribution
+          ? await fraudFlagsFor(tx, { customerPhone: input.phone, affiliatePhone: attribution.affiliatePhone ?? null, at: new Date() })
+          : [],
         eoStatus: created.status,
         stage,
         customerName: input.fullName,
@@ -232,6 +236,7 @@ export async function placeOrder(
       },
       select: { id: true },
     });
+    await syncOrderCommission(tx, o.id);
     await tx.checkoutIntent.update({ where: { id: intentId }, data: { status: "succeeded", orderId: o.id, error: null } });
     if (attribution?.source === "whatsapp") {
       await tx.whatsappRequest.update({

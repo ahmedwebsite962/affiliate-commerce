@@ -2,6 +2,7 @@ import "server-only";
 import type { OrderStage } from "@/lib/generated/prisma/client";
 import { db } from "@/lib/db/prisma";
 import { FINAL_STAGES, stageForStatus } from "@/lib/domain/orders";
+import { syncOrderCommission } from "@/lib/finance/commissions";
 import type { CommercePlatform } from "@/lib/integrations/platform";
 
 async function statusMappings(): Promise<Map<string, OrderStage>> {
@@ -11,8 +12,7 @@ async function statusMappings(): Promise<Map<string, OrderStage>> {
 
 /**
  * Apply a platform status to one of our orders (webhook, reconcile, tracking refresh).
- * Phase 5 extends this to move the order's commission (approve on delivery, cancel on cancel/return)
- * inside the same transaction.
+ * Moves the order's commission (approve on delivery, cancel/reverse on cancel/return) in the same transaction.
  */
 export async function applyOrderStatus(orderId: string, eoStatus: string): Promise<{ stage: OrderStage; changed: boolean }> {
   const { stage } = stageForStatus(eoStatus, await statusMappings());
@@ -37,6 +37,7 @@ export async function applyOrderStatus(orderId: string, eoStatus: string): Promi
         closedAt: FINAL_STAGES.includes(stage) ? (order.closedAt ?? now) : null,
       },
     });
+    await syncOrderCommission(tx, orderId, now);
     return { stage, changed: true };
   });
 }

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db/prisma";
 import { Prisma } from "@/lib/generated/prisma/client";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { loginSchema, registerSchema } from "@/lib/validation/auth";
 import { generateAffiliateCode } from "@/lib/domain/affiliate-code";
@@ -43,6 +44,9 @@ export async function signInAction(_prev: AuthFormState, formData: FormData): Pr
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error || !data.user) {
+    if (error?.code === "email_not_confirmed") {
+      return { error: "الإيميل ده لسه متأكدش. افتح رسالة التأكيد في بريدك، أو كلّم الإدارة.", values };
+    }
     return { error: "البريد الإلكتروني أو كلمة المرور غير صحيحة", values };
   }
 
@@ -73,13 +77,23 @@ export async function registerAction(_prev: AuthFormState, formData: FormData): 
   const existing = await db().user.findUnique({ where: { email: input.email }, select: { id: true } });
   if (existing) return { fieldErrors: { email: "البريد ده مسجّل قبل كده" }, values };
 
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.auth.signUp({
+  // Created server-side and pre-confirmed: every affiliate is approved by the admin anyway, and
+  // Supabase confirmation e-mails are heavily rate-limited (a blocked first login is the worse outcome).
+  const admin = supabaseAdmin();
+  const { data, error } = await admin.auth.admin.createUser({
     email: input.email,
     password: input.password,
-    options: { data: { full_name: input.fullName } },
+    email_confirm: true,
+    user_metadata: { full_name: input.fullName },
   });
   if (error || !data.user) {
+    if (error?.code === "email_exists" || error?.status === 422) {
+      return { fieldErrors: { email: "البريد ده مسجّل قبل كده" }, values };
+    }
+    if (error?.code === "weak_password") {
+      return { fieldErrors: { password: "كلمة المرور ضعيفة، جرّب واحدة أطول فيها أرقام وحروف" }, values };
+    }
+    console.error("[register] createUser failed", error?.code ?? error?.message);
     return { error: "تعذّر إنشاء الحساب، حاول مرة أخرى.", values };
   }
   const authUserId = data.user.id;
@@ -113,10 +127,18 @@ export async function registerAction(_prev: AuthFormState, formData: FormData): 
         e instanceof Prisma.PrismaClientKnownRequestError &&
         e.code === "P2002" &&
         JSON.stringify(e.meta ?? {}).includes("code");
-      if (!isCodeCollision || attempt === 4) throw e;
+      if (!isCodeCollision || attempt === 4) {
+        // Do not leave an auth user without our user/affiliate rows (the e-mail would be blocked forever).
+        await admin.auth.admin.deleteUser(authUserId).catch(() => undefined);
+        throw e;
+      }
     }
   }
 
+  // Start the session right away.
+  const supabase = await createSupabaseServerClient();
+  const { error: signInError } = await supabase.auth.signInWithPassword({ email: input.email, password: input.password });
+  if (signInError) redirect("/login");
   redirect("/pending-approval");
 }
 

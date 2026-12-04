@@ -38,7 +38,7 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
                   i === active ? "border-gold" : "border-white/10 hover:border-azure/60",
                 )}
               >
-                <Image src={src} alt={`${name} — صورة مصغرة ${i + 1}`} fill sizes="96px" className="object-cover" />
+                <Image src={src} alt={`${name} — صورة مصغرة ${i + 1}`} title={name} fill sizes="96px" className="object-cover" />
               </button>
             </li>
           ))}

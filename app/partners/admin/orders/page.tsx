@@ -42,7 +42,7 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/partners/adm
       <ul className="mb-4 flex flex-wrap gap-1 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-1">
         {[null, ...SOURCES].map((s) => (
           <li key={s ?? "all"}>
-            <Link href={s ? `/admin/orders?source=${s}` : "/admin/orders"} aria-current={source === s ? "true" : undefined}
+            <Link href={s ? `/admin/orders?source=${s}` : "/admin/orders"} title={s ? `طلبات ${SOURCE_LABEL[s]}` : "كل الطلبات"} aria-current={source === s ? "true" : undefined}
               className={cn("block rounded-xl px-3.5 py-1.5 text-xs font-bold", source === s ? "bg-gold text-ink" : "text-slate-300 hover:text-azure")}>
               {s ? SOURCE_LABEL[s] : "الكل"} ({formatNumber(s ? (counts.find((c) => c.source === s)?._count._all ?? 0) : total)})
             </Link>
@@ -65,7 +65,7 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/partners/adm
                   </td>
                   <td className="whitespace-nowrap px-3 py-3 text-slate-400">{dateFmt.format(o.createdAt)}</td>
                   <td className="px-3 py-3 text-slate-300">{SOURCE_LABEL[o.source]}</td>
-                  <td className="px-3 py-3">{o.affiliate ? <Link href={`/admin/affiliates/${o.affiliate.id}`} dir="ltr" className="text-gold hover:text-azure">{o.affiliate.code}</Link> : <span className="text-slate-500">—</span>}</td>
+                  <td className="px-3 py-3">{o.affiliate ? <Link href={`/admin/affiliates/${o.affiliate.id}`} title="ملف المسوّق" dir="ltr" className="text-gold hover:text-azure">{o.affiliate.code}</Link> : <span className="text-slate-500">—</span>}</td>
                   <td className="px-3 py-3 text-slate-200">{o.customerName}<p className="text-xs text-slate-500" dir="ltr">{o.customerPhone}</p></td>
                   <td className="max-w-xs px-3 py-3 text-slate-300"><span className="line-clamp-2">{o.items.map((i) => `${i.productName} × ${i.qty}`).join("، ")}</span></td>
                   <td className="whitespace-nowrap px-3 py-3 text-white">{formatEGPAmount(o.total)} ج.م</td>

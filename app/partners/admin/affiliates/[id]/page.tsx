@@ -54,7 +54,7 @@ async function AdminAffiliate({
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/affiliates" className="text-xs text-slate-400 hover:text-azure">← كل المسوّقين</Link>
+      <Link href="/admin/affiliates" title="كل المسوّقين" className="text-xs text-slate-400 hover:text-azure">← كل المسوّقين</Link>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-1 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5 text-sm text-slate-300">
           <p>الحالة: <span className="font-bold text-white">{AFFILIATE_STATUS_LABEL[admin.status]}</span></p>

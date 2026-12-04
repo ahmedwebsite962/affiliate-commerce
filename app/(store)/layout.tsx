@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/store/Navbar";
 import Footer from "@/components/store/Footer";
+import { INTRO_SCRIPT, IntroSplash } from "@/components/brand/IntroSplash";
 import { getStoreCategories } from "@/lib/catalog/queries";
+import { getStoreContact } from "@/lib/store-contact";
 import { BRAND_NAME, STORE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -30,12 +32,14 @@ export const metadata: Metadata = {
 };
 
 export default async function StoreLayout({ children }: LayoutProps<"/">) {
-  const categories = await getStoreCategories();
+  const [categories, contact] = await Promise.all([getStoreCategories(), getStoreContact()]);
   return (
     <>
+      <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+      <IntroSplash />
       <Navbar categories={categories} />
       <div className="flex flex-1 flex-col">{children}</div>
-      <Footer categories={categories} />
+      <Footer categories={categories} contact={contact} />
     </>
   );
 }

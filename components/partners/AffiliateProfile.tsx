@@ -89,7 +89,7 @@ export function AffiliateProfile({ data, filter }: { data: AffiliateProfileData;
                     <td className="px-4 py-3">
                       <a href={storeUrl(`/p/${p.slug}`)} title={p.name} target="_blank" rel="noopener" className="flex items-center gap-3 hover:text-azure">
                         <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-surface">
-                          {p.image ? <Image src={p.image} alt={p.name} fill sizes="40px" className="object-cover" /> : null}
+                          {p.image ? <Image src={p.image} alt={p.name} title={p.name} fill sizes="40px" className="object-cover" /> : null}
                         </span>
                         <span className="line-clamp-1 max-w-xs text-slate-200">{p.name}</span>
                       </a>

@@ -444,6 +444,7 @@ export default function ProductsSection({ products, categories }: Props) {
           <span className="line-clamp-1 font-semibold">{toastProduct}</span>
           <Link
             href="/cart"
+            title="سلة التسوق"
             className="me-2 rounded-lg bg-gold/15 px-3 py-1 text-xs font-bold text-gold transition-colors hover:bg-navy hover:text-azure"
           >
             عرض السلة

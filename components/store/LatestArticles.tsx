@@ -9,7 +9,7 @@ export async function LatestArticles() {
   if (articles.length === 0) return null;
   const [first, ...rest] = articles;
   return (
-    <section aria-labelledby="latest-articles-title" className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <section aria-labelledby="latest-articles-title" className="reveal mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="inline-flex items-center gap-2 text-xs font-bold text-gold">

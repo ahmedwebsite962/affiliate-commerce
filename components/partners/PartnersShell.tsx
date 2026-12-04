@@ -22,6 +22,7 @@ export function PartnersShell({ children }: { children: ReactNode }) {
               <Image
                 src="/logo.jpeg"
                 alt={`شعار ${BRAND_NAME}`}
+                title={BRAND_NAME}
                 fill
                 sizes="112px"
                 priority

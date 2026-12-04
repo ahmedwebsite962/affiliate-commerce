@@ -123,7 +123,7 @@ export function CheckoutForm({ shipping }: { shipping: ShippingOption[] }) {
             return (
               <li key={`${l.productId}:${l.variantId ?? ""}`} className="flex items-center gap-3">
                 <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-surface">
-                  {l.image ? <Image src={l.image} alt={l.name} fill sizes="56px" className="object-cover" /> : null}
+                  {l.image ? <Image src={l.image} alt={l.name} title={l.name} fill sizes="56px" className="object-cover" /> : null}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-1 text-sm font-semibold text-white">{l.name}</p>

@@ -27,6 +27,11 @@ async function Settings() {
         minPayoutEgp: s.minPayout / 100,
         fraudDeliveryRatePercent: s.fraudDeliveryRateBp / 100,
         fraudMinOrders: s.fraudMinOrders,
+        supportPhone: s.supportPhone ?? "",
+        supportEmail: s.supportEmail ?? "",
+        instagramUrl: s.instagramUrl ?? "",
+        facebookUrl: s.facebookUrl ?? "",
+        tiktokUrl: s.tiktokUrl ?? "",
       }}
     />
   );

@@ -71,7 +71,7 @@ export function CartView() {
           return (
             <li key={`${l.productId}:${l.variantId ?? ""}`} className="flex gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
               <Link href={`/p/${l.slug}`} title={l.name} className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-surface">
-                {l.image ? <Image src={l.image} alt={l.name} fill sizes="96px" className="object-cover" /> : null}
+                {l.image ? <Image src={l.image} alt={l.name} title={l.name} fill sizes="96px" className="object-cover" /> : null}
               </Link>
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <Link href={`/p/${l.slug}`} title={l.name} className="line-clamp-2 text-sm font-bold text-white hover:text-gold">

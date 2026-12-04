@@ -64,6 +64,7 @@ async function AffiliatesTable({ searchParams }: { searchParams: PageProps<"/par
             <li key={t}>
               <Link
                 href={`/admin/affiliates?status=${t}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
+                title={`عرض المسوّقين: ${t === "all" ? "الكل" : AFFILIATE_STATUS_LABEL[t]}`}
                 aria-current={status === t ? "true" : undefined}
                 className={cn("block rounded-xl px-3.5 py-1.5 text-xs font-bold", status === t ? "bg-gold text-ink" : "text-slate-300 hover:text-azure")}
               >
@@ -91,7 +92,7 @@ async function AffiliatesTable({ searchParams }: { searchParams: PageProps<"/par
             {rows.map((a) => (
               <tr key={a.id} className="hover:bg-white/[0.02]">
                 <td className="px-4 py-3">
-                  <Link href={`/admin/affiliates/${a.id}`} className="font-bold text-white hover:text-gold">{a.user.fullName}</Link>
+                  <Link href={`/admin/affiliates/${a.id}`} title={`ملف ${a.user.fullName}`} className="font-bold text-white hover:text-gold">{a.user.fullName}</Link>
                   <p className="text-xs text-slate-500" dir="ltr">{a.user.email}</p>
                 </td>
                 <td className="px-4 py-3 font-bold text-gold" dir="ltr">{a.code}</td>

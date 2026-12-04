@@ -41,7 +41,7 @@ async function Inbox({ searchParams }: { searchParams: PageProps<"/partners/admi
         <ul className="flex flex-wrap gap-1 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-1">
           {TABS.map((t) => (
             <li key={t}>
-              <Link href={`/admin/whatsapp?status=${t}`} aria-current={status === t && !refNumber ? "true" : undefined}
+              <Link href={`/admin/whatsapp?status=${t}`} title={`طلبات واتساب: ${WA_STATUS_LABEL[t]}`} aria-current={status === t && !refNumber ? "true" : undefined}
                 className={cn("block rounded-xl px-3.5 py-1.5 text-xs font-bold", status === t && !refNumber ? "bg-gold text-ink" : "text-slate-300 hover:text-azure")}>
                 {WA_STATUS_LABEL[t]} ({formatNumber(counts.find((c) => c.status === t)?._count._all ?? 0)})
               </Link>
@@ -61,7 +61,7 @@ async function Inbox({ searchParams }: { searchParams: PageProps<"/partners/admi
           <tbody className="divide-y divide-white/[0.05]">
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-white/[0.02]">
-                <td className="px-4 py-3"><Link href={`/admin/whatsapp/${r.id}`} dir="ltr" className="font-bold text-gold hover:text-azure">{whatsappRef(r.number)}</Link></td>
+                <td className="px-4 py-3"><Link href={`/admin/whatsapp/${r.id}`} title={`تفاصيل ${whatsappRef(r.number)}`} dir="ltr" className="font-bold text-gold hover:text-azure">{whatsappRef(r.number)}</Link></td>
                 <td className="px-4 py-3 text-slate-200">{r.affiliate.user.fullName} <span dir="ltr" className="text-xs text-slate-500">{r.affiliate.code}</span></td>
                 <td className="px-4 py-3 text-slate-200">{r.product.name}{r.variant ? ` — ${r.variant.label}` : ""}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-slate-400">{dateFmt.format(r.createdAt)}</td>

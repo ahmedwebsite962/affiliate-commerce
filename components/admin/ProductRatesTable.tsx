@@ -132,7 +132,7 @@ export function ProductRatesTable({ rows: initialRows, canEdit }: { rows: RateRo
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
                     <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-surface">
-                      {p.thumb ? <Image src={p.thumb} alt={p.name} fill sizes="40px" className="object-cover" /> : null}
+                      {p.thumb ? <Image src={p.thumb} alt={p.name} title={p.name} fill sizes="40px" className="object-cover" /> : null}
                     </span>
                     <span className="line-clamp-1 max-w-md text-slate-200">{p.name}</span>
                   </div>

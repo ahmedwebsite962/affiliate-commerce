@@ -7,6 +7,7 @@ function subscribeNoop(): () => void {
 }
 import Link from "next/link";
 import { partnersUrl } from "@/lib/site";
+import type { StoreContact } from "@/lib/store-contact";
 import Image from "next/image";
 import {
   ArrowUp,
@@ -19,7 +20,6 @@ import {
   CreditCard,
   Mail,
   Phone,
-  Clock,
   CheckCircle2,
   Send,
   PackageSearch,
@@ -31,12 +31,6 @@ const QUICK_LINKS = [
   { name: "المدونة", href: "/blog" },
   { name: "تتبع طلبك الآن", href: "/track" },
   { name: "سلة التسوق", href: "/cart" },
-];
-
-const LEGAL_LINKS = [
-  { name: "سياسة الاستبدال والاسترجاع", href: "/refund-policy" },
-  { name: "الشروط والأحكام", href: "/terms" },
-  { name: "سياسة الخصوصية", href: "/privacy-policy" },
 ];
 
 const TRUST_PILLARS = [
@@ -52,8 +46,8 @@ const TRUST_PILLARS = [
   },
   {
     icon: CreditCard,
-    title: "دفع مرن وآمن",
-    desc: "عند الاستلام أو بالبطاقات و InstaPay",
+    title: "الدفع عند الاستلام",
+    desc: "ادفع كاش لما الطلب يوصلك",
   },
   {
     icon: RefreshCw,
@@ -62,9 +56,16 @@ const TRUST_PILLARS = [
   },
 ];
 
-const PAYMENT_BADGES = ["الدفع عند الاستلام", "VISA", "Mastercard", "InstaPay"];
+const PAYMENT_BADGES = ["الدفع عند الاستلام"];
 
-export default function Footer({ categories }: { categories: { slug: string; name: string }[] }) {
+export default function Footer({ categories, contact }: { categories: { slug: string; name: string }[]; contact: StoreContact }) {
+  const telHref = contact.phone ? `tel:${contact.phone.replace(/^0/, "+20")}` : null;
+  const socials = [
+    contact.instagram ? { href: contact.instagram, label: "إنستجرام", icon: "instagram" as const } : null,
+    contact.tiktok ? { href: contact.tiktok, label: "تيك توك", icon: "tiktok" as const } : null,
+    contact.facebook ? { href: contact.facebook, label: "فيسبوك", icon: "facebook" as const } : null,
+    contact.whatsapp ? { href: `https://wa.me/${contact.whatsapp}`, label: "واتساب", icon: "whatsapp" as const } : null,
+  ].filter((x) => x !== null);
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   // Current year on the client; stable fallback during prerender (no hydration mismatch).
@@ -234,11 +235,12 @@ export default function Footer({ categories }: { categories: { slug: string; nam
         <div className="mt-12 grid grid-cols-1 gap-10 border-t border-white/10 pt-12 sm:grid-cols-2 lg:grid-cols-12">
           {/* العمود 1: الهوية واللوجو والسوشيال */}
           <div className="space-y-5 lg:col-span-4">
-            <Link href="/" className="group inline-block focus:outline-none">
+            <Link href="/" title="الصفحة الرئيسية" className="group inline-block focus:outline-none">
               <div className="relative h-16 w-40 overflow-hidden rounded-xl border border-gold/40 bg-surface-2 shadow-[0_0_25px_rgba(245,189,2,0.14)] transition-[border-color,box-shadow] duration-300 group-hover:border-gold group-hover:shadow-[0_0_32px_rgba(245,189,2,0.3)]">
                 <Image
                   src="/logo.jpeg"
                   alt="شعار Magic Partners"
+                  title="Magic Partners"
                   fill
                   sizes="160px"
                   className="object-cover object-center scale-[1.22] mix-blend-lighten"
@@ -263,53 +265,24 @@ export default function Footer({ categories }: { categories: { slug: string; nam
             </div>
 
             {/* أيقونات السوشيال ميديا */}
-            <div className="flex items-center gap-2.5 pt-1">
-              {/* Instagram */}
-              <a
-                href="#"
-                aria-label="إنستغرام"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-azure hover:bg-navy hover:text-azure"
-              >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                </svg>
-              </a>
-
-              {/* TikTok */}
-              <a
-                href="#"
-                aria-label="تيك توك"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-azure hover:bg-navy hover:text-azure"
-              >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
-                </svg>
-              </a>
-
-              {/* Facebook */}
-              <a
-                href="#"
-                aria-label="فيسبوك"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-azure hover:bg-navy hover:text-azure"
-              >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-                </svg>
-              </a>
-
-              {/* WhatsApp */}
-              <a
-                href="#"
-                aria-label="واتساب"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-gold hover:bg-gold/15 hover:text-gold"
-              >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-                </svg>
-              </a>
-            </div>
+            {socials.length ? (
+              <ul className="flex items-center gap-2.5 pt-1">
+                {socials.map((item) => (
+                  <li key={item.icon}>
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={item.label}
+                      title={`تابعنا على ${item.label}`}
+                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition-[translate,border-color,color,background-color] duration-200 hover:-translate-y-0.5 hover:border-azure hover:bg-navy hover:text-azure"
+                    >
+                      <SocialIcon name={item.icon} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
 
           {/* العمود 2: التصنيفات الأربعة */}
@@ -337,6 +310,7 @@ export default function Footer({ categories }: { categories: { slug: string; nam
               <li className="pt-1">
                 <Link
                   href="/search"
+                  title="تصفح كل الأقسام"
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-gold transition-colors hover:text-azure"
                 >
                   <span>تصفح كل الأقسام</span>
@@ -357,6 +331,7 @@ export default function Footer({ categories }: { categories: { slug: string; nam
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    title={item.name}
                     className="inline-flex items-center gap-1.5 text-sm text-slate-300 transition-all duration-200 hover:-translate-x-1 hover:text-azure"
                   >
                     <span>{item.name}</span>
@@ -365,20 +340,6 @@ export default function Footer({ categories }: { categories: { slug: string; nam
               ))}
             </ul>
 
-            <div className="mt-6 border-t border-white/10 pt-4">
-              <ul className="space-y-2">
-                {LEGAL_LINKS.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="text-xs text-slate-400 transition-colors hover:text-gold"
-                    >
-                      {item.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
 
           {/* العمود 4: التواصل السريع ووسائل الدفع */}
@@ -389,36 +350,47 @@ export default function Footer({ categories }: { categories: { slug: string; nam
             </h3>
 
             <div className="space-y-3">
-              <a
-                href="tel:+201000000000"
-                className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-xs text-slate-300 transition-colors hover:border-azure/50 hover:bg-navy/60 hover:text-white"
-              >
-                <Phone className="h-4 w-4 shrink-0 text-gold" />
-                <div>
-                  <p className="text-[11px] text-slate-400">خدمة العملاء والطلبات</p>
-                  <p dir="ltr" className="mt-0.5 text-right font-semibold text-white">
-                    +20 100 000 0000
-                  </p>
-                </div>
-              </a>
-
-              <a
-                href="mailto:support@magicpartners.com"
-                className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-xs text-slate-300 transition-colors hover:border-azure/50 hover:bg-navy/60 hover:text-white"
-              >
-                <Mail className="h-4 w-4 shrink-0 text-azure" />
-                <div className="min-w-0">
-                  <p className="text-[11px] text-slate-400">البريد الرسمي</p>
-                  <p className="mt-0.5 truncate font-semibold text-white">
-                    support@magicpartners.com
-                  </p>
-                </div>
-              </a>
-
-              <div className="flex items-center gap-2.5 px-1 text-xs text-slate-400">
-                <Clock className="h-3.5 w-3.5 shrink-0 text-gold" />
-                <span>يومياً من 10 صباحاً حتى 11 مساءً</span>
-              </div>
+              {telHref ? (
+                <a
+                  href={telHref}
+                  title="اتصل بخدمة العملاء"
+                  className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-xs text-slate-300 transition-colors hover:border-azure/50 hover:bg-navy/60 hover:text-white"
+                >
+                  <Phone className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+                  <div>
+                    <p className="text-[11px] text-slate-400">خدمة العملاء والطلبات</p>
+                    <p dir="ltr" className="mt-0.5 text-end font-semibold text-white">{contact.phone}</p>
+                  </div>
+                </a>
+              ) : null}
+              {contact.email ? (
+                <a
+                  href={`mailto:${contact.email}`}
+                  title="راسلنا على الإيميل"
+                  className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-xs text-slate-300 transition-colors hover:border-azure/50 hover:bg-navy/60 hover:text-white"
+                >
+                  <Mail className="h-4 w-4 shrink-0 text-azure" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-slate-400">البريد الرسمي</p>
+                    <p dir="ltr" className="mt-0.5 truncate font-semibold text-white">{contact.email}</p>
+                  </div>
+                </a>
+              ) : null}
+              {contact.whatsapp ? (
+                <a
+                  href={`https://wa.me/${contact.whatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="كلمنا على واتساب"
+                  className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-xs text-slate-300 transition-colors hover:border-gold/50 hover:bg-gold/10 hover:text-white"
+                >
+                  <SocialIcon name="whatsapp" />
+                  <div>
+                    <p className="text-[11px] text-slate-400">واتساب</p>
+                    <p dir="ltr" className="mt-0.5 text-end font-semibold text-white">+{contact.whatsapp}</p>
+                  </div>
+                </a>
+              ) : null}
             </div>
 
             {/* شارات طرق الدفع الآمنة */}
@@ -472,6 +444,7 @@ export default function Footer({ categories }: { categories: { slug: string; nam
           <div className="flex items-center gap-3">
             <Link
               href="/track"
+              title="تتبع شحنتك"
               className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs text-slate-300 transition-colors hover:border-azure hover:bg-navy hover:text-azure"
             >
               <PackageSearch className="h-3.5 w-3.5 text-gold" />
@@ -491,5 +464,37 @@ export default function Footer({ categories }: { categories: { slug: string; nam
         </div>
       </div>
     </footer>
+  );
+}
+
+function SocialIcon({ name }: { name: "instagram" | "tiktok" | "facebook" | "whatsapp" }) {
+  const common = { className: "h-4 w-4", viewBox: "0 0 24 24", "aria-hidden": true } as const;
+  if (name === "instagram") {
+    return (
+      <svg {...common} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+      </svg>
+    );
+  }
+  if (name === "tiktok") {
+    return (
+      <svg {...common} fill="currentColor">
+        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+      </svg>
+    );
+  }
+  if (name === "facebook") {
+    return (
+      <svg {...common} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+    </svg>
   );
 }

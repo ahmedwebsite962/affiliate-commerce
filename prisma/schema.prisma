@@ -632,6 +632,11 @@ model Settings {
   fraudDeliveryRateBp   Int      @default(5000) @map("fraud_delivery_rate_bp")
   /// Minimum finished orders before the delivery-rate rule applies.
   fraudMinOrders        Int      @default(20) @map("fraud_min_orders")
+  supportPhone          String?  @map("support_phone")
+  supportEmail          String?  @map("support_email")
+  instagramUrl          String?  @map("instagram_url")
+  facebookUrl           String?  @map("facebook_url")
+  tiktokUrl             String?  @map("tiktok_url")
   updatedById           String?  @map("updated_by_id") @db.Uuid
   updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 

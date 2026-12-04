@@ -24,10 +24,10 @@ import { formatNumber } from "@/lib/money";
 import { useCart } from "@/lib/cart/store";
 
 const NAV_LINKS = [
-  { label: "الرئيسية", href: "/" },
-  { label: "المتجر", href: "/search" },
-  { label: "المدونة", href: "/blog" },
-  { label: "تتبع طلبك", href: "/track" },
+  { label: "الرئيسية", href: "/", title: "الصفحة الرئيسية" },
+  { label: "المتجر", href: "/search", title: "كل منتجات المتجر" },
+  { label: "المدونة", href: "/blog", title: "مقالات ونصائح العناية" },
+  { label: "تتبع طلبك", href: "/track", title: "تتبع حالة طلبك" },
 ];
 
 export type NavCategory = { slug: string; name: string; thumb: string | null; productCount: number };
@@ -102,6 +102,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
           <div className="flex items-center gap-4">
             <Link
               href="/track"
+              title="تتبع شحنتك"
               className="inline-flex items-center gap-1.5 text-slate-300 transition-colors hover:text-azure"
             >
               <PackageSearch className="h-3.5 w-3.5 text-gold" />
@@ -137,12 +138,15 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
               {/* اليمين: اللوجو */}
               <Link
                 href="/"
+                title="Magic Partners — الصفحة الرئيسية"
+                aria-label="Magic Partners — الصفحة الرئيسية"
                 className="group relative flex shrink-0 items-center gap-3 focus:outline-none"
               >
                 <div className="relative h-12 w-28 overflow-hidden rounded-xl border border-gold/35 bg-surface-2 shadow-[0_0_18px_rgba(245,189,2,0.12)] transition-[border-color,box-shadow] duration-300 group-hover:border-gold group-hover:shadow-[0_0_26px_rgba(245,189,2,0.3)] sm:h-13 sm:w-32">
                   <Image
                     src="/logo.jpeg"
                     alt="شعار Magic Partners"
+                    title="Magic Partners"
                     fill
                     priority
                     sizes="130px"
@@ -166,6 +170,8 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                     <Link
                       key={link.href}
                       href={link.href}
+                      title={link.title}
+                      aria-current={isActive ? "page" : undefined}
                       className={`relative rounded-full px-5 py-2 text-sm font-semibold transition-colors duration-200 ${
                         isActive
                           ? "bg-gold/15 text-gold"
@@ -223,6 +229,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                         </span>
                         <Link
                           href="/search"
+                          title="عرض كل الأقسام"
                           onClick={() => setIsMegaOpen(false)}
                           className="inline-flex items-center gap-1 text-xs font-medium text-azure transition-colors hover:text-gold"
                         >
@@ -237,13 +244,13 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                             <Link
                               key={cat.slug}
                               href={`/category/${cat.slug}`}
-                              title={`تسوّق ${cat.name}`}
+                      title={`تسوّق ${cat.name}`}
                               onClick={() => setIsMegaOpen(false)}
                               className="group flex items-start gap-3.5 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 transition-colors duration-200 hover:border-azure/50 hover:bg-navy/70"
                             >
                               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gold/25 bg-gold/10 text-gold transition-colors duration-200 group-hover:border-azure/50 group-hover:bg-azure/15 group-hover:text-azure">
                                 {cat.thumb ? (
-                                  <Image src={cat.thumb} alt={`قسم ${cat.name}`} width={44} height={44} className="h-full w-full rounded-xl object-cover" />
+                                  <Image src={cat.thumb} alt={`قسم ${cat.name}`} title={cat.name} width={44} height={44} className="h-full w-full rounded-xl object-cover" />
                                 ) : (
                                   <Package className="h-5 w-5" />
                                 )}
@@ -289,6 +296,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
 
                 <Link
                   href="/cart"
+                  title="سلة التسوق"
                   aria-label="سلة التسوق"
                   className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-200 transition-colors duration-200 hover:border-azure/60 hover:bg-navy hover:text-azure"
                 >
@@ -363,8 +371,9 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
               <Search className="h-5 w-5 shrink-0 text-gold" />
               <input
                 ref={searchInputRef}
-                type="text"
+                type="search"
                 name="q"
+                aria-label="ابحث في المتجر"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="ابحث عن سيروم، غسول، لوشن، مقشر جسم، أو مجموعة عناية..."
@@ -373,6 +382,8 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(false)}
+                aria-label="إغلاق البحث"
+                title="إغلاق البحث"
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-slate-400 transition-colors hover:border-azure hover:text-azure"
               >
                 <X className="h-4 w-4" />
@@ -389,6 +400,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                   <Link
                     key={tag}
                     href={`/search?q=${encodeURIComponent(tag)}`}
+                    title={`ابحث عن ${tag}`}
                     onClick={() => setIsSearchOpen(false)}
                     className="rounded-full border border-gold/20 bg-white/[0.03] px-4 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-azure hover:bg-navy hover:text-azure"
                   >
@@ -422,6 +434,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
               <Image
                 src="/logo.jpeg"
                 alt="شعار Magic Partners"
+                title="Magic Partners"
                 fill
                 sizes="112px"
                 className="object-cover scale-[1.22] mix-blend-lighten"
@@ -444,6 +457,8 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                 <Link
                   key={link.href}
                   href={link.href}
+                  title={link.title}
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
                     isActive
@@ -467,7 +482,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                     <Link
                       key={cat.slug}
                       href={`/category/${cat.slug}`}
-                              title={`تسوّق ${cat.name}`}
+                      title={`تسوّق ${cat.name}`}
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-sm text-slate-200 hover:border-azure/50 hover:bg-navy"
                     >

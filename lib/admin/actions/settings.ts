@@ -5,6 +5,8 @@ import { z } from "zod";
 import { writeAudit } from "@/lib/admin/audit";
 import { requireOwner } from "@/lib/auth/session";
 import { CATALOG_CACHE_TAG } from "@/lib/catalog/sync";
+import { STORE_CONTACT_TAG } from "@/lib/store-contact";
+import { normalizeDigits } from "@/lib/validation/auth";
 import { db } from "@/lib/db/prisma";
 import { toInternationalEg } from "@/lib/domain/whatsapp";
 import type { AdminActionResult } from "./affiliates";
@@ -21,13 +23,22 @@ const schema = z.object({
   minPayoutEgp: z.number().min(0).max(100_000),
   fraudDeliveryRatePercent: z.number().min(0).max(100),
   fraudMinOrders: z.number().int().min(0).max(10_000),
+  supportPhone: z
+    .string()
+    .trim()
+    .transform((v) => normalizeDigits(v))
+    .refine((v) => v === "" || /^\+?\d{8,15}$/.test(v), "رقم خدمة العملاء غير صحيح"),
+  supportEmail: z.union([z.literal(""), z.email("إيميل خدمة العملاء غير صحيح")]),
+  instagramUrl: z.union([z.literal(""), z.url({ protocol: /^https$/, message: "رابط إنستجرام لازم يبدأ بـ https://" })]),
+  facebookUrl: z.union([z.literal(""), z.url({ protocol: /^https$/, message: "رابط فيسبوك لازم يبدأ بـ https://" })]),
+  tiktokUrl: z.union([z.literal(""), z.url({ protocol: /^https$/, message: "رابط تيك توك لازم يبدأ بـ https://" })]),
 });
 
 /** Owner-only settings: links, cookie window, owner WhatsApp, markup cap, hidden products, money rules. */
 export async function updateSettingsAction(input: unknown): Promise<AdminActionResult> {
   const actor = await requireOwner();
   const parsed = schema.safeParse(input);
-  if (!parsed.success) return { ok: false, message: "راجع القيم المدخلة." };
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "راجع القيم المدخلة." };
   const v = parsed.data;
   const wa = v.ownerWhatsapp ? toInternationalEg(v.ownerWhatsapp.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))) : null;
   if (v.ownerWhatsapp && !wa) return { ok: false, message: "رقم واتساب الإدارة لازم يكون موبايل مصري صحيح." };
@@ -42,12 +53,18 @@ export async function updateSettingsAction(input: unknown): Promise<AdminActionR
     minPayout: Math.round(v.minPayoutEgp * 100),
     fraudDeliveryRateBp: Math.round(v.fraudDeliveryRatePercent * 100),
     fraudMinOrders: v.fraudMinOrders,
+    supportPhone: v.supportPhone || null,
+    supportEmail: v.supportEmail || null,
+    instagramUrl: v.instagramUrl || null,
+    facebookUrl: v.facebookUrl || null,
+    tiktokUrl: v.tiktokUrl || null,
   };
   const before = await db().settings.findUniqueOrThrow({
     where: { id: 1 },
     select: {
       affiliateLinksEnabled: true, refCookieDays: true, ownerWhatsapp: true, maxMarkupBp: true, showHiddenProducts: true,
       returnWindowDays: true, minPayout: true, fraudDeliveryRateBp: true, fraudMinOrders: true,
+      supportPhone: true, supportEmail: true, instagramUrl: true, facebookUrl: true, tiktokUrl: true,
     },
   });
   await db().$transaction(async (tx) => {
@@ -55,6 +72,7 @@ export async function updateSettingsAction(input: unknown): Promise<AdminActionR
     await writeAudit(tx, { actorId: actor.id, action: "settings.update", entityType: "settings", entityId: "1", before, after: data });
   });
   if (before.showHiddenProducts !== data.showHiddenProducts) revalidateTag(CATALOG_CACHE_TAG, "max");
+  revalidateTag(STORE_CONTACT_TAG, "max");
   revalidatePath("/partners/admin/settings");
   return { ok: true, message: "اتحفظت الإعدادات." };
 }

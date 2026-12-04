@@ -6,8 +6,8 @@ import "./globals.css";
 const cairo = Cairo({
   variable: "--font-cairo",
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
+  preload: true,
 });
 
 /** Defaults only; each site (store / partners) overrides metadataBase, title and canonical. */
@@ -31,9 +31,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ar" dir="rtl" className={`${cairo.variable} h-full antialiased`}>
+    <html lang="ar" dir="rtl" suppressHydrationWarning className={`${cairo.variable} h-full antialiased`}>
       <body
-        // Browser extensions (translators, ad blockers) inject attributes on <body> before hydration.
         suppressHydrationWarning
         className={`${cairo.className} flex min-h-full flex-col bg-ink text-slate-100 selection:bg-gold selection:text-ink`}
       >

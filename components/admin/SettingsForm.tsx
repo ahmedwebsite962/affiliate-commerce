@@ -16,6 +16,11 @@ type Values = {
   minPayoutEgp: number;
   fraudDeliveryRatePercent: number;
   fraudMinOrders: number;
+  supportPhone: string;
+  supportEmail: string;
+  instagramUrl: string;
+  facebookUrl: string;
+  tiktokUrl: string;
 };
 
 export function SettingsForm({ initial, canEdit }: { initial: Values; canEdit: boolean }) {
@@ -37,6 +42,11 @@ export function SettingsForm({ initial, canEdit }: { initial: Values; canEdit: b
         minPayoutEgp: Number(fd.get("minPayoutEgp")),
         fraudDeliveryRatePercent: Number(fd.get("fraudDeliveryRatePercent")),
         fraudMinOrders: Number(fd.get("fraudMinOrders")),
+        supportPhone: String(fd.get("supportPhone") ?? ""),
+        supportEmail: String(fd.get("supportEmail") ?? "").trim(),
+        instagramUrl: String(fd.get("instagramUrl") ?? "").trim(),
+        facebookUrl: String(fd.get("facebookUrl") ?? "").trim(),
+        tiktokUrl: String(fd.get("tiktokUrl") ?? "").trim(),
       });
       setMsg(res.ok ? { ok: true, text: res.message ?? "تم." } : { ok: false, text: res.message });
     });
@@ -81,6 +91,27 @@ export function SettingsForm({ initial, canEdit }: { initial: Values; canEdit: b
           <input type="checkbox" name="showHiddenProducts" defaultChecked={initial.showHiddenProducts} className="h-4 w-4" />
           اعرض المنتجات المخفية في EasyOrders
         </label>
+      </fieldset>
+      <fieldset disabled={!canEdit || pending} className="space-y-5 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5">
+        <legend className="px-2 text-sm font-extrabold text-gold">بيانات التواصل في المتجر</legend>
+        <p className="text-xs text-slate-400">بتظهر في فوتر المتجر. أي خانة فاضية مش هتظهر. زرار واتساب بيستخدم رقم واتساب الإدارة اللي فوق.</p>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field id="supportPhone" label="رقم خدمة العملاء" hint="مثال: 01012345678">
+            <Input id="supportPhone" name="supportPhone" dir="ltr" inputMode="tel" defaultValue={initial.supportPhone} />
+          </Field>
+          <Field id="supportEmail" label="إيميل خدمة العملاء">
+            <Input id="supportEmail" name="supportEmail" type="email" dir="ltr" defaultValue={initial.supportEmail} />
+          </Field>
+          <Field id="instagramUrl" label="رابط إنستجرام">
+            <Input id="instagramUrl" name="instagramUrl" dir="ltr" placeholder="https://instagram.com/..." defaultValue={initial.instagramUrl} />
+          </Field>
+          <Field id="facebookUrl" label="رابط فيسبوك">
+            <Input id="facebookUrl" name="facebookUrl" dir="ltr" placeholder="https://facebook.com/..." defaultValue={initial.facebookUrl} />
+          </Field>
+          <Field id="tiktokUrl" label="رابط تيك توك">
+            <Input id="tiktokUrl" name="tiktokUrl" dir="ltr" placeholder="https://tiktok.com/@..." defaultValue={initial.tiktokUrl} />
+          </Field>
+        </div>
       </fieldset>
       {canEdit ? <Button type="submit" disabled={pending}>{pending ? "جاري الحفظ…" : "حفظ الإعدادات"}</Button> : <p className="text-xs text-slate-400">التعديل متاح للمالك فقط.</p>}
       {msg ? <p role="status" className={msg.ok ? "text-sm text-success" : "text-sm text-danger"}>{msg.text}</p> : null}

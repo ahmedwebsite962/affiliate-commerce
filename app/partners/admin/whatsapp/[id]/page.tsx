@@ -45,13 +45,13 @@ async function RequestDetail({ params }: { params: PageProps<"/partners/admin/wh
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/whatsapp" className="text-xs text-slate-400 hover:text-azure">← كل طلبات واتساب</Link>
+      <Link href="/admin/whatsapp" title="كل طلبات واتساب" className="text-xs text-slate-400 hover:text-azure">← كل طلبات واتساب</Link>
       <header className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5">
         <h1 className="text-2xl font-extrabold text-white">
           طلب <span dir="ltr" className="text-gold">{whatsappRef(r.number)}</span> — {WA_STATUS_LABEL[r.status]}
         </h1>
         <dl className="mt-3 grid grid-cols-1 gap-2 text-sm text-slate-300 sm:grid-cols-2">
-          <div>المسوّق: <Link href={`/admin/affiliates/${r.affiliate.id}`} className="font-bold text-white hover:text-gold">{r.affiliate.user.fullName}</Link> (<span dir="ltr">{r.affiliate.code}</span> • <span dir="ltr">{r.affiliate.phone}</span>)</div>
+          <div>المسوّق: <Link href={`/admin/affiliates/${r.affiliate.id}`} title={`ملف ${r.affiliate.user.fullName}`} className="font-bold text-white hover:text-gold">{r.affiliate.user.fullName}</Link> (<span dir="ltr">{r.affiliate.code}</span> • <span dir="ltr">{r.affiliate.phone}</span>)</div>
           <div>المنتج: <span className="font-bold text-white">{r.product.name}</span>{r.product.sku ? <span dir="ltr" className="text-xs text-slate-500"> ({r.product.sku})</span> : null}</div>
           <div>سعر المتجر: {formatEGPAmount(storePrice)} ج.م</div>
           <div>العمولة: {r.product.commissionRateBp !== null ? `${formatRateBp(r.product.commissionRateBp)} (${formatEGPAmount(applyRateBp(storePrice, r.product.commissionRateBp))} ج.م/قطعة)` : "غير محددة"}</div>

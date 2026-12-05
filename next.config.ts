@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   experimental: {
     serverActions: { bodySizeLimit: "6mb" },
+    inlineCss: true,
   },
   images: {
     remotePatterns: [

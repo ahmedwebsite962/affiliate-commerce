@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 type NavigatorWithConnection = Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
 
 function shouldSkipVideo(): boolean {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+  if (window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 767px), (pointer: coarse)").matches) return true;
   const c = (navigator as NavigatorWithConnection).connection;
   return Boolean(c?.saveData) || c?.effectiveType === "2g" || c?.effectiveType === "slow-2g";
 }

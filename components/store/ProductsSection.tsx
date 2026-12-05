@@ -26,7 +26,7 @@ import { useCart } from "@/lib/cart/store";
 const INITIAL_VISIBLE = 8;
 const MAX_TABS = 6;
 const MAX_CATEGORY_SECTIONS = 4;
-const PRODUCTS_PER_SECTION = 12;
+const PRODUCTS_PER_SECTION = 10;
 const MIN_MARQUEE_ITEMS = 3;
 
 type Props = {

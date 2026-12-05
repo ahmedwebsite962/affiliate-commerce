@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { StoreProductCard } from "@/lib/catalog/types";
 
-const MIN_LOOP_ITEMS = 8;
+const MIN_LOOP_ITEMS = 7;
 const SECONDS_PER_ITEM = 6;
 
 type Props = {
@@ -21,16 +21,24 @@ function fillLoop(items: StoreProductCard[]): StoreProductCard[] {
 export function CategoryMarquee({ items, label, renderItem }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
+  const [armed, setArmed] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: "100px" });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+        if (entry.isIntersecting) setArmed(true);
+      },
+      { rootMargin: "200px" },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  const loop = fillLoop(items);
+  const loop = armed ? fillLoop(items) : items;
   const style = { "--marquee-duration": `${loop.length * SECONDS_PER_ITEM}s` } as CSSProperties;
 
   const copy = (hidden: boolean) => (
@@ -52,10 +60,10 @@ export function CategoryMarquee({ items, label, renderItem }: Props) {
   );
 
   return (
-    <div ref={ref} className="marquee" data-running={inView || undefined} style={style} role="region" aria-label={label}>
+    <div ref={ref} className="marquee" data-running={(armed && inView) || undefined} style={style} role="region" aria-label={label}>
       <div className="marquee-track">
         {copy(false)}
-        {copy(true)}
+        {armed ? copy(true) : null}
       </div>
     </div>
   );

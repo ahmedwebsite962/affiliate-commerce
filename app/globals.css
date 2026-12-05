@@ -200,23 +200,27 @@
 }
 
 @keyframes aurora {
-  0% {
-    background-position: 0% 50%, 100% 50%;
+  0%,
+  100% {
+    transform: translate3d(-8%, -4%, 0) scale(1);
   }
   50% {
-    background-position: 100% 40%, 0% 60%;
-  }
-  100% {
-    background-position: 0% 50%, 100% 50%;
+    transform: translate3d(8%, 5%, 0) scale(1.08);
   }
 }
 
 .hero-aurora {
+  overflow: hidden;
+}
+.hero-aurora::before {
+  content: "";
+  position: absolute;
+  inset: -25%;
   background:
-    radial-gradient(60% 80% at 20% 30%, color-mix(in oklab, var(--color-gold) 22%, transparent), transparent 70%),
-    radial-gradient(55% 70% at 80% 70%, color-mix(in oklab, var(--color-azure) 20%, transparent), transparent 70%);
-  background-size: 160% 160%, 160% 160%;
+    radial-gradient(45% 55% at 30% 35%, color-mix(in oklab, var(--color-gold) 22%, transparent), transparent 70%),
+    radial-gradient(40% 50% at 70% 65%, color-mix(in oklab, var(--color-azure) 20%, transparent), transparent 70%);
   animation: aurora 18s ease-in-out infinite;
+  will-change: transform;
 }
 
 @supports (animation-timeline: view()) {
@@ -291,7 +295,7 @@
   inset: 0;
   border-radius: 9999px;
   backface-visibility: hidden;
-  background-image: url("/logo.jpeg");
+  background-image: url("/logo-coin.webp");
   background-size: 135%;
   background-position: center;
   box-shadow:
@@ -339,7 +343,7 @@ html[data-intro] .intro-splash {
 
 @media (prefers-reduced-motion: reduce) {
   .rise-in,
-  .hero-aurora,
+  .hero-aurora::before,
   .reveal,
   .logo-coin-body,
   .intro-logo,
@@ -400,11 +404,6 @@ html[data-intro] .intro-splash {
   }
 }
 
-@keyframes marquee-rtl {
-  to {
-    transform: translateX(50%);
-  }
-}
 .marquee {
   overflow: hidden;
   padding-block: 1rem;

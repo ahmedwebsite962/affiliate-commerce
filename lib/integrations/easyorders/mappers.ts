@@ -21,10 +21,22 @@ function parseDate(v: string | undefined): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+export const EO_ASSET_ORIGIN = "https://app.easy-orders.net";
+
+export function absoluteImage(src: string | null | undefined): string | null {
+  const t = src?.trim();
+  if (!t) return null;
+  if (/^https:\/\//i.test(t)) return t;
+  if (t.startsWith("//")) return `https:${t}`;
+  if (t.startsWith("/") && !t.includes("..")) return `${EO_ASSET_ORIGIN}${t}`;
+  return null;
+}
+
 function uniqueImages(thumb: string | null, images: readonly string[] | null | undefined): string[] {
   const out: string[] = [];
-  for (const src of [...(images ?? []), ...(thumb ? [thumb] : [])]) {
-    if (src && /^https:\/\//.test(src) && !out.includes(src)) out.push(src);
+  for (const raw of [...(images ?? []), ...(thumb ? [thumb] : [])]) {
+    const src = absoluteImage(raw);
+    if (src && !out.includes(src)) out.push(src);
   }
   return out;
 }
@@ -41,7 +53,7 @@ export function mapCategory(c: EoCategory): PlatformCategory {
     externalId: c.id,
     name: c.name.trim(),
     slug: normalizeSlug(c.slug) || c.id,
-    thumb: c.thumb,
+    thumb: absoluteImage(c.thumb),
     parentExternalId: c.parent_id,
     position: c.position ?? 0,
   };
@@ -56,7 +68,7 @@ export function mapProductSummary(p: EoProductSummary): PlatformProductSummary {
     price: egpToPiasters(p.price),
     salePrice: effectiveSale(p.price, p.sale_price),
     descriptionHtml: p.description?.trim() || null,
-    thumb: p.thumb,
+    thumb: absoluteImage(p.thumb),
     images: uniqueImages(p.thumb, p.images),
     position: p.position ?? 0,
     hidden: p.hidden ?? false,

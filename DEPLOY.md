@@ -63,10 +63,14 @@
 - Vercel بيشغّل دول مرة في اليوم (موجودين في `vercel.json`):
   - مزامنة المنتجات الساعة 3 الفجر UTC.
   - مراجعة الطلبات الساعة 3:30.
-- المراجعة كل ساعة بتشتغل من GitHub Actions، وعشان تشتغل لازم تضيف في GitHub ← Settings ← Secrets and variables ← Actions:
+- من GitHub Actions بيشتغل كمان:
+  - مزامنة المنتجات كل 15 دقيقة (أي منتج تضيفه أو تمسحه في EasyOrders بيظهر أو يختفي في خلال ربع ساعة تقريباً).
+  - مراجعة الطلبات كل ساعة.
+- عشان دول يشتغلوا لازم تضيف في GitHub ← Settings ← Secrets and variables ← Actions:
   - Secret اسمه `CRON_SECRET` بنفس القيمة اللي في Vercel.
   - Variable اسمه `SITE_URL` قيمته `https://www.magicherbal.com`.
-- تقدر تجرّبها بإيدك من تبويب Actions ← Reconcile orders ← Run workflow.
+- تقدر تجرّبهم بإيدك من تبويب Actions ← Sync products أو Reconcile orders ← Run workflow.
+- لو عايز التغيير يظهر في ساعتها من غير ما تستنى: لوحة الأدمن ← المنتجات ← "مزامنة الآن".
 
 ## 5. الـ Webhook بتاع EasyOrders
 

@@ -18,7 +18,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     trigger: "cron",
     detailBudgetMs: 180_000,
   });
-  if (result.status === "succeeded") revalidateTag(CATALOG_CACHE_TAG, "max");
-  revalidateTag(BLOG_CACHE_TAG, "max");
+  if (result.status === "succeeded") revalidateTag(CATALOG_CACHE_TAG, { expire: 0 });
+  revalidateTag(BLOG_CACHE_TAG, { expire: 0 });
   return NextResponse.json(result, { status: result.status === "failed" ? 500 : 200 });
 }

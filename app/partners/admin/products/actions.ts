@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { writeAudit } from "@/lib/admin/audit";
 import { requirePermission } from "@/lib/auth/session";
 import { CATALOG_CACHE_TAG, syncCatalog, type SyncStats } from "@/lib/catalog/sync";
@@ -35,7 +35,7 @@ export async function syncNowAction(): Promise<SyncActionState> {
 
   if (result.status === "failed") return { status: "failed", error: "فشلت المزامنة. راجع سجل المزامنة وحاول مرة أخرى." };
 
-  revalidateTag(CATALOG_CACHE_TAG, "max");
+  updateTag(CATALOG_CACHE_TAG);
   revalidatePath("/admin/products");
   return { status: "succeeded", stats: result.stats };
 }

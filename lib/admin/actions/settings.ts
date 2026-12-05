@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { writeAudit } from "@/lib/admin/audit";
 import { requireOwner } from "@/lib/auth/session";
@@ -68,8 +68,8 @@ export async function updateSettingsAction(input: unknown): Promise<AdminActionR
     await tx.settings.update({ where: { id: 1 }, data: { ...data, updatedById: actor.id } });
     await writeAudit(tx, { actorId: actor.id, action: "settings.update", entityType: "settings", entityId: "1", before, after: data });
   });
-  if (before.showHiddenProducts !== data.showHiddenProducts) revalidateTag(CATALOG_CACHE_TAG, "max");
-  revalidateTag(STORE_CONTACT_TAG, "max");
+  if (before.showHiddenProducts !== data.showHiddenProducts) updateTag(CATALOG_CACHE_TAG);
+  updateTag(STORE_CONTACT_TAG);
   revalidatePath("/partners/admin/settings");
   return { ok: true, message: "اتحفظت الإعدادات." };
 }

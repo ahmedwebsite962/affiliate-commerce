@@ -20,12 +20,14 @@ import {
 import type { StoreCategory, StoreProductCard } from "@/lib/catalog/types";
 import { formatEGPAmount, formatNumber } from "@/lib/money";
 import ProductCard from "@/components/store/ProductCard";
+import { CategoryMarquee } from "@/components/store/CategoryMarquee";
 import { useCart } from "@/lib/cart/store";
 
 const INITIAL_VISIBLE = 8;
 const MAX_TABS = 6;
 const MAX_CATEGORY_SECTIONS = 4;
-const PRODUCTS_PER_SECTION = 4;
+const PRODUCTS_PER_SECTION = 12;
+const MIN_MARQUEE_ITEMS = 3;
 
 type Props = {
   products: StoreProductCard[];
@@ -273,17 +275,28 @@ export default function ProductsSection({ products, categories }: Props) {
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {items.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    onAddToCart={(p) => handleAddToCart(p, 1)}
-                    onQuickView={openQuickView}
-                  />
-                ))}
-              </div>
+              {items.length < MIN_MARQUEE_ITEMS ? (
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  {items.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      onAddToCart={(p) => handleAddToCart(p, 1)}
+                      onQuickView={openQuickView}
+                    />
+                  ))}
+                </div>
+              ) : null}
             </div>
+            {items.length >= MIN_MARQUEE_ITEMS ? (
+              <CategoryMarquee
+                items={items}
+                label={`منتجات ${category.name}`}
+                renderItem={(product) => (
+                  <ProductCard product={product} onAddToCart={(p) => handleAddToCart(p, 1)} onQuickView={openQuickView} />
+                )}
+              />
+            ) : null}
           </section>
         );
       })}

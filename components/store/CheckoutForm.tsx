@@ -57,7 +57,12 @@ export function CheckoutForm({ shipping }: { shipping: ShippingOption[] }) {
     };
     setErrors({});
     startSubmit(async () => {
-      const res = await placeOrderAction(input);
+      // Same idempotency key on retry, so a second click can never create a second order.
+      const res = await placeOrderAction(input).catch(() => null);
+      if (!res) {
+        setErrors({ form: "حصلت مشكلة في الاتصال. حاول تاني بعد شوية، ولو اتكررت كلمنا على واتساب." });
+        return;
+      }
       if (res.ok) {
         clear();
         router.replace(`/order/${res.orderId}/success`);

@@ -11,7 +11,9 @@ function createClient(): PrismaClient {
   }
   const max = Number(process.env.DATABASE_POOL_MAX ?? 5);
   const adapter = new PrismaPg({ connectionString, max: Number.isFinite(max) && max > 0 ? max : 5 });
-  return new PrismaClient({ adapter });
+  // Prisma's default maxWait (2s) is too tight for a cold pooler connection (serverless cold start,
+  // slow network): transactions then fail before they even start.
+  return new PrismaClient({ adapter, transactionOptions: { maxWait: 10_000, timeout: 20_000 } });
 }
 
 export function db(): PrismaClient {

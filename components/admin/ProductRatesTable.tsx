@@ -25,9 +25,9 @@ function parseRate(v: string): number | null | undefined {
   const t = v
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
     .replace(/[٫,]/g, ".")
-    .replace(/[%٪s]/g, "");
+    .replace(/[%٪\s]/g, "");
   if (t === "") return null;
-  if (!/^d+(.d+)?$/.test(t)) return undefined;
+  if (!/^\d+(\.\d+)?$/.test(t)) return undefined;
   return Math.round(Number(t) * 100) / 100;
 }
 

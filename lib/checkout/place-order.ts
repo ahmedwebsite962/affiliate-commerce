@@ -33,6 +33,9 @@ export type PlaceOrderResult =
   | { ok: false; code: "processing" | "shipping_unavailable" | "too_many_orders" | "platform_rejected" | "unknown_outcome" | "empty_cart" | "invalid_price"; message: string };
 
 const MAX_ORDERS_PER_PHONE_PER_HOUR = 5;
+const LOCAL_SAVE_ATTEMPTS = 3;
+const LOCAL_SAVE_MAX_WAIT_MS = 10_000;
+const LOCAL_SAVE_TIMEOUT_MS = 20_000;
 
 export async function placeOrder(
   input: OrderDraft,
@@ -171,7 +174,9 @@ export async function placeOrder(
   );
   const { stage } = stageForStatus(created.status, mappings);
 
-  const order = await db.$transaction(async (tx) => {
+  // The platform order already exists: saving it locally must not be lost to a slow pool or a
+  // transient DB error, or the customer sees a crash and the affiliate loses the commission.
+  const saveLocally = () => db.$transaction(async (tx) => {
     const o = await tx.order.create({
       data: {
         eoOrderId: created.externalId,
@@ -226,7 +231,27 @@ export async function placeOrder(
       });
     }
     return o;
-  });
+  }, { maxWait: LOCAL_SAVE_MAX_WAIT_MS, timeout: LOCAL_SAVE_TIMEOUT_MS });
 
-  return { ok: true, orderId: order.id };
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const order = await saveLocally();
+      return { ok: true, orderId: order.id };
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+        const existing = await db.order.findUnique({ where: { eoOrderId: created.externalId }, select: { id: true } });
+        if (existing) return { ok: true, orderId: existing.id };
+      }
+      if (attempt < LOCAL_SAVE_ATTEMPTS) continue;
+      console.error("[checkout] platform order created but local save failed", { intentId, eoOrderId: created.externalId });
+      await db.checkoutIntent
+        .update({ where: { id: intentId }, data: { error: "local_save_failed" } })
+        .catch(() => undefined);
+      return {
+        ok: false,
+        code: "unknown_outcome",
+        message: "طلبك وصلنا، بس حصلت مشكلة في تأكيده عندنا. متعيدش الطلب، هنكلمك على رقمك.",
+      };
+    }
+  }
 }

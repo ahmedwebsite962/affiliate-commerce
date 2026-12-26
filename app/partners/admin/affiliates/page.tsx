@@ -23,11 +23,13 @@ async function AffiliatesTable({ searchParams }: { searchParams: PageProps<"/par
   const sp = await searchParams;
   const status = TABS.includes(sp.status as AffiliateStatus) ? (sp.status as AffiliateStatus | "all") : "pending";
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "";
+  const linkRequestsOnly = sp.link === "requests";
 
   const onlyAffiliates: Prisma.AffiliateWhereInput = { user: { role: "affiliate" } };
   const where: Prisma.AffiliateWhereInput = {
     AND: [onlyAffiliates],
-    ...(status === "all" ? {} : { status }),
+    ...(status === "all" || linkRequestsOnly ? {} : { status }),
+    ...(linkRequestsOnly ? { linkRequests: { some: { status: "pending" } } } : {}),
     ...(q
       ? {
           OR: [
@@ -39,7 +41,7 @@ async function AffiliatesTable({ searchParams }: { searchParams: PageProps<"/par
         }
       : {}),
   };
-  const [counts, rows] = await Promise.all([
+  const [counts, rows, linkRequestCount] = await Promise.all([
     db().affiliate.groupBy({ by: ["status"], where: onlyAffiliates, _count: { _all: true } }),
     db().affiliate.findMany({
       where,
@@ -48,9 +50,10 @@ async function AffiliatesTable({ searchParams }: { searchParams: PageProps<"/par
       select: {
         id: true, code: true, status: true, linkEnabled: true, phone: true, governorate: true, createdAt: true,
         user: { select: { fullName: true, email: true } },
-        _count: { select: { orders: true } },
+        _count: { select: { orders: true, linkRequests: { where: { status: "pending" } } } },
       },
     }),
+    db().linkRequest.count({ where: { status: "pending", affiliate: onlyAffiliates } }),
   ]);
   const count = (s: AffiliateStatus | "all") =>
     s === "all" ? counts.reduce((n, c) => n + c._count._all, 0) : (counts.find((c) => c.status === s)?._count._all ?? 0);
@@ -64,13 +67,26 @@ async function AffiliatesTable({ searchParams }: { searchParams: PageProps<"/par
               <Link
                 href={`/admin/affiliates?status=${t}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
                 title={`عرض المسوّقين: ${t === "all" ? "الكل" : AFFILIATE_STATUS_LABEL[t]}`}
-                aria-current={status === t ? "true" : undefined}
-                className={cn("block rounded-xl px-3.5 py-1.5 text-xs font-bold", status === t ? "bg-gold text-ink" : "text-slate-300 hover:text-azure")}
+                aria-current={status === t && !linkRequestsOnly ? "true" : undefined}
+                className={cn("block rounded-xl px-3.5 py-1.5 text-xs font-bold", status === t && !linkRequestsOnly ? "bg-gold text-ink" : "text-slate-300 hover:text-azure")}
               >
                 {t === "all" ? "الكل" : AFFILIATE_STATUS_LABEL[t]} ({formatNumber(count(t))})
               </Link>
             </li>
           ))}
+          <li>
+            <Link
+              href="/admin/affiliates?link=requests"
+              title="المسوّقين اللي طالبين تفعيل لينك الإحالة"
+              aria-current={linkRequestsOnly ? "true" : undefined}
+              className={cn(
+                "block rounded-xl px-3.5 py-1.5 text-xs font-bold",
+                linkRequestsOnly ? "bg-gold text-ink" : linkRequestCount ? "text-gold hover:text-azure" : "text-slate-300 hover:text-azure",
+              )}
+            >
+              طلبات تفعيل اللينك ({formatNumber(linkRequestCount)})
+            </Link>
+          </li>
         </ul>
         <form action="/admin/affiliates" className="flex gap-2">
           <input type="hidden" name="status" value={status} />
@@ -98,7 +114,14 @@ async function AffiliatesTable({ searchParams }: { searchParams: PageProps<"/par
                 <td className="px-4 py-3 text-slate-300" dir="ltr">{a.phone}</td>
                 <td className="px-4 py-3 text-slate-300">{a.governorate}</td>
                 <td className="px-4 py-3 text-slate-200">{AFFILIATE_STATUS_LABEL[a.status]}</td>
-                <td className="px-4 py-3">{a.linkEnabled ? <span className="text-success">شغال</span> : <span className="text-slate-500">متوقف</span>}</td>
+                <td className="px-4 py-3">
+                  {a.linkEnabled ? <span className="text-success">شغال</span> : <span className="text-slate-500">متوقف</span>}
+                  {a._count.linkRequests ? (
+                    <Link href={`/admin/affiliates/${a.id}#link-requests`} title="طلب تفعيل اللينك" className="ms-2 whitespace-nowrap rounded-full bg-gold/15 px-2 py-0.5 text-[11px] font-bold text-gold">
+                      طالب تفعيل
+                    </Link>
+                  ) : null}
+                </td>
                 <td className="px-4 py-3 text-slate-300">{formatNumber(a._count.orders)}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-slate-400">{dateFmt.format(a.createdAt)}</td>
                 <td className="px-4 py-3">

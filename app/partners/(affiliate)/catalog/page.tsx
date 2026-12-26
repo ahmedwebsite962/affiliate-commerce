@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Search } from "lucide-react";
 import { CatalogGrid } from "@/components/partners/CatalogGrid";
+import { LinkAccessPanel, LinkAccessProvider } from "@/components/partners/LinkAccess";
 import { PanelSkeleton } from "@/components/partners/PartnersShell";
 import { Input } from "@/components/ui/input";
 import { getAffiliateCatalog } from "@/lib/affiliates/catalog";
+import { getLinkAccess } from "@/lib/affiliates/link-requests";
 import { requireActiveAffiliate } from "@/lib/auth/session";
 import { formatNumber } from "@/lib/money";
 
@@ -14,9 +16,10 @@ async function Catalog({ searchParams }: { searchParams: PageProps<"/partners/ca
   const { affiliate } = await requireActiveAffiliate();
   const raw = (await searchParams).q;
   const q = typeof raw === "string" ? raw.slice(0, 80) : "";
-  const { items, linksEnabled } = await getAffiliateCatalog(affiliate.id, { query: q });
+  const [{ items }, access] = await Promise.all([getAffiliateCatalog(affiliate.id, { query: q }), getLinkAccess(affiliate.id)]);
   return (
-    <>
+    <LinkAccessProvider access={access}>
+      <div className="mb-6"><LinkAccessPanel /></div>
       <form action="/catalog" role="search" className="mb-6 flex max-w-xl gap-2">
         <label htmlFor="catalog-q" className="sr-only">ابحث في الكتالوج</label>
         <Input id="catalog-q" name="q" type="search" defaultValue={q} placeholder="ابحث باسم المنتج أو SKU" />
@@ -26,10 +29,9 @@ async function Catalog({ searchParams }: { searchParams: PageProps<"/partners/ca
       </form>
       <p className="mb-4 text-xs text-slate-400">
         {formatNumber(items.length)} منتج متاح للتسويق
-        {linksEnabled ? "" : " • روابط الإحالة متوقفة حالياً، تقدر تبيع بطلبات واتساب"}
       </p>
       <CatalogGrid items={items} />
-    </>
+    </LinkAccessProvider>
   );
 }
 

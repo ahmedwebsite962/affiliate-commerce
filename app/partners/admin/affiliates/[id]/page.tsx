@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { AffiliateControls } from "@/components/admin/AffiliateControls";
+import { LinkRequestReview } from "@/components/admin/LinkRequestReview";
 import { AffiliateProfile } from "@/components/partners/AffiliateProfile";
 import { PanelSkeleton } from "@/components/partners/PartnersShell";
 import { PeriodFilter } from "@/components/partners/PeriodFilter";
+import { getLinkRequestHistory } from "@/lib/affiliates/link-requests";
 import { getAffiliateProfile } from "@/lib/affiliates/profile";
 import { hasPermission } from "@/lib/auth/permissions";
 import { requirePermission } from "@/lib/auth/session";
@@ -39,7 +41,7 @@ async function AdminAffiliate({
   const to = typeof sp.to === "string" ? sp.to : undefined;
 
   const isOwner = viewer.role === "owner";
-  const [admin, data, delivery, wallet] = await Promise.all([
+  const [admin, data, delivery, wallet, linkRequests] = await Promise.all([
     db().affiliate.findUnique({
       where: { id },
       select: { status: true, linkEnabled: true, adminNotes: true, rejectionReason: true, phone: true, user: { select: { email: true } } },
@@ -47,6 +49,7 @@ async function AdminAffiliate({
     getAffiliateProfile(id, periodRange(period, new Date(), { from, to })),
     affiliateDeliveryRate(id),
     isOwner ? walletSummary(id) : Promise.resolve(null),
+    getLinkRequestHistory(id),
   ]);
   if (!admin || !data) notFound();
   const basePath = `/admin/affiliates/${id}`;
@@ -59,7 +62,14 @@ async function AdminAffiliate({
           <p>الحالة: <span className="font-bold text-white">{AFFILIATE_STATUS_LABEL[admin.status]}</span></p>
           <p>الإيميل: <span dir="ltr">{admin.user.email}</span></p>
           <p>الموبايل: <span dir="ltr">{admin.phone}</span></p>
-          <p>لينك الإحالة: {admin.linkEnabled ? "شغال" : "متوقف"}</p>
+          <p>
+            لينك الإحالة: {admin.linkEnabled ? "شغال" : "متوقف"}
+            {linkRequests.some((r) => r.status === "pending") ? (
+              <a href="#link-requests" className="ms-2 rounded-full bg-gold/15 px-2 py-0.5 text-xs font-bold text-gold" title="طلب تفعيل اللينك">
+                طلب تفعيل جديد
+              </a>
+            ) : null}
+          </p>
           <p>
             نسبة التسليم:{" "}
             <span className={delivery.watch ? "font-bold text-danger" : "font-bold text-white"}>
@@ -88,6 +98,7 @@ async function AdminAffiliate({
           ) : null}
         </div>
       </div>
+      <LinkRequestReview requests={linkRequests} canManage={hasPermission(viewer, "affiliates_manage")} />
       <AffiliateProfile data={data} filter={<PeriodFilter basePath={basePath} period={period} from={from} to={to} />} />
     </div>
   );

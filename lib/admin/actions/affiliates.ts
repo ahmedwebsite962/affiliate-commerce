@@ -6,6 +6,7 @@ import { writeAudit } from "@/lib/admin/audit";
 import { requirePermission } from "@/lib/auth/session";
 import { db } from "@/lib/db/prisma";
 import type { AffiliateStatus } from "@/lib/generated/prisma/enums";
+import { linkDecisionSchema } from "@/lib/validation/link-requests";
 
 export type AdminActionResult = { ok: true; message?: string } | { ok: false; message: string };
 
@@ -65,6 +66,13 @@ export async function toggleAffiliateLinkAction(input: unknown): Promise<AdminAc
   await db().$transaction(async (tx) => {
     const before = await tx.affiliate.findUniqueOrThrow({ where: { id: affiliateId }, select: { linkEnabled: true } });
     await tx.affiliate.update({ where: { id: affiliateId }, data: { linkEnabled: enabled } });
+    // Turning the link on answers any request still waiting.
+    if (enabled) {
+      await tx.linkRequest.updateMany({
+        where: { affiliateId, status: "pending" },
+        data: { status: "approved", decidedById: actor.id, decidedAt: new Date() },
+      });
+    }
     await writeAudit(tx, {
       actorId: actor.id,
       action: "affiliate.toggle_link",
@@ -76,6 +84,38 @@ export async function toggleAffiliateLinkAction(input: unknown): Promise<AdminAc
   });
   revalidatePath("/partners/admin/affiliates");
   return { ok: true };
+}
+
+export async function decideLinkRequestAction(input: unknown): Promise<AdminActionResult> {
+  const actor = await requirePermission("affiliates_manage");
+  const parsed = linkDecisionSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "بيانات غير صحيحة." };
+  const { requestId, decision, reply } = parsed.data;
+
+  return db().$transaction(async (tx) => {
+    const req = await tx.linkRequest.findUnique({ where: { id: requestId }, select: { affiliateId: true, status: true } });
+    if (!req) return { ok: false, message: "الطلب غير موجود." } as const;
+    if (req.status !== "pending") return { ok: false, message: "الطلب ده اترد عليه قبل كده." } as const;
+    const status = decision === "approve" ? "approved" : "rejected";
+    await tx.linkRequest.update({
+      where: { id: requestId },
+      data: { status, adminReply: reply || null, decidedById: actor.id, decidedAt: new Date() },
+    });
+    if (decision === "approve") {
+      await tx.affiliate.update({ where: { id: req.affiliateId }, data: { linkEnabled: true } });
+    }
+    await writeAudit(tx, {
+      actorId: actor.id,
+      action: `affiliate.link_request_${status}`,
+      entityType: "affiliate",
+      entityId: req.affiliateId,
+      before: { requestId, status: "pending" },
+      after: { requestId, status, ...(decision === "approve" ? { linkEnabled: true } : {}) },
+      reason: reply || undefined,
+    });
+    revalidatePath("/partners/admin/affiliates");
+    return { ok: true, message: decision === "approve" ? "اتفعّل لينك الإحالة للمسوّق." : "اتبعت الرد للمسوّق." } as const;
+  });
 }
 
 export async function saveAffiliateNotesAction(input: unknown): Promise<AdminActionResult> {

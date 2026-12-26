@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   isBotUserAgent,
+  linkAccessState,
   linksActive,
   normalizeRefCode,
   productSlugFromPath,
@@ -53,6 +54,14 @@ describe("attribution", () => {
     expect(linksActive(false, true, "active")).toBe(false);
     expect(linksActive(true, false, "active")).toBe(false);
     expect(linksActive(true, true, "suspended")).toBe(false);
+  });
+
+  it("locks the link until the admin approves it", () => {
+    expect(linkAccessState(true, true, "active")).toBe("active");
+    expect(linkAccessState(true, false, "active")).toBe("locked");
+    expect(linkAccessState(false, false, "active")).toBe("off");
+    expect(linkAccessState(false, true, "active")).toBe("off");
+    expect(linkAccessState(true, false, "suspended")).toBe("off");
   });
 
   it("scopes the ref cookie to the apex domain", () => {

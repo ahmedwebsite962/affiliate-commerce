@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 import { Wallet } from "lucide-react";
 import { Suspense } from "react";
 import { AffiliateProfile } from "@/components/partners/AffiliateProfile";
+import { LinkAccessPanel, LinkAccessProvider } from "@/components/partners/LinkAccess";
 import { PanelSkeleton } from "@/components/partners/PartnersShell";
 import { PeriodFilter } from "@/components/partners/PeriodFilter";
 import { getAffiliateProfile } from "@/lib/affiliates/profile";
+import { getLinkAccess } from "@/lib/affiliates/link-requests";
 import { requireActiveAffiliate } from "@/lib/auth/session";
 import { parsePeriod, periodRange } from "@/lib/domain/period";
 import { walletSummary } from "@/lib/finance/wallet";
@@ -20,13 +22,17 @@ async function Profile({ searchParams }: { searchParams: PageProps<"/partners/da
   const period = parsePeriod(sp.period);
   const from = typeof sp.from === "string" ? sp.from : undefined;
   const to = typeof sp.to === "string" ? sp.to : undefined;
-  const [data, wallet] = await Promise.all([
+  const [data, wallet, access] = await Promise.all([
     getAffiliateProfile(affiliate.id, periodRange(period, new Date(), { from, to })),
     walletSummary(affiliate.id),
+    getLinkAccess(affiliate.id),
   ]);
   if (!data) notFound();
   return (
     <div className="space-y-6">
+      <LinkAccessProvider access={access}>
+        <LinkAccessPanel />
+      </LinkAccessProvider>
       <Link
         href="/wallet"
         title="المحفظة وطلب السحب"

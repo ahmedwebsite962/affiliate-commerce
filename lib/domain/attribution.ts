@@ -40,6 +40,19 @@ export function linksActive(globalEnabled: boolean, affiliateLinkEnabled: boolea
   return globalEnabled && affiliateLinkEnabled && affiliateStatus === "active";
 }
 
+/**
+ * What the affiliate sees for their referral link:
+ * - `active`: copyable link.
+ * - `locked`: the link is shown but needs the admin's approval (request flow).
+ * - `off`: links are switched off for everyone (or the affiliate is not active).
+ */
+export type LinkAccessState = "active" | "locked" | "off";
+
+export function linkAccessState(globalEnabled: boolean, affiliateLinkEnabled: boolean, affiliateStatus: string): LinkAccessState {
+  if (!globalEnabled || affiliateStatus !== "active") return "off";
+  return affiliateLinkEnabled ? "active" : "locked";
+}
+
 export function refCookieDomain(storeHost: string): string | undefined {
   const host = storeHost.split(":")[0].toLowerCase();
   if (host === "localhost" || /^[\d.]+$/.test(host) || host.endsWith(".localhost")) return undefined;

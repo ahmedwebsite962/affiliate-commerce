@@ -6,6 +6,7 @@ import { Check, Copy, Download, FileText, Link2, Loader2, MessageCircle, Star } 
 import { createWhatsappRequestAction, toggleMyProductAction } from "@/lib/affiliates/actions";
 import type { CatalogItem } from "@/lib/affiliates/catalog";
 import { formatEGPAmount, formatRateBp } from "@/lib/money";
+import { LockedLink } from "@/components/partners/LinkAccess";
 import { cn } from "@/lib/utils";
 
 function useCopy() {
@@ -116,7 +117,9 @@ function CatalogCard({ item, onRemoved }: { item: CatalogItem; onRemoved?: (id: 
               {copied === "link" ? <Check aria-hidden="true" className="h-4 w-4" /> : <Link2 aria-hidden="true" className="h-4 w-4" />}
               {copied === "link" ? "اتنسخ اللينك" : "انسخ الرابط"}
             </button>
-          ) : null}
+          ) : (
+            <LockedLink previewLink={item.previewLink} productName={item.name} />
+          )}
           <button
             type="button"
             onClick={() => copy("desc", `${item.name}\n\n${item.description ?? ""}`.trim())}

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { DesignerCredit } from "@/components/brand/DesignerCredit";
 import { BRAND_NAME, storeUrl } from "@/lib/site";
 
 export function PartnersShell({ children }: { children: ReactNode }) {
@@ -40,8 +41,9 @@ export function PartnersShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <div className="relative z-10 flex flex-1 flex-col">{children}</div>
-      <footer className="relative z-10 border-t border-white/[0.06] py-6 text-center text-xs text-slate-500">
-        © {BRAND_NAME} — برنامج الشركاء
+      <footer className="relative z-10 flex flex-col items-center gap-4 border-t border-white/[0.06] py-6 text-center text-xs text-slate-500">
+        <p>© {BRAND_NAME} — برنامج الشركاء</p>
+        <DesignerCredit />
       </footer>
     </div>
   );

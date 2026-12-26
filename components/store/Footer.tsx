@@ -6,6 +6,7 @@ function subscribeNoop(): () => void {
   return () => {};
 }
 import Link from "next/link";
+import { DesignerCredit } from "@/components/brand/DesignerCredit";
 import { partnersUrl } from "@/lib/site";
 import type { StoreContact } from "@/lib/store-contact";
 import Image from "next/image";
@@ -442,6 +443,10 @@ export default function Footer({ categories, contact }: { categories: { slug: st
               <ArrowUp className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5" />
             </button>
           </div>
+        </div>
+
+        <div className="mt-6 flex justify-center pb-20 sm:pb-0">
+          <DesignerCredit />
         </div>
       </div>
     </footer>

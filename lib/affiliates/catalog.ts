@@ -8,6 +8,11 @@ import { applyRateBp } from "@/lib/money";
 import { getSettings } from "@/lib/settings";
 import { storeUrl } from "@/lib/site";
 
+/** Selling methods the owner has switched on (links have their own state: `linkState`). */
+export type SellingMethods = { whatsapp: boolean; directOrder: boolean };
+
+export type CatalogVariant = { id: string; label: string; price: number; inStock: boolean };
+
 export type CatalogItem = {
   id: string;
   slug: string;
@@ -22,6 +27,7 @@ export type CatalogItem = {
   commissionPerPiece: number;
   inStock: boolean;
   hasVariants: boolean;
+  variants: CatalogVariant[];
   isMine: boolean;
   /** Copyable referral link; null until the link is active. */
   link: string | null;
@@ -32,7 +38,7 @@ export type CatalogItem = {
 export async function getAffiliateCatalog(
   affiliateId: string,
   opts: { query?: string; mineOnly?: boolean } = {},
-): Promise<{ items: CatalogItem[]; linkState: LinkAccessState }> {
+): Promise<{ items: CatalogItem[]; linkState: LinkAccessState; methods: SellingMethods }> {
   const [settings, affiliate, visible] = await Promise.all([
     getSettings(),
     db().affiliate.findUniqueOrThrow({ where: { id: affiliateId }, select: { code: true, linkEnabled: true, status: true } }),
@@ -51,7 +57,7 @@ export async function getAffiliateCatalog(
     select: {
       id: true, slug: true, name: true, sku: true, thumb: true, images: true, description: true, metaDescription: true,
       price: true, salePrice: true, commissionRateBp: true, quantity: true, trackStock: true,
-      _count: { select: { variants: { where: { isActive: true } } } },
+      variants: { where: { isActive: true }, orderBy: { createdAt: "asc" }, select: { id: true, label: true, price: true, salePrice: true, quantity: true } },
       affiliateLinks: { where: { affiliateId }, select: { productId: true } },
     },
   });
@@ -75,11 +81,21 @@ export async function getAffiliateCatalog(
         rateBp,
         commissionPerPiece: applyRateBp(price, rateBp),
         inStock: !p.trackStock || p.quantity > 0,
-        hasVariants: p._count.variants > 0,
+        hasVariants: p.variants.length > 0,
+        variants: p.variants.map((v) => ({
+          id: v.id,
+          label: v.label,
+          price: v.salePrice ?? v.price,
+          inStock: !p.trackStock || v.quantity > 0,
+        })),
         isMine: p.affiliateLinks.length > 0,
         link: enabled ? url : null,
         previewLink: url,
       };
     });
-  return { items, linkState };
+  return {
+    items,
+    linkState,
+    methods: { whatsapp: settings.affiliateWhatsappEnabled, directOrder: settings.affiliateDirectOrdersEnabled },
+  };
 }

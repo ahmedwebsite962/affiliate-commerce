@@ -109,7 +109,7 @@ export function LinkAccessPanel() {
     return (
       <div className="flex items-start gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 text-sm text-slate-300">
         <Link2Off aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" />
-        <p>روابط الإحالة متوقفة حالياً، تقدر تبيع بطلبات واتساب.</p>
+        <p>روابط الإحالة متوقفة حالياً من الإدارة.</p>
       </div>
     );
   }
@@ -148,7 +148,7 @@ export function LinkAccessPanel() {
         <Lock aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
         <div className="min-w-0 flex-1 space-y-1">
           <p className="font-bold text-white">لينك الإحالة بتاعك جاهز بس لسه مش متفعّل.</p>
-          <p className="text-slate-300">اللينك مش هيتفعل غير بموافقة الإدارة. لحد ما يتفعل تقدر تبيع بطلبات واتساب عادي.</p>
+          <p className="text-slate-300">اللينك مش هيتفعل غير بموافقة الإدارة. لحد ما يتفعل تقدر تبيع بالطرق التانية عادي.</p>
         </div>
         <Button size="sm" onClick={openRequest}>
           <Send aria-hidden="true" />

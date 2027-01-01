@@ -19,6 +19,8 @@ async function Settings() {
       canEdit={user.role === "owner"}
       initial={{
         affiliateLinksEnabled: s.affiliateLinksEnabled,
+        affiliateWhatsappEnabled: s.affiliateWhatsappEnabled,
+        affiliateDirectOrdersEnabled: s.affiliateDirectOrdersEnabled,
         refCookieDays: s.refCookieDays,
         ownerWhatsapp: wa,
         maxMarkupPercent: s.maxMarkupBp === null ? null : s.maxMarkupBp / 100,

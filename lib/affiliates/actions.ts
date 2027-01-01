@@ -46,6 +46,7 @@ export async function createWhatsappRequestAction(input: unknown): Promise<Whats
   if (!parsed.success) return { ok: false, message: "بيانات غير صحيحة." };
 
   const settings = await getSettings();
+  if (!settings.affiliateWhatsappEnabled) return { ok: false, message: "طلبات واتساب متوقفة حالياً من الإدارة." };
   if (!settings.ownerWhatsapp) return { ok: false, message: "رقم واتساب الإدارة لسه متضبطش. كلّم الإدارة." };
 
   const product = await promotableProduct(parsed.data.productId);

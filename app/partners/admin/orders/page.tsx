@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "الطلبات" };
 
 const dateFmt = new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium", timeStyle: "short" });
-const SOURCES: OrderSource[] = ["direct", "link", "whatsapp", "manual_link"];
+const SOURCES: OrderSource[] = ["direct", "link", "whatsapp", "affiliate_order", "manual_link"];
 
 async function Orders({ searchParams }: { searchParams: PageProps<"/partners/admin/orders">["searchParams"] }) {
   const viewer = await requirePermission("orders_view");

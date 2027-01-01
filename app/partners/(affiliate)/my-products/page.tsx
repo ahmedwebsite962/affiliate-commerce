@@ -6,13 +6,18 @@ import { LinkAccessPanel, LinkAccessProvider } from "@/components/partners/LinkA
 import { PanelSkeleton } from "@/components/partners/PartnersShell";
 import { getAffiliateCatalog } from "@/lib/affiliates/catalog";
 import { getLinkAccess } from "@/lib/affiliates/link-requests";
+import { getShippingOptions } from "@/lib/checkout/shipping";
 import { requireActiveAffiliate } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "منتجاتي" };
 
 async function MyProducts() {
   const { affiliate } = await requireActiveAffiliate();
-  const [{ items }, access] = await Promise.all([getAffiliateCatalog(affiliate.id, { mineOnly: true }), getLinkAccess(affiliate.id)]);
+  const [{ items, methods }, access, shipping] = await Promise.all([
+    getAffiliateCatalog(affiliate.id, { mineOnly: true }),
+    getLinkAccess(affiliate.id),
+    getShippingOptions(),
+  ]);
   if (items.length === 0) {
     return (
       <p className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-10 text-center text-sm text-slate-400">
@@ -27,7 +32,7 @@ async function MyProducts() {
   return (
     <LinkAccessProvider access={access}>
       <div className="mb-6"><LinkAccessPanel /></div>
-      <CatalogGrid items={items} removeOnUnstar />
+      <CatalogGrid items={items} methods={methods} shipping={shipping} removeOnUnstar />
     </LinkAccessProvider>
   );
 }

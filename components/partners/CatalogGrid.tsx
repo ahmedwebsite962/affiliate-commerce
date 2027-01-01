@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useTransition } from "react";
-import { Check, Copy, Download, FileText, Link2, Loader2, MessageCircle, Star } from "lucide-react";
+import { useRef, useState, useTransition } from "react";
+import { Check, ClipboardPlus, Copy, Download, FileText, Link2, Loader2, MessageCircle, Star } from "lucide-react";
 import { createWhatsappRequestAction, toggleMyProductAction } from "@/lib/affiliates/actions";
-import type { CatalogItem } from "@/lib/affiliates/catalog";
+import type { CatalogItem, SellingMethods } from "@/lib/affiliates/catalog";
+import { AffiliateOrderDialog, type AffiliateOrderDialogHandle, type ShippingChoice } from "@/components/partners/AffiliateOrderDialog";
 import { formatEGPAmount, formatRateBp } from "@/lib/money";
 import { LockedLink } from "@/components/partners/LinkAccess";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,10 @@ function useCopy() {
   };
 }
 
-function CatalogCard({ item, onRemoved }: { item: CatalogItem; onRemoved?: (id: string) => void }) {
+type CardContext = { methods: SellingMethods; shipping: ShippingChoice[] };
+
+function CatalogCard({ item, onRemoved, ctx }: { item: CatalogItem; onRemoved?: (id: string) => void; ctx: CardContext }) {
+  const orderRef = useRef<AffiliateOrderDialogHandle>(null);
   const [isMine, setIsMine] = useState(item.isMine);
   const [pending, start] = useTransition();
   const [waPending, startWa] = useTransition();
@@ -99,15 +103,29 @@ function CatalogCard({ item, onRemoved }: { item: CatalogItem; onRemoved?: (id: 
         </dl>
 
         <div className="mt-auto grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={whatsapp}
-            disabled={waPending}
-            className="col-span-2 flex h-10 items-center justify-center gap-2 rounded-xl bg-success/90 text-sm font-bold text-ink hover:bg-success disabled:opacity-60"
-          >
-            {waPending ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <MessageCircle aria-hidden="true" className="h-4 w-4" />}
-            اطلب عبر واتساب
-          </button>
+          {ctx.methods.directOrder ? (
+            <button
+              type="button"
+              onClick={() => orderRef.current?.open()}
+              disabled={!item.inStock}
+              title={item.inStock ? `أضف طلب لعميل: ${item.name}` : "المنتج خلص من المخزن"}
+              className="gold-btn col-span-2 flex h-10 items-center justify-center gap-2 rounded-xl text-sm font-bold text-ink disabled:opacity-50"
+            >
+              <ClipboardPlus aria-hidden="true" className="h-4 w-4" />
+              {item.inStock ? "أضف طلب لعميل" : "نفذت الكمية"}
+            </button>
+          ) : null}
+          {ctx.methods.whatsapp ? (
+            <button
+              type="button"
+              onClick={whatsapp}
+              disabled={waPending}
+              className="col-span-2 flex h-10 items-center justify-center gap-2 rounded-xl bg-success/90 text-sm font-bold text-ink hover:bg-success disabled:opacity-60"
+            >
+              {waPending ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <MessageCircle aria-hidden="true" className="h-4 w-4" />}
+              اطلب عبر واتساب
+            </button>
+          ) : null}
           {item.link ? (
             <button
               type="button"
@@ -149,11 +167,22 @@ function CatalogCard({ item, onRemoved }: { item: CatalogItem; onRemoved?: (id: 
           </p>
         ) : null}
       </div>
+      {ctx.methods.directOrder ? <AffiliateOrderDialog ref={orderRef} item={item} shipping={ctx.shipping} /> : null}
     </article>
   );
 }
 
-export function CatalogGrid({ items, removeOnUnstar = false }: { items: CatalogItem[]; removeOnUnstar?: boolean }) {
+export function CatalogGrid({
+  items,
+  methods,
+  shipping,
+  removeOnUnstar = false,
+}: {
+  items: CatalogItem[];
+  methods: SellingMethods;
+  shipping: ShippingChoice[];
+  removeOnUnstar?: boolean;
+}) {
   const [list, setList] = useState(items);
   if (list.length === 0) {
     return <p className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-10 text-center text-sm text-slate-400">مفيش منتجات هنا.</p>;
@@ -164,6 +193,7 @@ export function CatalogGrid({ items, removeOnUnstar = false }: { items: CatalogI
         <CatalogCard
           key={item.id}
           item={item}
+          ctx={{ methods, shipping }}
           onRemoved={removeOnUnstar ? (id) => setList((l) => l.filter((x) => x.id !== id)) : undefined}
         />
       ))}

@@ -13,6 +13,8 @@ import type { AdminActionResult } from "./affiliates";
 
 const schema = z.object({
   affiliateLinksEnabled: z.boolean(),
+  affiliateWhatsappEnabled: z.boolean(),
+  affiliateDirectOrdersEnabled: z.boolean(),
   refCookieDays: z.number().int().min(1).max(90),
   ownerWhatsapp: z.string().trim().max(20),
   maxMarkupPercent: z.number().min(0).max(1000).nullable(),
@@ -42,6 +44,8 @@ export async function updateSettingsAction(input: unknown): Promise<AdminActionR
 
   const data = {
     affiliateLinksEnabled: v.affiliateLinksEnabled,
+    affiliateWhatsappEnabled: v.affiliateWhatsappEnabled,
+    affiliateDirectOrdersEnabled: v.affiliateDirectOrdersEnabled,
     refCookieDays: v.refCookieDays,
     ownerWhatsapp: wa,
     maxMarkupBp: v.maxMarkupPercent === null ? null : Math.round(v.maxMarkupPercent * 100),
@@ -59,7 +63,7 @@ export async function updateSettingsAction(input: unknown): Promise<AdminActionR
   const before = await db().settings.findUniqueOrThrow({
     where: { id: 1 },
     select: {
-      affiliateLinksEnabled: true, refCookieDays: true, ownerWhatsapp: true, maxMarkupBp: true, showHiddenProducts: true,
+      affiliateLinksEnabled: true, affiliateWhatsappEnabled: true, affiliateDirectOrdersEnabled: true, refCookieDays: true, ownerWhatsapp: true, maxMarkupBp: true, showHiddenProducts: true,
       returnWindowDays: true, minPayout: true, fraudDeliveryRateBp: true, fraudMinOrders: true,
       supportPhone: true, supportEmail: true, instagramUrl: true, facebookUrl: true, tiktokUrl: true,
     },

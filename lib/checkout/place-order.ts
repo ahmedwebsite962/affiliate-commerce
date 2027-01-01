@@ -21,7 +21,20 @@ export type Attribution =
       affiliatePhone?: string;
       maxMarkupBp: number | null;
     }
+  | {
+      /** The affiliate placed the customer's order themselves from the catalog. */
+      source: "affiliate_order";
+      affiliateId: string;
+      createdById: string;
+      affiliatePhone?: string;
+      maxMarkupBp: number | null;
+    }
   | null;
+
+/** Sources where the affiliate sets the selling price (markup allowed, capped by maxMarkupBp). */
+function affiliatePriced(a: Attribution): a is Extract<NonNullable<Attribution>, { maxMarkupBp: number | null }> {
+  return a?.source === "whatsapp" || a?.source === "affiliate_order";
+}
 
 export type OrderDraft = Omit<CheckoutInput, "lines" | "website"> & {
   lines: (CartLineInput & { sellPrice?: number })[];
@@ -92,7 +105,7 @@ export async function placeOrder(
   try {
     economics = cart.lines.map((l) => {
       const sellPrice =
-        attribution?.source === "whatsapp"
+        affiliatePriced(attribution)
           ? input.lines.find((x) => x.productId === l.productId && x.variantId === l.variantId)?.sellPrice
           : undefined;
       return lineEconomics({
@@ -100,7 +113,7 @@ export async function placeOrder(
         affiliateUnitPrice: sellPrice ?? l.unitPrice,
         qty: l.qty,
         rateBp: attribution ? (l.commissionRateBp ?? 0) : 0,
-        maxMarkupBp: attribution?.source === "whatsapp" ? attribution.maxMarkupBp : null,
+        maxMarkupBp: affiliatePriced(attribution) ? attribution.maxMarkupBp : null,
       });
     });
   } catch (e) {
@@ -184,7 +197,7 @@ export async function placeOrder(
         affiliateId: attribution?.affiliateId ?? null,
         clickId: attribution?.source === "link" ? attribution.clickId : null,
         whatsappRequestId: attribution?.source === "whatsapp" ? attribution.whatsappRequestId : null,
-        createdById: attribution?.source === "whatsapp" ? attribution.createdById : null,
+        createdById: attribution?.source === "whatsapp" || attribution?.source === "affiliate_order" ? attribution.createdById : null,
         source: attribution?.source ?? "direct",
         fraudFlags: attribution
           ? await fraudFlagsFor(tx, { customerPhone: input.phone, affiliatePhone: attribution.affiliatePhone ?? null, at: new Date() })

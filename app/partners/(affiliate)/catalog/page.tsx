@@ -7,6 +7,7 @@ import { PanelSkeleton } from "@/components/partners/PartnersShell";
 import { Input } from "@/components/ui/input";
 import { getAffiliateCatalog } from "@/lib/affiliates/catalog";
 import { getLinkAccess } from "@/lib/affiliates/link-requests";
+import { getShippingOptions } from "@/lib/checkout/shipping";
 import { requireActiveAffiliate } from "@/lib/auth/session";
 import { formatNumber } from "@/lib/money";
 
@@ -16,7 +17,11 @@ async function Catalog({ searchParams }: { searchParams: PageProps<"/partners/ca
   const { affiliate } = await requireActiveAffiliate();
   const raw = (await searchParams).q;
   const q = typeof raw === "string" ? raw.slice(0, 80) : "";
-  const [{ items }, access] = await Promise.all([getAffiliateCatalog(affiliate.id, { query: q }), getLinkAccess(affiliate.id)]);
+  const [{ items, methods }, access, shipping] = await Promise.all([
+    getAffiliateCatalog(affiliate.id, { query: q }),
+    getLinkAccess(affiliate.id),
+    getShippingOptions(),
+  ]);
   return (
     <LinkAccessProvider access={access}>
       <div className="mb-6"><LinkAccessPanel /></div>
@@ -30,7 +35,7 @@ async function Catalog({ searchParams }: { searchParams: PageProps<"/partners/ca
       <p className="mb-4 text-xs text-slate-400">
         {formatNumber(items.length)} منتج متاح للتسويق
       </p>
-      <CatalogGrid items={items} />
+      <CatalogGrid items={items} methods={methods} shipping={shipping} />
     </LinkAccessProvider>
   );
 }
@@ -39,7 +44,7 @@ export default function CatalogPage({ searchParams }: PageProps<"/partners/catal
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
       <h1 className="text-2xl font-extrabold text-white">الكتالوج</h1>
-      <p className="mb-6 mt-1 text-sm text-slate-400">اختار المنتجات، انسخ اللينك أو اطلب عبر واتساب بالسعر اللي تتفق عليه مع العميل.</p>
+      <p className="mb-6 mt-1 text-sm text-slate-400">اختار المنتج: أضف طلب لعميلك مباشرة، أو اطلب عبر واتساب، أو انسخ لينكك وانشره.</p>
       <Suspense fallback={<PanelSkeleton />}>
         <Catalog searchParams={searchParams} />
       </Suspense>

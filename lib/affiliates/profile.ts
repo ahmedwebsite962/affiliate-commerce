@@ -10,6 +10,7 @@ export const SOURCE_LABEL: Record<OrderSource, string> = {
   link: "لينك",
   whatsapp: "واتساب",
   manual_link: "ربط يدوي",
+  affiliate_order: "طلب مسوّق",
 };
 
 export type ProfileOrderRow = {

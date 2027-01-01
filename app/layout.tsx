@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cairo } from "next/font/google";
-import { BRAND_NAME, STORE_URL } from "@/lib/site";
+import { STORE_BRAND_NAME, STORE_URL } from "@/lib/site";
 import "./globals.css";
 
 const cairo = Cairo({
@@ -12,13 +12,13 @@ const cairo = Cairo({
 
 export const metadata: Metadata = {
   metadataBase: new URL(STORE_URL),
-  applicationName: BRAND_NAME,
+  applicationName: STORE_BRAND_NAME,
   title: {
-    default: `${BRAND_NAME} | متجر التسوق الفاخر`,
-    template: `%s | ${BRAND_NAME}`,
+    default: `${STORE_BRAND_NAME} | منتجات طبيعية لصحتك وجمالك`,
+    template: `%s | ${STORE_BRAND_NAME}`,
   },
   description:
-    "اكتشف تشكيلة حصرية من أفضل المنتجات المختارة بعناية في متجر Magic Partners، بتجربة تسوق سلسة، شحن سريع لجميع المحافظات، وضمان حقيقي على كل طلب.",
+    "متجر Magic Herbal: مكملات غذائية طبيعية ومنتجات عناية بالبشرة أصلية ومرخصة، بشحن سريع لجميع المحافظات والدفع عند الاستلام.",
   formatDetection: { telephone: false },
   icons: { icon: "/favicon.ico" },
 };

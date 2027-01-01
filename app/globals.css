@@ -23,6 +23,8 @@
   --color-success: #34d399;
   --color-danger: #f87171;
   --color-warning: #fbbf24;
+  --color-leaf: #8ecd16;
+  --color-leaf-soft: #e8f6d2;
   --color-whatsapp: #25d366;
   --color-whatsapp-deep: #128c7e;
 
@@ -444,4 +446,90 @@ html[data-intro] .intro-splash {
   .marquee-copy > li {
     scroll-snap-align: start;
   }
+}
+
+/* ───────────────────────── Store theme: Magic Herbal ─────────────────────────
+   The store (app/(store)) wears the Magic Herbal identity: a light page with the logo's
+   royal blue (#0e55d4) and leaf green (#8ecd16). The partners platform keeps the dark gold
+   theme above. Store components use the same token names; inside `.theme-herbal` those
+   tokens are remapped, so `gold` = brand blue, `azure` = leaf green, `ink` = page white,
+   and the white/slate scale flips to dark text on light surfaces. */
+.theme-herbal {
+  --color-gold: #0e55d4;
+  --color-gold-light: #6f9cf0;
+  --color-gold-soft: #3c78e6;
+  --color-gold-deep: #0a44ae;
+  --color-gold-dark: #083a94;
+  --color-azure: #4a8a0c;
+  --color-navy: #e9f1fe;
+
+  --color-ink-deep: #eef5ec;
+  --color-ink: #f8fbf6;
+  --color-ink-soft: #f1f7ee;
+  --color-surface: #ffffff;
+  --color-surface-2: #f4f8f2;
+  --color-surface-3: #eaf2e6;
+
+  --color-fg: #0f1f3d;
+  --color-fg-muted: #5b6b80;
+
+  --color-white: #0f1f3d;
+  --color-slate-50: #0f172a;
+  --color-slate-100: #1b2740;
+  --color-slate-200: #2b3850;
+  --color-slate-300: #435068;
+  --color-slate-400: #56647a;
+  --color-slate-500: #647188;
+  --color-slate-600: #94a3b8;
+  --color-slate-700: #cbd5e1;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9;
+
+  --color-success: #15803d;
+  --color-danger: #dc2626;
+  --color-warning: #b45309;
+
+  --color-leaf: #8ecd16;
+  --color-leaf-soft: #e8f6d2;
+
+  --shadow-card: 0 14px 40px rgba(15, 31, 61, 0.08);
+  --shadow-hero: 0 20px 60px rgba(15, 31, 61, 0.1);
+  --shadow-gold-glow: 0 8px 22px rgba(14, 85, 212, 0.22);
+  --shadow-gold-glow-strong: 0 10px 30px rgba(14, 85, 212, 0.35);
+  --shadow-azure-glow: 0 8px 24px rgba(142, 205, 22, 0.3);
+
+  --gradient-gold-text: linear-gradient(120deg, #0e55d4 0%, #1f6fe0 45%, #5fa510 100%);
+  --gradient-gold-btn: linear-gradient(135deg, #2a6fe6 0%, #0e55d4 55%, #0a44ae 100%);
+
+  --background: var(--color-ink);
+  --foreground: var(--color-fg);
+  --border: rgba(15, 31, 61, 0.1);
+  --input: rgba(15, 31, 61, 0.12);
+
+  color: var(--color-fg);
+  background-color: var(--color-ink);
+  color-scheme: light;
+}
+
+html:has(.theme-herbal),
+html:has(.theme-herbal) body {
+  background-color: #f8fbf6;
+  color: #0f1f3d;
+  color-scheme: light;
+}
+html:has(.theme-herbal) ::selection {
+  background: #0e55d4;
+  color: #ffffff;
+}
+
+/* Text on brand-blue buttons stays white (ink is the light page colour here). */
+.theme-herbal .gold-btn {
+  color: #ffffff;
+}
+
+.leaf-text {
+  background: linear-gradient(120deg, #5fa510, #8ecd16);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }

@@ -7,9 +7,9 @@ function subscribeNoop(): () => void {
 }
 import Link from "next/link";
 import { DesignerCredit } from "@/components/brand/DesignerCredit";
-import { partnersUrl } from "@/lib/site";
+import { StoreLogo } from "@/components/brand/StoreLogo";
+import { STORE_BRAND_NAME, partnersUrl } from "@/lib/site";
 import type { StoreContact } from "@/lib/store-contact";
-import Image from "next/image";
 import {
   ArrowUp,
   ArrowLeft,
@@ -96,7 +96,7 @@ export default function Footer({ categories, contact }: { categories: { slug: st
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(700px circle at 80% 0%, rgba(245, 189, 2, 0.08), transparent 58%), radial-gradient(600px circle at 15% 25%, rgba(0, 162, 255, 0.07), transparent 58%)",
+            "radial-gradient(700px circle at 80% 0%, color-mix(in oklab, var(--color-gold) 8%, transparent), transparent 58%), radial-gradient(600px circle at 15% 25%, color-mix(in oklab, var(--color-leaf) 14%, transparent), transparent 58%)",
         }}
       />
 
@@ -107,7 +107,7 @@ export default function Footer({ categories, contact }: { categories: { slug: st
 
       <div className="relative mx-auto max-w-7xl px-4 pt-12 pb-8 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="relative overflow-hidden rounded-2xl border border-gold/25 bg-gradient-to-bl from-surface-3 via-ink-soft to-[#080B12] p-6 shadow-[0_18px_55px_rgba(0,0,0,0.75)] sm:p-8 lg:col-span-7">
+          <div className="relative overflow-hidden rounded-2xl border border-gold/25 bg-gradient-to-bl from-surface via-surface to-leaf-soft p-6 shadow-card sm:p-8 lg:col-span-7">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-10 top-0 h-[1px] bg-gradient-to-r from-transparent via-gold/70 to-transparent"
@@ -128,10 +128,10 @@ export default function Footer({ categories, contact }: { categories: { slug: st
             </p>
 
             {subscribed ? (
-              <div className="mt-5 flex items-center gap-3 rounded-xl border border-emerald-400/35 bg-emerald-500/10 px-4 py-3.5 text-sm font-semibold text-emerald-300">
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
+              <div className="mt-5 flex items-center gap-3 rounded-xl border border-success/35 bg-success/10 px-4 py-3.5 text-sm font-semibold text-success">
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />
                 <span>
-                  أهلاً بك في عائلة Magic Partners! تم تسجيل بريدك بنجاح وكود
+                  أهلاً بك في عائلة {STORE_BRAND_NAME}! تم تسجيل بريدك بنجاح وكود
                   الخصم في طريقه إليك.
                 </span>
               </div>
@@ -148,7 +148,7 @@ export default function Footer({ categories, contact }: { categories: { slug: st
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="اكتب بريدك الإلكتروني هنا..."
-                    className="h-12 w-full rounded-xl border border-white/10 bg-ink/90 pr-10 pl-4 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-azure focus:outline-none"
+                    className="h-12 w-full rounded-xl border border-white/10 bg-surface pr-10 pl-4 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-azure focus:outline-none"
                   />
                 </div>
                 <button
@@ -162,7 +162,7 @@ export default function Footer({ categories, contact }: { categories: { slug: st
             )}
           </div>
 
-          <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-gold/35 bg-gradient-to-br from-[#171206] via-[#0D1018] to-[#081529] p-6 shadow-[0_18px_55px_rgba(0,0,0,0.75)] sm:p-8 lg:col-span-5">
+          <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-gold/35 bg-gradient-to-br from-navy via-surface to-leaf-soft p-6 shadow-card sm:p-8 lg:col-span-5">
             <span
               aria-hidden="true"
               className="animate-gold-shimmer pointer-events-none absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-gold/15 to-transparent"
@@ -171,7 +171,7 @@ export default function Footer({ categories, contact }: { categories: { slug: st
             <div className="relative z-10">
               <div className="inline-flex items-center gap-2 rounded-full border border-azure/35 bg-azure/10 px-3.5 py-1 text-[11px] font-bold text-azure">
                 <Crown className="h-3.5 w-3.5 text-gold" />
-                <span>MAGIC PARTNERS • AFFILIATE PORTAL</span>
+                <span>برنامج الشركاء بالعمولة</span>
               </div>
 
               <h3 className="mt-3 text-xl font-extrabold text-white">
@@ -187,7 +187,7 @@ export default function Footer({ categories, contact }: { categories: { slug: st
               <Link
                 href={partnersUrl("/")}
                   title="برنامج المسوّقين بالعمولة"
-                className="inline-flex items-center gap-2 rounded-xl border border-gold/60 bg-gold/15 px-5 py-3 text-sm font-bold text-gold transition-all duration-200 hover:-translate-y-0.5 hover:bg-gold hover:text-ink hover:shadow-[0_0_25px_rgba(245,189,2,0.4)]"
+                className="inline-flex items-center gap-2 rounded-xl border border-gold/60 bg-gold/15 px-5 py-3 text-sm font-bold text-gold transition-all duration-200 hover:-translate-y-0.5 hover:bg-gold hover:text-ink hover:shadow-gold-glow-strong"
               >
                 <span>انضم كمسوّق</span>
                 <ArrowLeft className="h-4 w-4" />
@@ -227,30 +227,16 @@ export default function Footer({ categories, contact }: { categories: { slug: st
         <div className="mt-12 grid grid-cols-1 gap-10 border-t border-white/10 pt-12 sm:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-4">
             <Link href="/" title="الصفحة الرئيسية" className="group inline-block focus:outline-none">
-              <div className="relative h-16 w-40 overflow-hidden rounded-xl border border-gold/40 bg-surface-2 shadow-[0_0_25px_rgba(245,189,2,0.14)] transition-[border-color,box-shadow] duration-300 group-hover:border-gold group-hover:shadow-[0_0_32px_rgba(245,189,2,0.3)]">
-                <Image
-                  src="/logo.jpeg"
-                  alt="شعار Magic Partners"
-                  title="Magic Partners"
-                  fill
-                  sizes="160px"
-                  className="object-cover object-center scale-[1.22] mix-blend-lighten"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_16px_rgba(8,8,10,0.9)]"
-                />
-              </div>
+              <StoreLogo sizes="180px" className="h-16 max-w-[11rem] transition-transform duration-300 group-hover:scale-[1.03]" />
             </Link>
 
             <p className="max-w-sm text-sm leading-relaxed text-slate-400">
-              وجهتك الفاخرة لمنتجات العناية بالجسم والبشرة؛ نجمع بين نقاء
-              المكونات وفعالية التركيبات لنمنحك تجربة عناية يومية فائقة الجودة
-              تصل إليك بأمان أينما كنت.
+              وجهتك لمنتجات طبيعية تهتم بصحتك وجمالك: مكملات غذائية ومنتجات
+              عناية بالبشرة أصلية ومرخصة، تختارها بثقة وتوصلك لحد باب البيت.
             </p>
 
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-success/25 bg-success/10 px-3.5 py-1.5 text-xs font-medium text-success">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-success" />
               <span>فريق استشارات البشرة متاح الآن لخدمتك</span>
             </div>
 
@@ -277,7 +263,7 @@ export default function Footer({ categories, contact }: { categories: { slug: st
           <div className="lg:col-span-3">
             <h3 className="flex items-center gap-2 text-sm font-extrabold tracking-wide text-gold">
               <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-              <span>أقسام العناية</span>
+              <span>الأقسام</span>
             </h3>
             <ul className="mt-5 space-y-3">
               {categories.slice(0, 6).map((item) => {
@@ -408,19 +394,19 @@ export default function Footer({ categories, contact }: { categories: { slug: st
               fontSize: "clamp(2.2rem, 8.6vw, 7.2rem)",
               lineHeight: 1,
               backgroundImage:
-                "linear-gradient(180deg, rgba(245, 189, 2, 0.22) 0%, rgba(245, 189, 2, 0.04) 75%, transparent 100%)",
+                "linear-gradient(180deg, color-mix(in oklab, var(--color-gold) 16%, transparent) 0%, color-mix(in oklab, var(--color-leaf) 10%, transparent) 75%, transparent 100%)",
               WebkitBackgroundClip: "text",
               backgroundClip: "text",
             }}
           >
-            MAGIC PARTNERS
+            MAGIC HERBAL
           </p>
         </div>
 
         <div className="mt-4 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row">
           <p className="text-center text-xs text-slate-400 sm:text-right">
             © {year}{" "}
-            <span className="font-bold text-gold">Magic Partners</span> —
+            <span className="font-bold text-gold">{STORE_BRAND_NAME}</span> —
             جميع الحقوق محفوظة.
           </p>
 
@@ -438,7 +424,7 @@ export default function Footer({ categories, contact }: { categories: { slug: st
               type="button"
               onClick={scrollToTop}
               aria-label="العودة لأعلى الصفحة"
-              className="group flex h-10 w-10 items-center justify-center rounded-full border border-gold/45 bg-surface-2 text-gold shadow-[0_0_20px_rgba(245,189,2,0.18)] transition-all duration-200 hover:-translate-y-1 hover:border-azure hover:bg-navy hover:text-azure hover:shadow-[0_0_25px_rgba(0,162,255,0.3)]"
+              className="group flex h-10 w-10 items-center justify-center rounded-full border border-gold/45 bg-surface-2 text-gold shadow-gold-glow transition-all duration-200 hover:-translate-y-1 hover:border-azure hover:bg-navy hover:text-azure hover:shadow-azure-glow"
             >
               <ArrowUp className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5" />
             </button>

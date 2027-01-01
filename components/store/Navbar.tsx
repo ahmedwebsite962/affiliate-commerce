@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { partnersUrl } from "@/lib/site";
 import Image from "next/image";
+import { StoreLogo } from "@/components/brand/StoreLogo";
+import { STORE_BRAND_NAME } from "@/lib/site";
 import { usePathname } from "next/navigation";
 import {
   Search,
@@ -120,7 +122,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
           <div
             className={`relative flex h-full items-center transition-[background-color,border-color,border-radius,box-shadow] duration-300 ease-out ${
               isScrolled
-                ? "rounded-2xl border border-gold/30 bg-ink-soft/88 shadow-[0_12px_40px_rgba(0,0,0,0.85),0_0_24px_rgba(245,189,2,0.08)] backdrop-blur-md"
+                ? "rounded-2xl border border-gold/30 bg-ink-soft/88 shadow-card backdrop-blur-md"
                 : "rounded-none border-b border-gold/20 bg-ink/96 backdrop-blur-sm"
             }`}
           >
@@ -132,25 +134,11 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
             <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
               <Link
                 href="/"
-                title="Magic Partners — الصفحة الرئيسية"
-                aria-label="Magic Partners — الصفحة الرئيسية"
+                title={`${STORE_BRAND_NAME} — الصفحة الرئيسية`}
+                aria-label={`${STORE_BRAND_NAME} — الصفحة الرئيسية`}
                 className="group relative flex shrink-0 items-center gap-3 focus:outline-none"
               >
-                <div className="relative h-12 w-28 overflow-hidden rounded-xl border border-gold/35 bg-surface-2 shadow-[0_0_18px_rgba(245,189,2,0.12)] transition-[border-color,box-shadow] duration-300 group-hover:border-gold group-hover:shadow-[0_0_26px_rgba(245,189,2,0.3)] sm:h-13 sm:w-32">
-                  <Image
-                    src="/logo.jpeg"
-                    alt="شعار Magic Partners"
-                    title="Magic Partners"
-                    fill
-                    priority
-                    sizes="130px"
-                    className="object-cover object-center scale-[1.22] mix-blend-lighten transition-transform duration-300 group-hover:scale-[1.27]"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_14px_rgba(8,8,10,0.9)]"
-                  />
-                </div>
+                <StoreLogo priority sizes="150px" className="h-12 max-w-[9.5rem] transition-transform duration-300 group-hover:scale-[1.03] sm:h-13" />
               </Link>
 
               <nav
@@ -173,7 +161,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                     >
                       {link.label}
                       {isActive && (
-                        <span className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-gold shadow-[0_0_8px_#F5BD02]" />
+                        <span className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-gold shadow-gold-glow" />
                       )}
                     </Link>
                   );
@@ -208,7 +196,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                         : "pointer-events-none scale-95 opacity-0"
                     }`}
                   >
-                    <div className="relative overflow-hidden rounded-2xl border border-gold/25 bg-surface/98 p-5 shadow-[0_25px_70px_rgba(0,0,0,0.92)] backdrop-blur-md">
+                    <div className="relative overflow-hidden rounded-2xl border border-gold/25 bg-surface/98 p-5 shadow-card backdrop-blur-md">
                       <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-x-10 top-0 h-[1px] bg-gradient-to-r from-transparent via-gold/70 to-transparent"
@@ -292,7 +280,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                 >
                   <ShoppingBag className="h-4 w-4" />
                   {cartCount > 0 && (
-                    <span className="absolute -top-1.5 -left-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-extrabold text-ink shadow-[0_0_10px_rgba(245,189,2,0.7)]">
+                    <span className="absolute -top-1.5 -left-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-extrabold text-ink shadow-gold-glow">
                       {formatNumber(cartCount)}
                     </span>
                   )}
@@ -310,7 +298,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
                 <Link
                   href={partnersUrl("/")}
                   title="برنامج المسوّقين بالعمولة"
-                  className="group relative hidden overflow-hidden rounded-xl border border-gold/60 bg-gradient-to-l from-[#1C1606] via-surface-3 to-navy px-4 py-2.5 text-xs font-bold text-gold shadow-[0_0_20px_rgba(245,189,2,0.16)] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-gold hover:shadow-[0_0_28px_rgba(245,189,2,0.38)] sm:inline-flex sm:items-center sm:gap-2"
+                  className="group relative hidden overflow-hidden rounded-xl border border-gold/60 bg-gradient-to-l from-leaf-soft via-surface to-navy px-4 py-2.5 text-xs font-bold text-gold shadow-gold-glow transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-gold hover:shadow-gold-glow-strong sm:inline-flex sm:items-center sm:gap-2"
                 >
                   <span
                     aria-hidden="true"
@@ -339,11 +327,11 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
       {isSearchOpen && (
         <div
           dir="rtl"
-          className="fixed inset-0 z-[70] flex items-start justify-center bg-black/80 px-4 pt-20 backdrop-blur-sm sm:pt-28"
+          className="fixed inset-0 z-[70] flex items-start justify-center bg-navy/70 px-4 pt-20 backdrop-blur-sm sm:pt-28"
           onClick={() => setIsSearchOpen(false)}
         >
           <div
-            className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-gold/35 bg-surface shadow-[0_25px_90px_rgba(0,0,0,0.95)]"
+            className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-gold/35 bg-surface shadow-hero"
             onClick={(e) => e.stopPropagation()}
           >
             <div
@@ -405,7 +393,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
         dir="rtl"
         className={`fixed inset-0 z-[65] transition-opacity duration-300 lg:hidden ${
           isMobileMenuOpen
-            ? "pointer-events-auto bg-black/75 opacity-100"
+            ? "pointer-events-auto bg-fg/50 opacity-100"
             : "pointer-events-none bg-transparent opacity-0"
         }`}
         onClick={() => setIsMobileMenuOpen(false)}
@@ -417,16 +405,7 @@ export default function Navbar({ categories }: { categories: NavCategory[] }) {
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between border-b border-white/10 pb-4">
-            <div className="relative h-11 w-28 overflow-hidden rounded-xl border border-gold/35 bg-surface-2">
-              <Image
-                src="/logo.jpeg"
-                alt="شعار Magic Partners"
-                title="Magic Partners"
-                fill
-                sizes="112px"
-                className="object-cover scale-[1.22] mix-blend-lighten"
-              />
-            </div>
+            <StoreLogo sizes="120px" className="h-11 max-w-[8rem]" />
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(false)}

@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/store/JsonLd";
 import ProductCard from "@/components/store/ProductCard";
 import { getCategoryPage, getPrerenderCategorySlugs } from "@/lib/catalog/queries";
 import { formatNumber } from "@/lib/money";
-import { BRAND_NAME, STORE_URL } from "@/lib/site";
+import { STORE_BRAND_NAME, STORE_URL } from "@/lib/site";
 
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   const slugs = await getPrerenderCategorySlugs();
@@ -19,15 +19,15 @@ export async function generateMetadata({ params }: PageProps<"/category/[slug]">
   const data = await getCategoryPage(decodeURIComponent(slug));
   if (!data) return { title: "القسم غير موجود", robots: { index: false } };
   const { category, products } = data;
-  const description = `تسوّق ${category.name} من ${BRAND_NAME}: ${formatNumber(products.length)} منتج بأسعار مميزة، شحن لجميع المحافظات والدفع عند الاستلام.`;
+  const description = `تسوّق ${category.name} من ${STORE_BRAND_NAME}: ${formatNumber(products.length)} منتج بأسعار مميزة، شحن لجميع المحافظات والدفع عند الاستلام.`;
   return {
     title: category.name,
     description,
-    keywords: [category.name, `${category.name} أونلاين`, `شراء ${category.name}`, BRAND_NAME],
+    keywords: [category.name, `${category.name} أونلاين`, `شراء ${category.name}`, STORE_BRAND_NAME],
     alternates: { canonical: `/category/${category.slug}` },
     openGraph: {
       url: `/category/${category.slug}`,
-      title: `${category.name} | ${BRAND_NAME}`,
+      title: `${category.name} | ${STORE_BRAND_NAME}`,
       description,
       images: category.thumb ? [{ url: category.thumb, alt: category.name }] : undefined,
     },

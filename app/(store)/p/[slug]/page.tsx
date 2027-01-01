@@ -8,7 +8,7 @@ import { ProductGallery } from "@/components/store/ProductGallery";
 import { ProductPurchase } from "@/components/store/ProductPurchase";
 import { getPrerenderProductSlugs, getProductDetail, getRelatedProducts } from "@/lib/catalog/queries";
 import { piastersToEgp } from "@/lib/money";
-import { BRAND_NAME, STORE_URL } from "@/lib/site";
+import { STORE_BRAND_NAME, STORE_URL } from "@/lib/site";
 
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   const slugs = await getPrerenderProductSlugs();
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/p/[slug]">): Prom
   return {
     title: shortTitle(product.name),
     description: product.metaDescription,
-    keywords: [product.name, ...product.categories.map((c) => c.name), BRAND_NAME, "الدفع عند الاستلام"],
+    keywords: [product.name, ...product.categories.map((c) => c.name), STORE_BRAND_NAME, "الدفع عند الاستلام"],
     alternates: { canonical: url },
     openGraph: {
       type: "website",
@@ -56,7 +56,7 @@ export default async function ProductPage({ params }: PageProps<"/p/[slug]">) {
           description: product.metaDescription,
           image: product.images,
           sku: product.sku ?? undefined,
-          brand: { "@type": "Brand", name: BRAND_NAME },
+          brand: { "@type": "Brand", name: STORE_BRAND_NAME },
           category: mainCategory?.name,
           offers: {
             "@type": "Offer",
@@ -65,7 +65,7 @@ export default async function ProductPage({ params }: PageProps<"/p/[slug]">) {
             price: piastersToEgp(product.price).toFixed(2),
             availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
             itemCondition: "https://schema.org/NewCondition",
-            seller: { "@type": "Organization", name: BRAND_NAME },
+            seller: { "@type": "Organization", name: STORE_BRAND_NAME },
           },
         }}
       />

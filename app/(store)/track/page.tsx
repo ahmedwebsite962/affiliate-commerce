@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { TrackForm } from "@/components/store/TrackForm";
-import { BRAND_NAME } from "@/lib/site";
+import { STORE_BRAND_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "تتبّع طلبك",
-  description: `اعرف حالة طلبك من ${BRAND_NAME} برقم الموبايل ورقم الطلب: قيد المراجعة، تم التأكيد، جاري الشحن أو تم التسليم.`,
-  keywords: ["تتبع الطلب", "حالة الطلب", "شحن", BRAND_NAME],
+  description: `اعرف حالة طلبك من ${STORE_BRAND_NAME} برقم الموبايل ورقم الطلب: قيد المراجعة، تم التأكيد، جاري الشحن أو تم التسليم.`,
+  keywords: ["تتبع الطلب", "حالة الطلب", "شحن", STORE_BRAND_NAME],
   alternates: { canonical: "/track" },
 };
 

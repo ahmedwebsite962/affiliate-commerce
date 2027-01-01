@@ -96,7 +96,7 @@ export default function ProductsSection({ products, categories }: Props) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
-            background: "radial-gradient(750px circle at 50% 0%, rgba(245, 189, 2, 0.06), transparent 60%)",
+            background: "radial-gradient(750px circle at 50% 0%, color-mix(in oklab, var(--color-gold) 6%, transparent), transparent 60%)",
           }}
         />
 
@@ -105,7 +105,7 @@ export default function ProductsSection({ products, categories }: Props) {
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-4 py-1.5 text-xs font-bold text-gold">
                 <LayoutGrid aria-hidden="true" className="h-3.5 w-3.5" />
-                <span>تشكيلة MAGIC PARTNERS المختارة</span>
+                <span>تشكيلة MAGIC HERBAL المختارة</span>
               </div>
 
               <h2 id="all-products-title" className="text-2xl font-extrabold text-white sm:text-4xl">
@@ -120,7 +120,7 @@ export default function ProductsSection({ products, categories }: Props) {
             <Link
               href="/search"
               title="تصفّح كل منتجات المتجر"
-              className="inline-flex items-center gap-2 rounded-xl border border-azure/40 bg-navy/60 px-5 py-3 text-sm font-bold text-azure transition-all duration-200 hover:-translate-y-0.5 hover:border-azure hover:bg-[#0B2244] hover:text-white"
+              className="inline-flex items-center gap-2 rounded-xl border border-azure/40 bg-navy/60 px-5 py-3 text-sm font-bold text-azure transition-all duration-200 hover:-translate-y-0.5 hover:border-azure hover:bg-leaf-soft hover:text-azure"
             >
               <span>زيارة المتجر الكامل</span>
               <ArrowLeft aria-hidden="true" className="h-4 w-4" />
@@ -226,15 +226,15 @@ export default function ProductsSection({ products, categories }: Props) {
               className="pointer-events-none absolute inset-0"
               style={{
                 background: isEven
-                  ? "radial-gradient(650px circle at 15% 15%, rgba(0, 162, 255, 0.06), transparent 60%)"
-                  : "radial-gradient(650px circle at 85% 15%, rgba(245, 189, 2, 0.06), transparent 60%)",
+                  ? "radial-gradient(650px circle at 15% 15%, color-mix(in oklab, var(--color-leaf) 10%, transparent), transparent 60%)"
+                  : "radial-gradient(650px circle at 85% 15%, color-mix(in oklab, var(--color-gold) 6%, transparent), transparent 60%)",
               }}
             />
 
             <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="mb-10 flex flex-col justify-between gap-6 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-6 sm:p-7 lg:flex-row lg:items-center">
                 <div className="flex items-start gap-4 sm:items-center">
-                  <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-gold/35 bg-gold/10 text-gold shadow-[0_0_24px_rgba(245,189,2,0.12)] sm:h-16 sm:w-16">
+                  <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-gold/35 bg-gold/10 text-gold shadow-gold-glow sm:h-16 sm:w-16">
                     {category.thumb ? (
                       <Image
                         src={category.thumb}
@@ -304,14 +304,14 @@ export default function ProductsSection({ products, categories }: Props) {
       {quickViewProduct && (
         <div
           dir="rtl"
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/82 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-fg/50 p-4 backdrop-blur-sm"
           onClick={() => setQuickViewProduct(null)}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="quick-view-title"
-            className="relative grid max-h-[90vh] w-full max-w-4xl grid-cols-1 overflow-y-auto rounded-2xl border border-gold/35 bg-ink-soft shadow-[0_30px_100px_rgba(0,0,0,0.95)] md:grid-cols-2"
+            className="relative grid max-h-[90vh] w-full max-w-4xl grid-cols-1 overflow-y-auto rounded-2xl border border-gold/35 bg-ink-soft shadow-hero md:grid-cols-2"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -444,9 +444,9 @@ export default function ProductsSection({ products, categories }: Props) {
         <div
           dir="rtl"
           role="status"
-          className="fixed bottom-6 left-6 z-[85] flex items-center gap-3 rounded-2xl border border-gold/45 bg-surface/95 px-5 py-3.5 text-sm text-white shadow-[0_18px_50px_rgba(0,0,0,0.85)] backdrop-blur-md"
+          className="fixed bottom-6 left-6 z-[85] flex items-center gap-3 rounded-2xl border border-gold/45 bg-surface/95 px-5 py-3.5 text-sm text-white shadow-card backdrop-blur-md"
         >
-          <CheckCircle2 aria-hidden="true" className="h-5 w-5 shrink-0 text-emerald-400" />
+          <CheckCircle2 aria-hidden="true" className="h-5 w-5 shrink-0 text-success" />
           <span className="line-clamp-1 font-semibold">{toastProduct}</span>
           <Link
             href="/cart"

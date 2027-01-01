@@ -4,12 +4,12 @@ import ProductsSection from "@/components/store/ProductsSection";
 import { JsonLd } from "@/components/store/JsonLd";
 import { LatestArticles } from "@/components/store/LatestArticles";
 import { getStoreCategories, getStoreProducts } from "@/lib/catalog/queries";
-import { BRAND_NAME, STORE_URL } from "@/lib/site";
+import { STORE_BRAND_NAME, STORE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: `${BRAND_NAME} | متجر التسوق الفاخر` },
+  title: { absolute: `${STORE_BRAND_NAME} | منتجات طبيعية لصحتك وجمالك` },
   description:
-    "اكتشف تشكيلة حصرية من أفضل منتجات العناية بالوجه والجسم والزيوت الطبيعية ومجموعات الهدايا في متجر Magic Partners: شحن سريع لجميع المحافظات ودفع عند الاستلام.",
+    "تسوّق من Magic Herbal مكملات غذائية طبيعية للتحكم في الوزن ومنتجات عناية بالبشرة بفيتامين C، أصلية ومرخصة، بشحن سريع لجميع المحافظات والدفع عند الاستلام.",
   alternates: { canonical: "/" },
 };
 
@@ -21,9 +21,10 @@ export default async function HomePage() {
         data={{
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: BRAND_NAME,
+          name: STORE_BRAND_NAME,
           url: STORE_URL,
           inLanguage: "ar-EG",
+          publisher: { "@type": "Organization", name: STORE_BRAND_NAME, url: STORE_URL, logo: `${STORE_URL}/brand/magic-herbal-icon.png` },
           potentialAction: {
             "@type": "SearchAction",
             target: `${STORE_URL}/search?q={search_term_string}`,
@@ -31,7 +32,7 @@ export default async function HomePage() {
           },
         }}
       />
-      <HeroSection />
+      <HeroSection featured={products.filter((p) => p.inStock)} />
       <ProductsSection products={products} categories={categories} />
       <LatestArticles />
     </main>

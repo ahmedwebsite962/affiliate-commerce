@@ -45,7 +45,7 @@ export default function ProductCard({ product, onAddToCart, onQuickView, priorit
   return (
     <article
       {...tilt}
-      className="tilt group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-gradient-to-b from-surface-2 to-ink-soft transition-[translate,border-color,box-shadow] duration-300 hover:-translate-y-1.5 hover:border-gold/45 hover:shadow-[0_20px_50px_rgba(0,0,0,0.8),0_0_28px_rgba(245,189,2,0.1)]">
+      className="tilt group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-surface shadow-card transition-[translate,border-color,box-shadow] duration-300 hover:-translate-y-1.5 hover:border-gold/45 hover:shadow-hero">
       <div aria-hidden="true" className="tilt-glare pointer-events-none absolute inset-0 z-30" />
       <div
         aria-hidden="true"
@@ -53,7 +53,7 @@ export default function ProductCard({ product, onAddToCart, onQuickView, priorit
       />
 
       <div className="relative aspect-[4/4.3] w-full overflow-hidden bg-surface">
-        <Link href={href} title={product.name} className="block h-full w-full focus:outline-none">
+        <Link href={href} title={product.name} className="relative block h-full w-full focus:outline-none">
           {product.image && !imgError ? (
             <Image
               src={product.image}
@@ -66,9 +66,9 @@ export default function ProductCard({ product, onAddToCart, onQuickView, priorit
               className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-108"
             />
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-surface-3 via-[#0E1320] to-ink-soft p-6 text-center">
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-surface-3 via-surface-2 to-ink-soft p-6 text-center">
               <Sparkles aria-hidden="true" className="h-9 w-9 text-gold/70" />
-              <span className="text-xs font-bold tracking-widest text-gold/80">MAGIC PARTNERS</span>
+              <span className="text-xs font-bold tracking-widest text-gold/80">MAGIC HERBAL</span>
             </div>
           )}
         </Link>
@@ -99,8 +99,8 @@ export default function ProductCard({ product, onAddToCart, onQuickView, priorit
             aria-pressed={isWishlisted}
             className={`flex h-9 w-9 items-center justify-center rounded-xl border backdrop-blur-sm transition-all duration-200 ${
               isWishlisted
-                ? "border-gold bg-gold/20 text-gold shadow-[0_0_16px_rgba(245,189,2,0.35)]"
-                : "border-white/15 bg-ink/75 text-slate-200 hover:border-gold hover:bg-[#171308] hover:text-gold"
+                ? "border-gold bg-gold/20 text-gold shadow-gold-glow"
+                : "border-white/15 bg-surface/85 text-slate-200 hover:border-gold hover:bg-navy hover:text-gold"
             }`}
           >
             <Heart className={`h-4 w-4 transition-transform duration-200 ${isWishlisted ? "scale-110 fill-gold" : ""}`} />
@@ -150,8 +150,8 @@ export default function ProductCard({ product, onAddToCart, onQuickView, priorit
             </div>
 
             {product.inStock ? (
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-success">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success" />
                 متوفر
               </span>
             ) : null}
@@ -173,8 +173,8 @@ export default function ProductCard({ product, onAddToCart, onQuickView, priorit
             disabled={!product.inStock}
             className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-xs font-bold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm ${
               justAdded
-                ? "border border-emerald-400/50 bg-emerald-500/20 text-emerald-300"
-                : "border border-gold/45 bg-gold/10 text-gold hover:border-azure hover:bg-navy hover:text-azure hover:shadow-[0_0_24px_rgba(0,162,255,0.2)]"
+                ? "border border-success/50 bg-success/15 text-success"
+                : "border border-gold/45 bg-gold/10 text-gold hover:border-azure hover:bg-navy hover:text-azure hover:shadow-azure-glow"
             }`}
           >
             {justAdded ? (

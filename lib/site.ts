@@ -13,7 +13,10 @@ const protocol = STORE_HOST.startsWith("localhost") ? "http" : "https";
 export const STORE_URL = `${protocol}://${STORE_HOST}`;
 export const PARTNERS_URL = `${protocol}://${PARTNERS_HOST}`;
 
+/** Partners platform brand (affiliate dashboard + admin). */
 export const BRAND_NAME = "Magic Partners";
+/** Store brand (a.com). The store and the partners platform have separate identities. */
+export const STORE_BRAND_NAME = "Magic Herbal";
 
 export function partnersUrl(path = "/"): string {
   return `${PARTNERS_URL}${path.startsWith("/") ? path : `/${path}`}`;

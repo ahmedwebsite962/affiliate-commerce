@@ -5,14 +5,14 @@ import { ArticleCard } from "@/components/store/ArticleCard";
 import { Breadcrumbs } from "@/components/store/Breadcrumbs";
 import { getArticlePage } from "@/lib/blog/queries";
 import { formatNumber } from "@/lib/money";
-import { BRAND_NAME } from "@/lib/site";
+import { STORE_BRAND_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "المدونة",
-  description: `مقالات ونصايح العناية بالبشرة والجسم والسيرومات والزيوت الطبيعية من ${BRAND_NAME}.`,
-  keywords: ["مدونة العناية بالبشرة", "نصائح البشرة", "روتين العناية", "سيروم", BRAND_NAME],
+  description: `مقالات ونصايح العناية بالبشرة والجسم والسيرومات والزيوت الطبيعية من ${STORE_BRAND_NAME}.`,
+  keywords: ["مدونة العناية بالبشرة", "نصائح البشرة", "روتين العناية", "سيروم", STORE_BRAND_NAME],
   alternates: { canonical: "/blog" },
-  openGraph: { url: "/blog", title: `المدونة | ${BRAND_NAME}` },
+  openGraph: { url: "/blog", title: `المدونة | ${STORE_BRAND_NAME}` },
 };
 
 async function ArticleGrid({ searchParams }: { searchParams: PageProps<"/blog">["searchParams"] }) {

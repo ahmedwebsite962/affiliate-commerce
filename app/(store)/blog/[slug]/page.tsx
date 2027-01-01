@@ -7,7 +7,7 @@ import { ArticleCard } from "@/components/store/ArticleCard";
 import { Breadcrumbs } from "@/components/store/Breadcrumbs";
 import { JsonLd } from "@/components/store/JsonLd";
 import { getArticle, getArticleSlugs, getLatestArticles } from "@/lib/blog/queries";
-import { BRAND_NAME, STORE_URL } from "@/lib/site";
+import { STORE_BRAND_NAME, STORE_URL } from "@/lib/site";
 
 const dateFmt = new Intl.DateTimeFormat("ar-EG", { dateStyle: "long" });
 
@@ -60,8 +60,8 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
           inLanguage: "ar-EG",
           keywords: article.keywords.join("، ") || undefined,
           mainEntityOfPage: url,
-          author: { "@type": "Organization", name: BRAND_NAME, url: STORE_URL },
-          publisher: { "@type": "Organization", name: BRAND_NAME, url: STORE_URL },
+          author: { "@type": "Organization", name: STORE_BRAND_NAME, url: STORE_URL },
+          publisher: { "@type": "Organization", name: STORE_BRAND_NAME, url: STORE_URL },
         }}
       />
       <Breadcrumbs

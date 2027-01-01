@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   description:
     "متجر Magic Herbal: مكملات غذائية طبيعية ومنتجات عناية بالبشرة أصلية ومرخصة، بشحن سريع لجميع المحافظات والدفع عند الاستلام.",
   formatDetection: { telephone: false },
-  icons: { icon: "/favicon.ico" },
+  icons: { icon: "/brand/partners-icon.png" },
 };
 
 export const viewport: Viewport = {
